@@ -1547,3 +1547,236 @@ details.mpanel__keys summary::before {
 details.mpanel__keys[open] summary {
   margin-bottom: 4px;
 }
+
+/* ---------- the advisor's plan (D-031) ---------- */
+.advice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  max-width: 980px;
+}
+.advice__intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+  font-size: var(--fs-16);
+  color: var(--body);
+  line-height: 1.55;
+}
+.advice__intro p {
+  flex: 1 1 420px;
+}
+.advice__intro strong {
+  color: var(--ink);
+}
+.phase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.phase__head {
+  display: flex;
+  gap: var(--s-4);
+  align-items: flex-start;
+}
+.phase__n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: var(--fs-16);
+}
+.phase--ahead .phase__n {
+  background: var(--accent-tint-strong);
+  color: var(--accent-soft);
+}
+.phase--further .phase__n {
+  background: var(--nested);
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+}
+.phase__head h2 {
+  font-size: var(--fs-20);
+  font-weight: 600;
+  color: var(--ink);
+}
+.phase__lead {
+  color: var(--body);
+  font-size: var(--fs-15);
+  margin-top: 2px;
+}
+.phase__after {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--s-2);
+  font-size: var(--fs-13);
+  color: var(--healthy);
+}
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: var(--s-3);
+  padding-left: 52px;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  height: 100%;
+  padding: var(--s-4);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.step--flash {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.step__top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.step__n {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+}
+.step__title {
+  font-size: var(--fs-16);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.step__what {
+  color: var(--body);
+  font-size: var(--fs-14);
+  line-height: 1.55;
+}
+.step__value {
+  font-size: var(--fs-14);
+  color: var(--ink);
+}
+.step__label {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--healthy);
+  margin-right: 6px;
+}
+.step__draft {
+  margin-left: 6px;
+  font-size: var(--fs-11);
+  color: var(--dim);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  padding: 0 6px;
+}
+.step__facts {
+  display: grid;
+  gap: 6px;
+  margin-top: var(--s-1);
+  font-size: var(--fs-13);
+}
+.step__facts > div {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: var(--s-2);
+}
+.step__facts dt {
+  color: var(--muted);
+}
+.step__facts dd {
+  color: var(--body);
+}
+.step__hint {
+  margin-left: 6px;
+  color: var(--dim);
+}
+.effort {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+.effort--beginner {
+  border-color: var(--healthy);
+  color: var(--healthy);
+}
+.effort--intermediate {
+  border-color: var(--accent);
+  color: var(--accent-soft);
+}
+.effort--advanced,
+.effort--expert {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+.step__actions {
+  margin-top: auto;
+  padding-top: var(--s-1);
+}
+.forteam {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-2);
+  font-size: var(--fs-13);
+}
+.forteam summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.forteam dl {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 4px var(--s-2);
+  margin: var(--s-2) 0;
+}
+.forteam dt {
+  color: var(--muted);
+}
+.forteam .spl {
+  max-height: 220px;
+  overflow: auto;
+  font-size: var(--fs-12);
+}
+@media (max-width: 720px) {
+  .steps {
+    padding-left: 0;
+    grid-template-columns: 1fr;
+  }
+}
+
+/* print / save as PDF (iteration 07 preview): the plan only, light */
+@media print {
+  .topbar,
+  .plan__head button,
+  .plan__head .seg,
+  .noprint,
+  .forteam {
+    display: none !important;
+  }
+  .step {
+    break-inside: avoid;
+  }
+  .phase {
+    break-inside: avoid-page;
+  }
+}

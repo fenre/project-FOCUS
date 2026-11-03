@@ -1,6 +1,6 @@
 # AGENTS.md: Project FOCUS
 
-You are working on **Project FOCUS**: a standalone, dark-mode web app that recommends the first three Splunk use cases to build, based on the Cisco products a team runs. All code is written by AI. The owners (Fredrik Lima Sudmann and Simon Ric-Hansen) review.
+You are working on **Project FOCUS**: a standalone, dark-mode web app that advises a customer, in plain language, on a phased Splunk monitoring plan for the Cisco equipment they run (D-031). All code is written by AI. The owners (Fredrik Lima Sudmann and Simon Ric-Hansen) review.
 
 ## Read first
 1. `docs/HANDOVER.md`: what to build, the data contract, the recommender, stack and layout.
@@ -12,7 +12,8 @@ You are working on **Project FOCUS**: a standalone, dark-mode web app that recom
 1. **Never commit catalog data.** Use case content is fetched at runtime from `https://fenre.github.io/splunk-monitoring-use-cases/`. No fixtures, snapshots or build-time downloads of catalog content. Tests use the live API or obviously synthetic data. `scripts/check-no-catalog-copy.mjs` must pass.
 2. **Never invent content:** no made-up use cases, counts or add-on names. Show missing data as missing. Exception (D-021): best-effort outcome placeholders, always marked `ai-best-effort` in data and UI.
    Data problems you notice go to `docs/data/DATA-FIXES.md`, one line each (D-020).
-3. **Never so many that it becomes a hairball** (D-022). List and map show the same ranked set (up to 12): the list as three cards plus compact rows, the map as many threads as fit the screen legibly (at most 12, 8 in Detailed).
+3. **Never so many that it becomes a hairball** (D-022). The plan (D-031, D-032) is the one set every view shows: at most 6 + 5 + 5 steps in three phases. The map draws as many as fit legibly (at most 12, 8 in Detailed).
+   **Customer language** in the Plan view: catalog terms only inside "For your Splunk team" (`src/core/advise/plain.ts`; e2e checks it).
 4. **Standalone:** no Cloud Control branding, Assistant or AI Canvas. Cloud Control is a style reference only.
 5. **Dark only.** All colors, radii, spacing and font sizes come from `src/styles/tokens.css`. No hex values anywhere else.
 6. **`src/core/` is pure TypeScript.** No Preact, no DOM.
