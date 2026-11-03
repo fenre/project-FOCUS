@@ -275,3 +275,13 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - A multi-vendor use case keeps one ID and gets `splVariants: [{ model, sourcetypes[], splunkbaseAppId, q, qs?, notes? }]`. The existing `q` stays as the default. No new use case IDs (permanent IDs, UCL ADR-0016).
 - `uc-thin.json` exposes `variantModels[]`, so FOCUS can pick the variant for the customer's product without fetching the detail (BACKLOG 9).
 - Rejected: one use case per vendor. It would add about 39 IDs and near-duplicates to a catalog that is already too big.
+
+### D-039 · UCL aims for breadth; FOCUS is the curation layer
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- "The catalog is about uses of Splunk, not business use cases for Splunk. The goal is as many as possible. If we reach 100,000 at some point, that's good. It means FOCUS is even more important."
+- UCL keeps every category, including the 6,432 personal and hobbyist use cases (category 25). Volume is a goal there, not a problem to fix.
+- **For FOCUS this means:**
+  - FOCUS never assumes the catalog is curated. The product safeguard (sourcetype evidence, D-016) and the plan's caps (D-022, D-031) are what keep the customer view small and relevant, and they stay strict.
+  - Trust signals (status, review, generated vs. written; G-6) become more important as the catalog grows, so FOCUS can prefer reviewed content.
+  - FOCUS must not depend on loading the whole catalog in the browser. At 100,000 use cases `uc-thin.json` would be about six times today's size (BACKLOG 29).
+- **For UCL this means** the build must scale with the number of use cases. GitHub Pages documents a 1 GB limit per published site and a 10-minute deploy timeout; the local `dist/` for 16,717 use cases is already 1.6 GB, and one build takes about 161 s. That is tracked as Todoist tasks in UCL, not here.
