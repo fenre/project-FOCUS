@@ -157,3 +157,9 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - **The site is public even though the repo is private.** What's exposed: the built app (minified JS and CSS). The data comes from the public open catalog. Docs, decisions and session transcripts stay private in the repo.
 - Revisit before anything confidential goes into the app, or when a Cisco-internal host becomes available (Cisco enterprise Pages, Cloud Control).
 - 2026-11-03: Fredrik considered making the whole repo public and chose instead to upgrade his GitHub plan so Pages can publish from the private repo. The repo stays private. Live since 2026-11-03, with the guided flow, list and map checked on the live URL.
+
+### D-025 · Results open on the map
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- Fredrik: the map is the backbone (D-018), so it's what people land on after the guided start. Until v0.3.0 the list was the default and the map was a tab you had to find.
+- `planView` defaults to `'map'`. The switch reads Map | List.
+- Cost: first paint after the click is about 170 ms on the map against about 100 ms for the list. Iteration 04 (speed) owns it.

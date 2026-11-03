@@ -6,6 +6,25 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
+## v0.3.1 · Iteration 03 fix · Results open on the map (2026-11-03)
+
+The map is the backbone of Project FOCUS (D-018). It should be the first thing people see, so results now open there instead of in the list.
+
+### Changed
+- **"Show my first three" opens the Map view.** The List is one click away.
+- The view switch reads **Map | List**: the map comes first.
+
+### Tests
+- E2E asserts that results open on the map (D-025), then switches to List for the list and detail checks. All checks pass on catalog 8.26.0.
+
+### Known
+- **The map paints about 170 ms after the click; the list painted in about 100 ms.** The map does more layout work. This goes into iteration 04, which covers speed: memoize the layout and pre-compute while the user is still choosing.
+
+### Decisions
+- **D-025:** results open on the map.
+
+---
+
 ## v0.3.0 · Iteration 03 · One ranked set for List and Map (2026-11-03)
 
 The list and the map now show the same use cases. Before this, the map showed up to 12 while the list showed 3 plus 3 locked rows.

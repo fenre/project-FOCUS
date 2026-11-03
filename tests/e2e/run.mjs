@@ -87,9 +87,15 @@ try {
   }
   const tClick = Date.now();
   await cta.click();
-  await page.locator('.reccard').first().waitFor({ timeout: 30_000 });
+  await page.locator('.brick--uc').first().waitFor({ timeout: 30_000 });
   const resultsMs = Date.now() - tClick;
   console.log(`  ..  results painted ${resultsMs} ms after click`);
+  assert(
+    (await page.getByRole('tab', { name: 'Map' }).getAttribute('aria-selected')) === 'true',
+    'results open on the map (D-025)',
+  );
+  await page.getByRole('tab', { name: 'List' }).click();
+  await page.locator('.reccard').first().waitFor();
 
   const ids = await page.locator('.reccard__id').allTextContents();
   assert(ids.length === 3, `three recommendations shown (${ids.join(', ')})`);
