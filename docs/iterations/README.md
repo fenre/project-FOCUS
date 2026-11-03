@@ -26,8 +26,8 @@ Project FOCUS is built in small, shippable steps. Each one ends with something y
 | 03 | One ranked set for List and Map (up to 12), selection shared between views | ✅ Done 2026-11-03 |
 | 04 | Explore without overload: chooser, facets, breadcrumb, hover, keys (from the graph UX research) | ✅ Done 2026-11-03 |
 | 05 | The advisor: customer-language start, phased plan in plain language, foundations first, See why, print | ✅ Done 2026-11-03 |
-| 06 | Value he can defend: business and operational value per step and phase, trust rule | Next (waits on the UCL outcome run) |
-| 07 | A plan he can take with him: URL state and Back, share link, export, progress, partner next step | Planned |
+| 06 | Why it's worth it: business and operational value per step (placeholders until UCL fills them), folded phases, Map split | ✅ Done 2026-11-03 |
+| 07 | A plan he can take with him: URL state and Back, share link, export, progress, partner next step | Next |
 | 08 | Quality bar: split e2e, axe, budgets, caching, snapshots, jargon check | Planned |
 
 Plan and reasoning: `PLAN-05-08.md`.

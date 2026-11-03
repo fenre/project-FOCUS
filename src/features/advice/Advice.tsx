@@ -4,6 +4,7 @@
 import { ENDPOINTS } from '../../core/catalog/config';
 import type { Phase, PlanStep } from '../../core/advise/advise';
 import { EFFORT, PHASE_COPY, TYPE_PLAIN } from '../../core/advise/plain';
+import { valueFor } from '../../core/advise/value';
 import { advice, details, productLabel } from '../../state/store';
 import { Icon } from '../../ui/Icon';
 import { Banner, Button, Skeleton } from '../../ui/primitives';
@@ -42,7 +43,7 @@ export function AdvicePlan({
           for your {equipment}. Start with phase 1: it gives you the basics on the equipment you already have,
           and the later phases reuse the same data.
         </p>
-        <Button variant="outlined" icon="external" class="noprint" onClick={() => window.print()}>
+        <Button variant="outlined" icon="external" class="noprint" onClick={printPlan}>
           Print or save as PDF
         </Button>
       </div>
@@ -66,8 +67,8 @@ function PhaseSection({
 }) {
   const copy = PHASE_COPY[phase.id];
   return (
-    <section class={`phase phase--${phase.id}`} aria-labelledby={`phase-${phase.id}`}>
-      <header class="phase__head">
+    <details class={`phase phase--${phase.id}`} open={n === 1}>
+      <summary class="phase__head">
         <span class="phase__n" aria-hidden="true">
           {n}
         </span>
@@ -79,8 +80,11 @@ function PhaseSection({
           <p class="phase__after">
             <Icon name="check" size={14} /> When you're done: {copy.after}
           </p>
+          <p class="phase__count noprint">
+            {phase.steps.length} steps <Icon name="chevronDown" size={14} />
+          </p>
         </div>
-      </header>
+      </summary>
       <ol class="steps">
         {phase.steps.map((s) => (
           <li key={s.id}>
@@ -88,8 +92,14 @@ function PhaseSection({
           </li>
         ))}
       </ol>
-    </section>
+    </details>
   );
+}
+
+/** Opens every phase before printing, so the PDF has the whole plan. */
+function printPlan() {
+  document.querySelectorAll<HTMLDetailsElement>('details.phase').forEach((d) => (d.open = true));
+  window.print();
 }
 
 function StepCard({
@@ -110,14 +120,12 @@ function StepCard({
     .map((t) => TYPE_PLAIN[t])
     .filter(Boolean)
     .slice(0, 2);
-  const oc = det?.outcome;
-  // Trust rule (D-031): in the customer view, only confident value statements; drafts are marked.
-  const showValue =
-    oc && (oc.source !== 'ai-best-effort' || oc.confidence === 'high' || oc.confidence === 'medium');
+  // Trust rule (D-031) and placeholders (D-033): confident catalog value, else a marked placeholder.
+  const value = valueFor(step.monitoringType, det?.outcome);
   const builds = step.buildsOn ? numberOf.get(step.buildsOn.id) : undefined;
-  // Trust guard: an add-on from another vendor on a Cisco step is a catalog error (DATA-FIXES #1). Don't show it to the customer.
+  // Trust guard: an add-on from another vendor on a Cisco step is a catalog error (DATA-FIXES #1). Only Cisco or Meraki add-ons are named to the customer.
   const addon =
-    det?.primaryAddon?.name && /cisco|meraki|splunk/i.test(det.primaryAddon.name)
+    det?.primaryAddon?.name && /cisco|meraki/i.test(det.primaryAddon.name)
       ? det.primaryAddon.name
       : undefined;
 
@@ -130,12 +138,18 @@ function StepCard({
       <p class="step__what">
         {det?.plainLanguage ?? (d?.status === 'error' ? '' : <Skeleton width="80%" height={12} />)}
       </p>
-      {showValue && (
-        <p class="step__value">
-          <span class="step__label">Why it's worth it</span> {oc!.statement}
-          {oc!.source === 'ai-best-effort' && <span class="step__draft">draft</span>}
+      <div class={`step__value step__value--${value.source}`}>
+        <span class="step__label">
+          Why it's worth it
+          {value.source !== 'catalog' && <span class="step__draft">{value.source}</span>}
+        </span>
+        <p>
+          <strong>For the business:</strong> {value.business}
         </p>
-      )}
+        <p>
+          <strong>For operations:</strong> {value.operational}
+        </p>
+      </div>
       <dl class="step__facts">
         <div>
           <dt>Effort</dt>

@@ -228,3 +228,13 @@ Don't rewrite old entries. Add a new one that supersedes them.
   - value only when confident;
   - add-on names in the customer view only when Cisco, Meraki or Splunk.
 - **One set:** Plan, Map and Details show the same steps in plan order.
+
+### D-033 · Marked placeholders for missing data; keep it simple
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- "Use placeholders for everything that lacks enough data. We can fix the content later or in parallel. Remember KISS, but don't cut essential things."
+- Placeholders are:
+  - **marked in the data** (`source: 'placeholder'`) and **in the UI** (a "placeholder" tag);
+  - kept **in one module per kind** (`core/advise/value.ts` for value);
+  - **replaced, not extended,** when real data arrives.
+- They describe the *type* of value (e.g. Availability → "Fewer outages that stop people working"), never a specific claim or a number.
+- Updates AGENTS.md rule 2.

@@ -6,6 +6,41 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
+## v0.6.0 · Iteration 06 · Why it's worth it (2026-11-03)
+
+Every step now says why it's worth doing, for the business and for operations. Where the open catalog doesn't have the value yet, a clearly marked placeholder stands in (D-033), so the plan reads complete and the gap stays visible.
+
+### Added
+- **"Why it's worth it" on every step**, with two lines: **For the business** and **For operations**.
+  - Source order: a trusted catalog outcome; an AI draft with high or medium confidence (marked "draft"); otherwise a **placeholder** for the step's main monitoring type, marked "placeholder".
+  - All in one module, `src/core/advise/value.ts`, with a unit test.
+- **Phases 2 and 3 start folded.** Phase 1 is open, and each folded phase shows its step count. "Print or save as PDF" opens every phase first.
+- `docs/LEARNINGS.md`: what went wrong, and what we now do differently.
+
+### Changed
+- **Split `Map.tsx` (909 lines) by responsibility** into `Map.tsx` (state and layout, 456), `Canvas.tsx` (drawing), `Panel.tsx` (side panel) and `Facets.tsx` (chooser and facet strip). No behaviour change.
+- Jumping from the map to a step in a folded phase opens that phase.
+
+### Fixed
+- **Other-vendor add-ons in the customer view.** The guard allowed "Palo Alto Networks Add-on for Splunk" because the name contains "Splunk". Only add-ons named Cisco or Meraki are shown now, and e2e asserts that no "Palo Alto" or "Fortinet" text reaches the customer view.
+
+### Tests
+- Unit tests: 32.
+- E2E checks:
+  - value on every phase 1 step;
+  - phases 2+ folded, and clicking opens them;
+  - no other-vendor add-on named;
+  - all earlier checks still pass.
+
+### Known
+- **Every value is a placeholder today.** The UCL outcome run fills them (`docs/data/CURSOR-PROMPT-outcomes.md`).
+- **Some catalog plain-language texts are templates** that end with the title (DATA-FIXES #5).
+
+### Decisions
+- **D-033:** marked placeholders for missing data.
+
+---
+
 ## v0.5.0 · Iteration 05 · The advisor (2026-11-03)
 
 FOCUS now gives a customer advice, not just a tool (D-031). An IT operations manager new to monitoring answers three questions in his own words and gets a **phased implementation plan in plain language**: what to do first, what next, what later, and why.
