@@ -1,4 +1,5 @@
-// A plan's inputs as a short query string, so a plan has a link (iteration 07): ?p=catalyst_sw,meraki&g=run&m=new
+// A plan's inputs as a short query string, so a plan has a link (D-034): ?p=catalyst_sw,meraki&g=run&m=new&v=8.26.0
+// encodeInputs (without v) is also the key for progress, so a catalog update keeps what's done.
 
 import type { Goal, Maturity } from '../recommend/engine';
 
@@ -12,7 +13,15 @@ const GOALS: Goal[] = ['run', 'threats', 'audit'];
 const LEVELS: Maturity[] = ['new', 'some', 'mature'];
 
 export function encodeInputs(i: PlanInputs): string {
-  return new URLSearchParams({ p: i.productIds.join(','), g: i.goal, m: i.maturity }).toString();
+  // Commas are kept readable: ?p=meraki,ise rather than ?p=meraki%2Cise
+  return new URLSearchParams({ p: i.productIds.join(','), g: i.goal, m: i.maturity })
+    .toString()
+    .replace(/%2C/g, ',');
+}
+
+/** The shareable link: the inputs plus the catalog version the plan was made with (D-035). */
+export function planLinkQuery(i: PlanInputs, catalog?: string): string {
+  return encodeInputs(i) + (catalog ? `&v=${encodeURIComponent(catalog)}` : '');
 }
 
 /** Returns null unless every part is present and valid. Unknown product ids are dropped by the caller. */

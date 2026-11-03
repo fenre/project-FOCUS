@@ -26,3 +26,6 @@ Short notes on what went wrong or surprised us, and what we do differently now. 
 ## Iteration 07
 16. **Make state shareable by putting the inputs in the URL, not the results.** Three short params rebuild the whole plan, because the plan is a pure function of them. *Now:* when a screen is derived, link the inputs; keep derived state out of the URL.
 17. **A second tab is a second app.** The e2e "fetched exactly once" check failed when the plan-link test opened a new tab, which correctly loaded its own catalog. *Now:* scope network assertions to the tab they are about.
+18. **Look at prior art in our own repos before building.** UCL already had CSV export (three formats, no CSV import). Reusing its column names and status values took one look and makes the files join. *Now:* grep UCL before adding a feature it might have.
+19. **A link that rebuilds is not a record.** A plan link reproduces the plan from today's catalog, so it can change under the customer. *Now:* the file is the record (CSV), and the link carries the catalog version so a change is visible.
+20. **Clever code fails lint for good reasons.** The first CSV parser used comma expressions to save lines; ESLint rejected it, and the plain version is easier to read. *Now:* write the boring version first.

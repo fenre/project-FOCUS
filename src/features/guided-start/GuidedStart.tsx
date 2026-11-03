@@ -6,6 +6,8 @@ import {
   maturity,
   productQuery,
   ready,
+  imported,
+  madeWith,
   planQuery,
   requestPlan,
   selectedProducts,
@@ -16,6 +18,7 @@ import { navigate } from '../../state/router';
 import { Banner, Button, OptionCard, ProductTile, Segmented } from '../../ui/primitives';
 import { Icon } from '../../ui/Icon';
 import { GOALS, MATURITY, goalName, maturityName } from '../labels';
+import { ImportCsv } from '../advice/TakeAway';
 
 export function GuidedStart() {
   const sel = selectedProducts.value;
@@ -59,6 +62,8 @@ export function GuidedStart() {
 
   const go = () => {
     if (!ready.value) return;
+    imported.value = null;
+    madeWith.value = undefined;
     void requestPlan();
     navigate('plan', { query: planQuery() });
   };
@@ -71,7 +76,13 @@ export function GuidedStart() {
           Answer three questions. You get a plan in plain language: what to do first, what comes next, and why
           it's worth it.
         </p>
+        <p class="start__import">
+          Have a plan file? <ImportCsv label="Import your plan (CSV)" />
+        </p>
       </div>
+      {imported.value && 'error' in imported.value && (
+        <Banner tone="error">Couldn't import the file: {imported.value.error}</Banner>
+      )}
 
       {catalog.value.status === 'error' && (
         <Banner

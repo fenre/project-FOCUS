@@ -1888,3 +1888,11 @@ details.phase > .steps {
   font-size: var(--fs-13);
   color: var(--muted);
 }
+.start__import {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--fs-14);
+  color: var(--muted);
+}

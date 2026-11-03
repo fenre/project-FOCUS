@@ -158,13 +158,13 @@ export function Banner({
   children,
   action,
 }: {
-  tone?: 'warning' | 'error';
+  tone?: 'warning' | 'error' | 'info';
   children: ComponentChildren;
   action?: ComponentChildren;
 }) {
   return (
     <div
-      class={['banner', tone === 'error' && 'banner--error'].filter(Boolean).join(' ')}
+      class={['banner', tone !== 'warning' && `banner--${tone}`].filter(Boolean).join(' ')}
       role={tone === 'error' ? 'alert' : 'status'}
     >
       <span>{children}</span>
