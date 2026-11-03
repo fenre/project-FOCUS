@@ -111,3 +111,6 @@ Demo scenario: Meraki + ISE + Secure Firewall, Catch threats, New to Splunk.
 2. Should the map be the **default** plan view, or the list? The mockup currently opens on the map for review.
 3. Do bundles need a type breakdown, for example "+79: 42 compliance, 30 security, 7 operations"?
 4. Trust grade on use case bricks: needs G-6.
+
+## Paging a bundle (D-027, v0.3.3)
+Clicking "+N more" folds the user's threads into a line at the top and draws the next bundled use cases through the selected brick, as many as fit. "+N more" at the bottom (or Next) goes to the next page; "show them" or `Esc` unfolds. A bar says where you are: "Running on meraki: 7–12 of 32".

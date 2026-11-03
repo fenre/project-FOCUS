@@ -169,3 +169,9 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - Session logs in `docs/sessions/` are written during every session (the rule stays), but they don't go to GitHub. `.gitignore` excludes everything there except the README.
 - Session 01 was committed earlier on 2026-11-03 and has been removed from `main`. It still sits in the private repo's git history (commits up to #9). Removing it from history needs a force-push to `main`, which only Fredrik can do.
 - Copies live in the local project folder and in the claude.ai project "Project FOCUS".
+
+### D-027 · "+N more" pages the map instead of opening a list
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- Clicking a bundle folds the user's threads into one line and draws the next use cases through the selected brick, as many as fit, with "+N more" for the next page. Fredrik: rather than a side panel, fold the top ones and expand the next X, "and so on".
+- Keeps the map as the backbone (D-018, D-025). Never more than fit on screen (D-022), and still one bundle.
+- Supersedes the v0.3.2 side-panel list.

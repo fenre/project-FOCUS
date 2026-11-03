@@ -48,3 +48,6 @@
 - **"+N more" now lists its use cases and keeps the source selected.** Reported by Fredrik on the live site: clicking it cleared the selection.
 - Root cause: the bundle took the selection itself, but it only exists while its source is selected.
 - The bundle state (`bundleOpen`) is now separate from the selection.
+
+## Fix v0.3.3 (2026-11-03)
+- **"+N more" pages through the map** (D-027) instead of opening a side list. Fredrik's design: fold your threads, draw the next X through the same brick, and so on.

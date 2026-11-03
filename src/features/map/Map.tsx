@@ -13,7 +13,8 @@ import {
   type FabricNode,
   type ThreadInput,
 } from '../../core/map/fabric';
-import type { NeighborQuery, NeighborResult } from '../../core/map/neighbors';
+import type { NeighborItem, NeighborQuery, NeighborResult } from '../../core/map/neighbors';
+import { pageOf } from '../../core/map/paging';
 import type { Recommendation } from '../../core/recommend/engine';
 import {
   catalog,
@@ -35,6 +36,32 @@ interface BundleState {
   result?: NeighborResult;
 }
 
+/** Paging through a bundle (D-027): the user's threads are folded away while this is set. */
+interface ExploreState {
+  from: { id: string; label: string; kind: FabricNode['kind'] };
+  result: NeighborResult;
+  /** Use cases through the source that are in the user's ranked set (not part of the bundle). */
+  planCount: number;
+  page: number;
+}
+
+const OTHER_PRODUCT = 'other';
+
+function neighborToRec(n: NeighborItem): Recommendation {
+  return {
+    id: n.id,
+    title: n.title,
+    criticality: n.criticality,
+    difficulty: n.difficulty,
+    wave: n.wave as Recommendation['wave'],
+    productId: n.productId ?? OTHER_PRODUCT,
+    score: 0,
+    reasons: [],
+    feed: n.feed,
+    cimModels: n.cimModels,
+  };
+}
+
 export function FabricMap({
   ranked,
   initialFocus,
@@ -43,6 +70,7 @@ export function FabricMap({
   initialFocus?: string | null;
 }) {
   const [depth, setDepth] = useState<Depth>('simple');
+  const [explore, setExplore] = useState<ExploreState | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [roomPx, setRoomPx] = useState(0);
 
@@ -55,12 +83,29 @@ export function FabricMap({
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, []);
+  }, [explore !== null]);
   const fit = threadsThatFit(roomPx, depth);
-  const shown = useMemo(() => ranked.slice(0, fit), [ranked, fit]);
-  // Drawn grouped by product and feed; `rankOf` keeps the recommendation order for labels.
+
+  // When paging a bundle, one row is kept for the next "+N more".
+  const bundledTotal = explore ? Math.max(0, explore.result.total - explore.planCount) : 0;
+  const page = explore
+    ? pageOf(explore.result.top.length, bundledTotal, Math.max(3, fit - 1), explore.page)
+    : null;
+
+  const shown = useMemo(
+    () =>
+      explore && page
+        ? explore.result.top.slice(page.start, page.end).map(neighborToRec)
+        : ranked.slice(0, fit),
+    [ranked, fit, explore, page?.start, page?.end],
+  );
+  // Drawn grouped by product and feed; `rankOf` keeps the order for labels.
   const recs = useMemo(() => layoutOrder(shown), [shown]);
-  const rankOf = useMemo(() => new Map(shown.map((r, i) => [r.id, i])), [shown]);
+  const rankOf = useMemo(
+    () => new Map(shown.map((r, i) => [r.id, (page?.start ?? 0) + i])),
+    [shown, page?.start],
+  );
+  const planIndex = useMemo(() => new Map(ranked.map((r, i) => [r.id, i])), [ranked]);
 
   useEffect(() => {
     for (const r of recs) loadDetail(r.id);
@@ -73,13 +118,6 @@ export function FabricMap({
     return req ?? initialFocus ?? null;
   });
   const [bundle, setBundle] = useState<BundleState | null>(null);
-  // The "+N more" brick opens its list in the side panel. It never takes the selection,
-  // so the brick it hangs off stays selected (fixes the v0.3.1 jump).
-  const [bundleOpen, setBundleOpen] = useState(false);
-  const select = (id: string | null) => {
-    setBundleOpen(false);
-    setFocus(id);
-  };
   const d = details.value;
   const counts = catalog.value.counts;
 
@@ -87,18 +125,20 @@ export function FabricMap({
     () =>
       recs.map((r) => {
         const a = d[r.id]?.data?.primaryAddon;
+        const pos = rankOf.get(r.id) ?? 0;
         return {
           ucId: r.id,
           ucTitle: r.title,
           productId: r.productId,
-          productLabel: productLabel(r.productId),
+          productLabel: r.productId === OTHER_PRODUCT ? 'Other product' : productLabel(r.productId),
           productCount: counts?.[r.productId]?.count,
           feed: r.feed,
           addon: a?.name
             ? { key: a.id ? `sb${a.id}` : a.name, label: a.name, splunkbaseId: a.id }
             : undefined,
           cimModels: r.cimModels,
-          rank: rankOf.get(r.id),
+          rank: pos,
+          tag: explore ? `UC-${r.id} · ${pos + 1} of ${bundledTotal}` : undefined,
           outcome: d[r.id]?.data?.outcome
             ? {
                 statement: d[r.id]!.data!.outcome!.statement,
@@ -107,15 +147,17 @@ export function FabricMap({
             : undefined,
         };
       }),
-    [recs, d, counts, rankOf],
+    [recs, d, counts, rankOf, explore, bundledTotal],
   );
 
   const base = useMemo(() => buildFabric(threads, { depth, showGaps }), [threads, depth, showGaps]);
   const focusNode = base.nodes.find((n) => n.id === focus) ?? null;
-  const planIds = recs.map((r) => r.id);
+  const shownIds = recs.map((r) => r.id);
+  const selectedProducts = useMemo(() => [...new Set(ranked.map((r) => r.productId))], [ranked]);
 
-  // One bundled hop for the focused brick: count and best few, fetched from the Worker.
+  // The "+N more" count for the selected brick, fetched from the Worker. Not while paging.
   useEffect(() => {
+    if (explore) return;
     const q = focusNode ? queryFor(focusNode, threads) : null;
     if (!q || !focusNode) {
       setBundle(null);
@@ -123,44 +165,73 @@ export function FabricMap({
     }
     let live = true;
     setBundle({ from: focusNode.id, status: 'loading' });
-    void requestNeighbors(q, planIds).then((result) => {
+    void requestNeighbors(q, shownIds, 500, selectedProducts).then((result) => {
       if (live && result) setBundle({ from: focusNode.id, status: 'ready', result });
     });
     return () => {
       live = false;
     };
-  }, [focusNode?.id, threads]);
+  }, [focusNode?.id, threads, explore !== null]);
 
-  const extra =
-    bundle?.status === 'ready' && bundle.result && focusNode
+  const extra = explore
+    ? (page?.remainingTotal ?? 0)
+    : bundle?.status === 'ready' && bundle.result && focusNode
       ? bundle.result.total - focusNode.threads.length
       : 0;
+  const bundleFrom = explore ? explore.from.id : bundle?.from;
   const fabric = useMemo(
     () =>
-      extra > 0 && bundle
-        ? buildFabric(threads, { depth, showGaps, bundle: { from: bundle.from, count: extra } })
+      extra > 0 && bundleFrom
+        ? buildFabric(threads, {
+            depth,
+            showGaps,
+            bundle: {
+              from: bundleFrom,
+              count: extra,
+              sub: explore ? 'use cases · next page' : undefined,
+            },
+          })
         : base,
-    [base, threads, depth, showGaps, bundle, extra],
+    [base, threads, depth, showGaps, bundleFrom, extra],
   );
   const lit = litNodes(fabric, focus);
+
+  const enterExplore = () => {
+    if (!focusNode || bundle?.status !== 'ready' || !bundle.result) return;
+    setExplore({
+      from: { id: focusNode.id, label: focusNode.label, kind: focusNode.kind },
+      result: bundle.result,
+      planCount: focusNode.threads.length,
+      page: 0,
+    });
+  };
+  const exitExplore = () => {
+    const from = explore?.from.id ?? null;
+    setExplore(null);
+    setFocus(from);
+  };
+  const goPage = (p: number) => {
+    if (!explore || !page) return;
+    setExplore({ ...explore, page: Math.min(Math.max(0, p), page.pages - 1) });
+    setFocus(explore.from.id);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      setBundleOpen((open) => {
-        if (!open) setFocus(null);
-        return false;
-      });
+      if (explore) exitExplore();
+      else setFocus(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [explore]);
 
   useEffect(() => {
-    if (focus && !fabric.nodes.some((n) => n.id === focus)) setFocus(null);
+    if (focus && !fabric.nodes.some((n) => n.id === focus)) setFocus(explore ? explore.from.id : null);
   }, [fabric, focus]);
 
   const selected = fabric.nodes.find((n) => n.id === focus) ?? null;
+  const mono = explore && (explore.from.kind === 'st' || explore.from.kind === 'cim');
 
   return (
     <div class="fabric">
@@ -184,7 +255,7 @@ export function FabricMap({
           <span class="toggle__track" aria-hidden="true" />
           Show data gaps
         </label>
-        {ranked.length > recs.length && (
+        {!explore && ranked.length > recs.length && (
           <span class="fabric__count">
             Showing {recs.length} of {ranked.length}. A taller window shows more.
           </span>
@@ -192,34 +263,67 @@ export function FabricMap({
         <Legend />
       </div>
 
+      {explore && page && (
+        <div class="fabric__explore" role="navigation" aria-label="Paging through bundled use cases">
+          <button type="button" class="fold" onClick={exitExplore}>
+            <Icon name="chevronDown" size={14} />
+            Your {Math.min(fit, ranked.length)} use cases are folded · show them
+          </button>
+          <span class="fabric__explorewhere">
+            Running on <span class={mono ? 'mpanel__mono' : undefined}>{explore.from.label}</span>:{' '}
+            <strong>
+              {page.start + 1}–{page.end}
+            </strong>{' '}
+            of {bundledTotal}
+          </span>
+          <span class="fabric__explorenav">
+            <Button
+              variant="quiet"
+              icon="chevronLeft"
+              disabled={explore.page === 0}
+              onClick={() => goPage(explore.page - 1)}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="quiet"
+              iconAfter="arrowRight"
+              disabled={page.remaining === 0}
+              onClick={() => goPage(explore.page + 1)}
+            >
+              Next
+            </Button>
+          </span>
+        </div>
+      )}
+
       <div class="fabric__body">
         <div
           class="fabric__canvas"
           ref={canvasRef}
-          onClick={(e) => e.target === e.currentTarget && select(null)}
+          onClick={(e) => e.target === e.currentTarget && setFocus(explore ? explore.from.id : null)}
         >
           <Canvas
             fabric={fabric}
             lit={lit}
             focus={focus}
-            bundleOpen={bundleOpen}
             onFocus={(id) => {
-              if (id === 'bundle') setBundleOpen((o) => !o);
-              else select(id === focus ? null : id);
+              if (id === 'bundle') {
+                if (explore) goPage(explore.page + 1);
+                else enterExplore();
+              } else setFocus(id === focus ? null : id);
             }}
           />
         </div>
         <aside class="fabric__panel" aria-live="polite" aria-label="Selected brick">
           <Panel
-            key={`${focus ?? ''}|${bundleOpen ? 'b' : ''}`}
+            key={focus ?? ''}
             node={selected}
-            bundleOpen={bundleOpen}
-            onCloseBundle={() => setBundleOpen(false)}
             recs={recs}
             rankOf={rankOf}
-            bundle={bundle}
-            extra={extra}
-            onClose={() => select(null)}
+            planIndex={planIndex}
+            bundle={explore ? null : bundle}
+            onClose={() => setFocus(explore ? explore.from.id : null)}
           />
         </aside>
       </div>
@@ -242,13 +346,11 @@ function Canvas({
   fabric,
   lit,
   focus,
-  bundleOpen,
   onFocus,
 }: {
   fabric: Fabric;
   lit: Set<string> | null;
   focus: string | null;
-  bundleOpen: boolean;
   onFocus: (id: string) => void;
 }) {
   const { nodeW, nodeH } = fabric;
@@ -289,7 +391,7 @@ function Canvas({
           n.shared && 'brick--shared',
           n.draft && 'brick--draft',
           dim && 'brick--dim',
-          (focus === n.id || (n.id === 'bundle' && bundleOpen)) && 'brick--focus',
+          focus === n.id && 'brick--focus',
         ]
           .filter(Boolean)
           .join(' ');
@@ -299,8 +401,7 @@ function Canvas({
             key={n.id}
             class={cls}
             data-node={n.id}
-            aria-pressed={focus === n.id || (n.id === 'bundle' && bundleOpen) ? 'true' : 'false'}
-            aria-expanded={n.id === 'bundle' ? (bundleOpen ? 'true' : 'false') : undefined}
+            aria-pressed={focus === n.id ? 'true' : 'false'}
             style={{ left: `${n.x}px`, top: `${n.y}px`, width: `${nodeW}px`, height: `${nodeH}px` }}
             onClick={() => onFocus(n.id)}
           >
@@ -366,21 +467,17 @@ const GAP_TEXT: Record<string, { title: string; body: string; ref: string }> = {
 
 function Panel({
   node,
-  bundleOpen,
-  onCloseBundle,
   recs,
   rankOf,
+  planIndex,
   bundle,
-  extra,
   onClose,
 }: {
   node: FabricNode | null;
-  bundleOpen: boolean;
-  onCloseBundle: () => void;
   recs: Recommendation[];
   rankOf: Map<string, number>;
+  planIndex: Map<string, number>;
   bundle: BundleState | null;
-  extra: number;
   onClose: () => void;
 }) {
   if (!node) {
@@ -469,30 +566,32 @@ function Panel({
           </div>
         )}
         <div class="mpanel__actions">
-          <Button
-            variant="primary"
-            iconAfter="arrowRight"
-            onClick={() => {
-              selectedIndex.value = r ? (rankOf.get(r.id) ?? 0) : 0;
-              planView.value = 'list';
-            }}
-          >
-            Open details
-          </Button>
+          {r && planIndex.has(r.id) ? (
+            <Button
+              variant="primary"
+              iconAfter="arrowRight"
+              onClick={() => {
+                selectedIndex.value = planIndex.get(r.id) ?? 0;
+                planView.value = 'list';
+              }}
+            >
+              Open details
+            </Button>
+          ) : (
+            r && (
+              <a
+                class="btn btn--outlined"
+                href={ENDPOINTS.page(r.id)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open in catalog
+                <Icon name="external" size={14} />
+              </a>
+            )
+          )}
         </div>
       </div>
-    );
-  }
-
-  if (bundleOpen && bundle?.result) {
-    return (
-      <BundlePanel
-        source={node}
-        result={bundle.result}
-        extra={extra}
-        onBack={onCloseBundle}
-        onClose={onClose}
-      />
     );
   }
 
@@ -564,55 +663,5 @@ function NeighborList({ items }: { items: NeighborResult['top'] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-const PAGE = 10;
-
-/** The "+N more" list: everything else that runs through the selected brick, best first. */
-function BundlePanel({
-  source,
-  result,
-  extra,
-  onBack,
-  onClose,
-}: {
-  source: FabricNode;
-  result: NeighborResult;
-  extra: number;
-  onBack: () => void;
-  onClose: () => void;
-}) {
-  const [shown, setShown] = useState(PAGE);
-  const items = result.top.slice(0, shown);
-  const mono = source.kind === 'st' || source.kind === 'cim';
-  return (
-    <div class="mpanel">
-      <div class="mpanel__head">
-        <button type="button" class="mpanel__back" onClick={onBack}>
-          <Icon name="chevronLeft" size={14} />
-          <span class={mono ? 'mpanel__mono' : undefined}>{source.label}</span>
-        </button>
-        <button type="button" class="iconbtn" aria-label="Clear selection" onClick={onClose}>
-          <Icon name="close" size={14} />
-        </button>
-      </div>
-      <h3 class="mpanel__title">{extra} more use cases run on it</h3>
-      <p class="mpanel__note">Not on your map. Sorted critical first, then crawl first.</p>
-      <div class="mpanel__scroll">
-        <NeighborList items={items} />
-      </div>
-      {shown < result.top.length && (
-        <Button variant="quiet" onClick={() => setShown((n) => n + PAGE)}>
-          Show {Math.min(PAGE, result.top.length - shown)} more
-        </Button>
-      )}
-      {shown >= result.top.length && extra > result.top.length && (
-        <p class="mpanel__note">
-          Showing the first {result.top.length}. The other {extra - result.top.length} are in the open
-          catalog.
-        </p>
-      )}
-    </div>
   );
 }
