@@ -215,6 +215,10 @@ tests/  unit/  e2e/  contract/
 scripts/check-no-catalog-copy.mjs
 ```
 
+## 10b. Hosting
+
+Public GitHub Pages: https://fenre.github.io/project-FOCUS/ (D-023). Workflow: `.github/workflows/pages.yml`. Releases: `.github/workflows/release.yml`.
+
 ## 11. Iterations
 
 Work happens in small, shippable iterations. Each has a file in `docs/iterations/`: scope, definition of done, and the result. See `iterations/README.md`.

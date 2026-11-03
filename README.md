@@ -26,3 +26,5 @@ npm run build && npm run size          # bundle budget (initial JS ≤ 60 KB gz)
 - [docs/HANDOVER.md](docs/HANDOVER.md): the build spec
 - [docs/iterations/](docs/iterations/): what's being built, iteration by iteration
 - [docs/decisions/DECISIONS.md](docs/decisions/DECISIONS.md): why things are the way they are
+
+**Live:** https://fenre.github.io/project-FOCUS/ (public; deployed from `main` by `.github/workflows/pages.yml`).
