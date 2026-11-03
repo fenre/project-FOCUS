@@ -1,6 +1,6 @@
 # Changelog
 
-Every finished iteration is a release: one commit on `main`, tagged `iter-NN` and `vX.Y.Z`, with a GitHub release whose notes are the matching section below. Process: `docs/iterations/README.md`.
+Every finished iteration is a release: one commit on `main`, tagged `iter-NN` and `vX.Y.Z`, with a GitHub release whose notes are the matching section below. The release is created automatically by `.github/workflows/release.yml` when a new `package.json` version reaches `main`. Process: `docs/iterations/README.md`.
 
 Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
