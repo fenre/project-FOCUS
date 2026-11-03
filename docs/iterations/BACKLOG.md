@@ -41,3 +41,5 @@ Ideas and work not in the current iteration. Rough order, top first.
 24. **Plan for iterations 05–08:** `PLAN-05-08.md`. It supersedes the order of items 1, 2 and 22–23 here. Speed and caching are split between 05 (under 100 ms) and 08 (IndexedDB and Service Worker).
 25. **Split Meraki in the product taxonomy** (MX / MS / MR / MV / Systems Manager). Today "Meraki" includes MDM, so a security plan can start with device enrolment.
 26. **URL state and Back** moved from iteration 05 to iteration 07 (sharing).
+27. **Service Worker / IndexedDB catalog cache** (out of 08, D-037). Today a repeat visit is ready in about 0.9 s via the HTTP cache. Do this only if start-up time is reported as a problem, and then cache the parsed index with a version check against the manifest.
+28. **Visual snapshot tests** (out of 08, D-037). Only meaningful with synthetic data (a fake catalog served in tests), which is a bigger change than it looks.

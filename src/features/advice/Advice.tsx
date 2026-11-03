@@ -229,7 +229,7 @@ function StepCard({
           )}
         </dl>
         {det?.spl && (
-          <pre class="spl">
+          <pre class="spl" tabIndex={0} role="region" aria-label="Search (SPL)">
             <code>{det.spl}</code>
           </pre>
         )}

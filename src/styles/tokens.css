@@ -32,6 +32,7 @@
   --healthy: #01c0d3;
   --critical: #fa5762;
   --critical-tint: #482a2d;
+  --critical-ink: #ff7a83; /* critical text on --critical-tint: 5.1:1 (AA) */
   --warning: #f0c243;
   --warning-tint: #35301c;
 
