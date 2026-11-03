@@ -1,0 +1,21 @@
+# Iterations
+
+Project FOCUS is built in small, shippable steps. Each one ends with something you can open in a browser.
+
+## Rules
+- **One iteration, one file:** `ITERATION-NN.md`, holding the goal, scope (in and out), definition of done, the Cursor prompt, and, once finished, the **result**: what shipped, measurements, deviations and open questions.
+- **Scope is fixed when it starts.** New ideas go into `BACKLOG.md`, not the current iteration.
+- **Done means:** every definition-of-done item verified, docs updated, a section in `CHANGELOG.md`, and a **release on GitHub**:
+  1. one commit on `main` (`Iteration NN: <goal>`),
+  2. tags `iter-NN` and `v0.NN.0`,
+  3. a GitHub release named `v0.NN.0 · Iteration NN · <goal>` whose notes are that CHANGELOG section, with the iteration's screenshots attached.
+- **The owners review** before the next iteration starts.
+
+## Log
+
+| # | Goal | Status |
+|---|---|---|
+| 01 | Live data → guided start → your first three → detail, end to end | ✅ Done 2026-11-02 |
+| 02 | The fabric: map of your three threads, Simple and Detailed, one bundled hop, side panel | ✅ Done 2026-11-02 |
+| 03 | One ranked set for List and Map (up to 12), selection shared between views | ✅ Done 2026-11-03 |
+| 04 | Speed and memory: cache, prefetch, transitions, keyboard, URL state | Next |

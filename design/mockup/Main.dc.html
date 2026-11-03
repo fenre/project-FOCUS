@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project FOCUS</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a1017}
+a{color:#649ef5;text-decoration:none}a:hover{color:#8fbcff}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #8fbcff;outline-offset:2px}
+input::placeholder{color:#858c96}
+@keyframes flowdash{from{stroke-dashoffset:130}to{stroke-dashoffset:0}}
+.flow{animation:flowdash 3s linear infinite}
+@media (prefers-reduced-motion:reduce){.flow{display:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #d3d8df; background-color: #0a1017; background-image: radial-gradient(120% 70% at 55% 115%, rgba(96,62,176,0.30) 0%, rgba(40,30,80,0.14) 45%, rgba(10,16,23,0) 72%); background-attachment: fixed; font-variant-numeric: tabular-nums">
+
+  <header style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 20px; flex-wrap: wrap; border-bottom: 1px solid #1f2630">
+    <div style="display: flex; align-items: center; gap: 16px; min-width: 0; flex-wrap: wrap">
+      <a href="#" aria-label="Project FOCUS home" onClick="{{ goHome }}" style="display: flex; align-items: center; gap: 10px; color: #ecf0f5">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#07b6fe" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><path d="M12 1v4M12 19v4M1 12h4M19 12h4"></path></svg>
+        <span style="font-size: 19px; font-weight: 400; white-space: nowrap">Project <span style="font-weight: 700; letter-spacing: 0.06em">FOCUS</span></span>
+      </a>
+      <span style="width: 1px; height: 24px; background: #2a3340"></span>
+      <nav aria-label="Main" style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{ appTabs }}" as="t" hint-placeholder-count="3">
+          <a href="#" aria-current="{{ t.current }}" onClick="{{ t.go }}" style="{{ t.style }}">{{ t.name }}</a>
+        </sc-for>
+      </nav>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <div style="width: 280px; height: 36px; border-radius: 999px; background: #131a24; border: 1px solid #2a3340; display: flex; align-items: center; gap: 10px; padding: 0 14px; box-sizing: border-box; color: #a3abb5; font-size: 14px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <span style="flex: 1">Search use cases</span>
+        <kbd style="height: 20px; min-width: 20px; padding: 0 5px; border-radius: 4px; border: 1px solid #3a4351; color: #a3abb5; font-family: inherit; font-size: 11px; display: flex; align-items: center; justify-content: center; box-sizing: border-box">/</kbd>
+      </div>
+      <span style="height: 24px; padding: 0 10px; border-radius: 999px; background: #131a24; border: 1px solid #1f2630; color: #a3abb5; font-size: 12px; display: flex; align-items: center; gap: 6px; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 3px; background: #01c0d3"></span>Catalog 8.26.0</span>
+      <button aria-label="Keyboard shortcuts and help" style="width: 36px; height: 36px; border-radius: 18px; border: 0; background: transparent; color: #d3d8df; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5h.01"></path></svg></button>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 8px 20px 140px">
+
+    <sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
+      <div style="max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+        <div style="text-align: center; display: flex; flex-direction: column; gap: 14px; padding-top: 36px">
+          <h1 style="margin: 0; font-size: 44px; line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; color: #ecf0f5">Where should you start?</h1>
+          <p style="margin: 0 auto; font-size: 17px; line-height: 1.6; color: #a3abb5; max-width: 560px">Tell us what you run and what matters most. We'll pick the first three use cases worth building, in order. Nothing more.</p>
+        </div>
+
+        <section aria-labelledby="s1" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+            <h2 id="s1" style="margin: 0; font-size: 16px; font-weight: 600; color: #ecf0f5">Which Cisco products do you run?</h2>
+            <div style="width: 280px; height: 36px; border-radius: 999px; background: #131a24; border: 1px solid #2a3340; display: flex; align-items: center; gap: 10px; padding: 0 14px; box-sizing: border-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a3abb5" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+              <label for="ps" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search Cisco products</label>
+              <input id="ps" type="search" value="{{ query }}" onChange="{{ onQuery }}" placeholder="Search all products" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #ecf0f5; font: inherit; font-size: 14px; outline: none">
+            </div>
+          </div>
+          <div role="tablist" aria-label="Domains" style="display: flex; gap: 2px; padding: 4px; border-radius: 10px; background: #131a24; border: 1px solid #1f2630; align-self: flex-start; flex-wrap: wrap">
+            <sc-for list="{{ domains }}" as="t" hint-placeholder-count="5">
+              <button role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.go }}" style="{{ t.style }}">{{ t.name }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #07b6fe; color: #04070c; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box">{{ t.count }}</span></sc-if></button>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <h3 style="margin: 0; font-size: 12px; font-weight: 500; color: #858c96">{{ g.name }}</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px">
+                  <sc-for list="{{ g.items }}" as="p" hint-placeholder-count="4">
+                    <button aria-pressed="{{ p.pressed }}" onClick="{{ p.toggle }}" style="{{ p.style }}">
+                      <span style="{{ p.boxStyle }}"><sc-if value="{{ p.on }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#04070c" stroke-width="3.5" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></sc-if></span>
+                      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                        <span style="{{ p.nameStyle }}">{{ p.name }}</span>
+                        <span style="font-size: 12px; color: #858c96">{{ p.sub }}</span>
+                      </span>
+                      <span style="{{ p.countStyle }}">{{ p.countLabel }}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noMatches }}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; font-size: 14px; color: #a3abb5">No Cisco product matches that search.</p>
+            </sc-if>
+          </div>
+        </section>
+
+        <section aria-labelledby="s2" style="display: flex; flex-direction: column; gap: 12px">
+          <h2 id="s2" style="margin: 0; font-size: 16px; font-weight: 600; color: #ecf0f5">What matters most right now?</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px">
+            <sc-for list="{{ goals }}" as="o" hint-placeholder-count="3">
+              <button aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="{{ o.style }}">
+                <span style="{{ o.iconWrap }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ o.icon }}"></path></svg></span>
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; text-align: left">
+                  <span style="font-size: 15px; font-weight: 600; color: #ecf0f5">{{ o.name }}</span>
+                  <span style="font-size: 13px; color: #a3abb5">{{ o.sub }}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+
+        <section aria-labelledby="s3" style="display: flex; flex-direction: column; gap: 12px">
+          <h2 id="s3" style="margin: 0; font-size: 16px; font-weight: 600; color: #ecf0f5">How far along is your Splunk practice?</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px">
+            <sc-for list="{{ levels }}" as="o" hint-placeholder-count="3">
+              <button aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="{{ o.style }}">
+                <span style="{{ o.iconWrap }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ o.icon }}"></path></svg></span>
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; text-align: left">
+                  <span style="font-size: 15px; font-weight: 600; color: #ecf0f5">{{ o.name }}</span>
+                  <span style="font-size: 13px; color: #a3abb5">{{ o.sub }}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+
+        <div style="position: sticky; bottom: 20px; margin-top: 8px; border-radius: 12px; border: 1px solid #3a4351; background: #131a24; padding: 14px 14px 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; box-shadow: 0 16px 40px rgba(0,0,0,0.55)">
+          <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+            <span style="font-size: 15px; font-weight: 600; color: #ecf0f5">{{ summary }}</span>
+            <span style="font-size: 12px; color: #858c96">{{ matchLine }}</span>
+          </div>
+          <button disabled="{{ notReady }}" onClick="{{ showPlan }}" style="{{ ctaStyle }}">Show my first three<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPlan }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px; padding-top: 12px">
+
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <button onClick="{{ backToStart }}" style="align-self: flex-start; height: 28px; padding: 0; border: 0; background: transparent; color: #649ef5; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Change selection</button>
+            <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.01em; color: #ecf0f5">Your first three</h1>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-for list="{{ inputChips }}" as="c" hint-placeholder-count="4">
+                <span style="height: 24px; padding: 0 8px; border-radius: 6px; background: #1a232c; color: #d3d8df; font-size: 12px; font-weight: 500; display: flex; align-items: center">{{ c.label }}</span>
+              </sc-for>
+            </div>
+          </div>
+          <div role="tablist" aria-label="View" style="display: flex; gap: 2px; padding: 4px; border-radius: 10px; background: #131a24; border: 1px solid #1f2630">
+            <sc-for list="{{ viewTabs }}" as="t" hint-placeholder-count="2">
+              <button role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.go }}" style="{{ t.style }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ t.icon }}"></path></svg>{{ t.name }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start">
+            <section aria-label="Your first three" style="flex: 1 1 420px; max-width: 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+              <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+                <sc-for list="{{ top }}" as="r" hint-placeholder-count="3">
+                  <li>
+                    <button onClick="{{ r.select }}" aria-pressed="{{ r.pressed }}" style="{{ r.cardStyle }}">
+                      <span style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%">
+                        <span style="display: flex; align-items: center; gap: 10px; min-width: 0">
+                          <span style="flex: 0 0 22px; height: 22px; border-radius: 11px; background: #ecf0f5; color: #0a1017; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ r.n }}</span>
+                          <span style="font-size: 15px; font-weight: 600; color: #ecf0f5; text-align: left">{{ r.title }}</span>
+                        </span>
+                        <span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span>
+                      </span>
+                      <span style="font-size: 14px; line-height: 1.5; color: #d3d8df; text-align: left">{{ r.plain }}</span>
+                      <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+                        <span style="height: 20px; padding: 0 8px; border-radius: 999px; background: #482a2d; color: #fa5762; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 5px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #fa5762"></span>Critical</span>
+                        <span style="height: 20px; padding: 0 8px; border-radius: 999px; background: #1a232c; border: 1px solid #2a3340; color: #d3d8df; font-size: 11px; font-weight: 500; display: flex; align-items: center">Crawl</span>
+                        <span style="height: 20px; padding: 0 8px; border-radius: 999px; background: #1a232c; border: 1px solid #2a3340; color: #ecf0f5; font-size: 11px; font-weight: 500; display: flex; align-items: center">{{ r.product }}</span>
+                        <span style="font-size: 12px; color: #858c96">{{ r.ucid }}</span>
+                      </span>
+                    </button>
+                  </li>
+                </sc-for>
+              </ol>
+              <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 6px">
+                <div style="display: flex; align-items: center; justify-content: space-between">
+                  <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #a3abb5">Up next</h2>
+                  <span style="font-size: 12px; color: #858c96">Unlocks when step 1 is live</span>
+                </div>
+                <sc-for list="{{ next }}" as="x" hint-placeholder-count="3">
+                  <div style="height: 44px; padding: 0 14px; border-radius: 8px; border: 1px dashed #2a3340; display: flex; align-items: center; gap: 10px; color: #858c96; font-size: 14px">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+                    <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ x.title }}</span>
+                    <span style="font-size: 12px">{{ x.product }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+
+            <section aria-label="Use case detail" style="flex: 999 1 560px; min-width: 0; border-left: 1px solid #1f2630; padding-left: 28px; display: flex; flex-direction: column; gap: 22px">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+                <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+                  <h2 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.01em; color: #ecf0f5">{{ d.title }}</h2>
+                  <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 13px; color: #d3d8df">
+                    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #fa5762"></span>Critical</span>
+                    <span>Crawl · {{ d.difficulty }}</span>
+                    <span>{{ d.ucid }} · {{ d.sub }}</span>
+                    <span>Splunk {{ d.sver }}</span>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px">
+                  <a href="#" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #649ef5; color: #649ef5; font-size: 13px; font-weight: 600; display: flex; align-items: center; box-sizing: border-box">Open in catalog</a>
+                  <button onClick="{{ d.toggle }}" style="{{ d.primaryStyle }}">{{ d.primaryLabel }}</button>
+                </div>
+              </div>
+
+              <div style="border-radius: 10px; border: 1px solid #1f2630; background: #131a24; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+                <span style="font-size: 12px; font-weight: 500; color: #07b6fe">Why this first</span>
+                <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #ecf0f5">{{ d.plain }}</p>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                  <sc-for list="{{ d.reasons }}" as="w" hint-placeholder-count="3">
+                    <span style="height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid #2a3340; color: #d3d8df; font-size: 12px; display: flex; align-items: center">{{ w.label }}</span>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+                  <h3 style="margin: 0; font-size: 14px; font-weight: 600; color: #ecf0f5">How it connects</h3>
+                  <button onClick="{{ openMap }}" style="height: 28px; padding: 0; border: 0; background: transparent; color: #649ef5; font: inherit; font-size: 13px; cursor: pointer">Open in map</button>
+                </div>
+                <div style="display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; border-radius: 10px; border: 1px solid #1f2630; background: #131a24; padding: 14px">
+                  <sc-for list="{{ d.thread }}" as="h" hint-placeholder-count="4">
+                    <div style="display: flex; align-items: center">
+                      <div style="{{ h.style }}">
+                        <span style="font-size: 11px; font-weight: 500; color: #858c96">{{ h.col }}</span>
+                        <span style="{{ h.labelStyle }}">{{ h.label }}</span>
+                        <span style="font-size: 11px; color: #a3abb5">{{ h.sub }}</span>
+                      </div>
+                      <sc-if value="{{ h.arrow }}" hint-placeholder-val="{{ true }}">
+                        <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true"><path d="M2 6h22M19 2l5 4-5 4" fill="none" stroke="#3a4351" stroke-width="1.5"></path></svg>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+                  <div role="tablist" aria-label="Search variant" style="display: flex; gap: 20px">
+                    <span role="tab" aria-selected="true" style="height: 30px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: #649ef5; border-bottom: 2px solid #649ef5; box-sizing: border-box">Search (SPL)</span>
+                    <span role="tab" aria-selected="false" style="height: 30px; display: flex; align-items: center; font-size: 14px; color: #d3d8df">Accelerated</span>
+                  </div>
+                  <button onClick="{{ copy }}" style="height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid #2a3340; background: transparent; color: #d3d8df; font: inherit; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>{{ copyLabel }}</button>
+                </div>
+                <pre style="margin: 0; padding: 16px 18px; border-radius: 10px; background: #04070c; border: 1px solid #1f2630; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; line-height: 1.6; color: #d3d8df; white-space: pre-wrap; overflow-x: auto">{{ d.spl }}</pre>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <h3 style="margin: 0; font-size: 14px; font-weight: 600; color: #ecf0f5">How to implement</h3>
+                <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.55; color: #d3d8df">
+                  <sc-for list="{{ d.steps }}" as="s" hint-placeholder-count="3">
+                    <li>{{ s.text }}</li>
+                  </sc-for>
+                </ol>
+              </div>
+
+              <div style="display: flex; flex-direction: column; border-top: 1px solid #1f2630">
+                <sc-for list="{{ d.more }}" as="m" hint-placeholder-count="3">
+                  <div style="height: 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1f2630; font-size: 14px; color: #d3d8df">
+                    <span>{{ m.label }}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a3abb5" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                  </div>
+                </sc-for>
+              </div>
+
+              <div style="border-radius: 10px; border: 1px solid #1f2630; background: #131a24; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 14px; font-weight: 600; color: #ecf0f5">Take this plan with you</span>
+                  <span style="font-size: 13px; color: #a3abb5">Share the link, or paste the plan into the AI assistant you already use.</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                  <button onClick="{{ copyLink }}" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #649ef5; background: transparent; color: #649ef5; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ linkLabel }}</button>
+                  <button onClick="{{ copyPrompt }}" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #649ef5; background: transparent; color: #649ef5; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ promptLabel }}</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isMap }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+              <p style="margin: 0; font-size: 14px; color: #a3abb5; max-width: 70ch">{{ mapCaption }}</p>
+              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+                <div role="tablist" aria-label="Detail level" style="display: flex; gap: 2px; padding: 4px; border-radius: 10px; background: #131a24; border: 1px solid #1f2630">
+                  <sc-for list="{{ depthTabs }}" as="t" hint-placeholder-count="2">
+                    <button role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.go }}" style="{{ t.style }}">{{ t.name }}</button>
+                  </sc-for>
+                </div>
+                <button onClick="{{ toggleGaps }}" aria-pressed="{{ gapsPressed }}" style="{{ gapsStyle }}"><span style="width: 12px; height: 12px; border-radius: 3px; border: 1.5px dashed #f0c243; box-sizing: border-box"></span>Show data gaps</button>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start">
+              <div style="flex: 999 1 720px; min-width: 0; overflow-x: auto; border-radius: 12px; border: 1px solid #1f2630; background: #0f1521">
+                <div style="{{ canvasStyle }}">
+                  <sc-for list="{{ cols }}" as="c" hint-placeholder-count="4">
+                    <div style="{{ c.style }}">
+                      <span style="font-size: 13px; font-weight: 600; color: #ecf0f5">{{ c.title }}</span>
+                      <span style="font-size: 11px; color: #858c96">{{ c.sub }}</span>
+                    </div>
+                  </sc-for>
+                  <svg width="{{ svgW }}" height="{{ svgH }}" style="position: absolute; left: 0; top: 0; pointer-events: none" aria-hidden="true">
+                    <sc-for list="{{ edges }}" as="e" hint-placeholder-count="6">
+                      <path d="{{ e.d }}" fill="none" stroke="{{ e.stroke }}" stroke-width="{{ e.w }}" stroke-dasharray="{{ e.dash }}" opacity="{{ e.op }}"></path>
+                      <sc-if value="{{ e.flow }}" hint-placeholder-val="{{ false }}">
+                        <path class="flow" d="{{ e.d }}" fill="none" stroke="#07b6fe" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="10 120"></path>
+                      </sc-if>
+                    </sc-for>
+                  </svg>
+                  <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="10">
+                    <button onClick="{{ n.pick }}" aria-pressed="{{ n.pressed }}" aria-label="{{ n.aria }}" style="{{ n.style }}">
+                      <span style="{{ n.labelStyle }}">{{ n.label }}</span>
+                      <span style="{{ n.subStyle }}">{{ n.sub }}</span>
+                      <sc-if value="{{ n.shared }}" hint-placeholder-val="{{ false }}">
+                        <span style="position: absolute; top: -9px; right: 8px; height: 18px; padding: 0 7px; border-radius: 999px; background: #04070c; border: 1px solid #07b6fe; color: #07b6fe; font-size: 10px; font-weight: 600; display: flex; align-items: center">Shared</span>
+                      </sc-if>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+
+              <aside aria-label="Selection" style="flex: 1 1 300px; max-width: 380px; min-width: 0; border-radius: 12px; border: 1px solid #1f2630; background: #131a24; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+                <span style="font-size: 12px; font-weight: 500; color: #07b6fe">{{ side.kind }}</span>
+                <h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; color: #ecf0f5">{{ side.title }}</h2>
+                <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #d3d8df">{{ side.body }}</p>
+                <sc-if value="{{ side.hasCount }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: baseline; gap: 8px; padding: 12px 14px; border-radius: 10px; background: #172029">
+                    <span style="font-size: 28px; font-weight: 600; color: #ecf0f5">{{ side.count }}</span>
+                    <span style="font-size: 13px; color: #a3abb5">{{ side.countLabel }}</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ side.hasRelated }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 6px">
+                    <span style="font-size: 12px; font-weight: 500; color: #858c96">{{ side.relatedTitle }}</span>
+                    <sc-for list="{{ side.related }}" as="x" hint-placeholder-count="4">
+                      <div style="padding: 9px 12px; border-radius: 8px; background: #1a232c; display: flex; flex-direction: column; gap: 2px">
+                        <span style="font-size: 13px; color: #ecf0f5">{{ x.title }}</span>
+                        <span style="font-size: 11px; color: #858c96">{{ x.meta }}</span>
+                      </div>
+                    </sc-for>
+                    <a href="#" style="font-size: 13px; font-weight: 500; padding-top: 4px">{{ side.moreLabel }}</a>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ side.isGap }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 10px; border: 1px dashed #f0c243; background: #35301c">
+                    <span style="font-size: 12px; font-weight: 600; color: #f0c243">{{ side.gapWhere }}</span>
+                    <code style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #ecf0f5">{{ side.gapField }}</code>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ side.canClear }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ clearFocus }}" style="align-self: flex-start; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #2a3340; background: transparent; color: #d3d8df; font: inherit; font-size: 13px; cursor: pointer">Show all three threads</button>
+                </sc-if>
+              </aside>
+            </div>
+
+            <div style="display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: #a3abb5">
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 2px; background: #07b6fe"></span>Data in motion along your threads</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 1px solid #07b6fe; box-sizing: border-box"></span>Shared by more than one of your three</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 1px dashed #858c96; box-sizing: border-box"></span>More in the catalog, bundled as a count</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 1.5px dashed #f0c243; box-sizing: border-box"></span>Data gap: not in the catalog yet</span>
+            </div>
+          </div>
+        </sc-if>
+
+      </div>
+    </sc-if>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'plan', view: 'map', depth: 'simple', gaps: true, focus: null, domain: 'security', query: '', products: ['meraki', 'ise', 'firewall'], goal: 'threats', level: 'new', selected: 0, progress: {}, copied: false };
+  }
+
+  renderVals() {
+    const s = this.state;
+
+    // ---------- start screen data (counts are real, catalog 8.26.0) ----------
+    const D = [
+      ['networking', 'Networking', [
+        ['Campus and branch', [['catalyst_sw', 'Catalyst switches', 'Catalyst 9000, IOS XE', 228], ['catalyst_wl', 'Catalyst wireless', '9800 controllers, access points', 19], ['catalyst_center', 'Catalyst Center', 'Assurance and automation', 105], ['meraki', 'Meraki', 'MX, MS, MR, MV', 131], ['sdwan', 'Catalyst SD-WAN', 'SD-WAN Manager and edges', 41], ['routers', 'Routers', 'ISR, ASR, Catalyst 8000', 228]]],
+        ['Data center', [['nexus', 'Nexus and ACI', 'NX-OS, APIC', 148], ['nexus_dashboard', 'Nexus Dashboard', 'Fabric operations', 0], ['hyperfabric', 'Nexus Hyperfabric', 'Cloud-managed fabric', 0]]],
+        ['Industrial and IoT', [['industrial', 'Industrial Ethernet', 'IE switches, IR routers', 0], ['spaces', 'Cisco Spaces', 'Location and IoT sensors', 12]]]
+      ]],
+      ['security', 'Security', [
+        ['Network security', [['firewall', 'Secure Firewall', 'FTD, ASA', 138], ['secure_workload', 'Secure Workload', 'Microsegmentation', 0], ['hypershield', 'Hypershield', 'Distributed enforcement', 0]]],
+        ['Identity and access', [['ise', 'Identity Services Engine', 'ISE', 107], ['duo', 'Duo', 'MFA and device trust', 0], ['secure_access', 'Secure Access', 'SSE and ZTNA', 0], ['umbrella', 'Umbrella', 'DNS-layer security', 0]]],
+        ['Detection and response', [['xdr', 'XDR', 'Cross-domain detection', 0], ['secure_endpoint', 'Secure Endpoint', 'EDR', 0], ['secure_email', 'Secure Email', 'Email threat defense', 0], ['sna', 'Secure Network Analytics', 'Flow analytics', 0], ['ai_defense', 'AI Defense', 'AI application security', 0]]],
+        ['OT security', [['cyber_vision', 'Cyber Vision', 'OT visibility', 52]]]
+      ]],
+      ['compute', 'Compute', [['Servers', [['intersight', 'Intersight', 'UCS management', 9], ['ucs', 'UCS', 'B, C and X series', 33]]]]],
+      ['observability', 'Observability', [['Experience and applications', [['thousandeyes', 'ThousandEyes', 'Internet and SaaS paths', 69], ['appdynamics', 'AppDynamics', 'Application performance', 0]]]]],
+      ['collaboration', 'Collaboration', [
+        ['Meetings and calling', [['webex', 'Webex', 'Meetings and calling', 32], ['webex_cc', 'Webex Contact Center', 'Queues and agents', 0], ['ucm', 'Unified CM', 'On-premises calling', 36]]],
+        ['Devices', [['webex_devices', 'Webex devices', 'Rooms and desk devices', 0]]]
+      ]]
+    ];
+    const P = {};
+    D.forEach((dm) => dm[2].forEach((g) => g[1].forEach((it) => { P[it[0]] = { id: it[0], name: it[1], sub: it[2], count: it[3], domain: dm[0] }; })));
+
+    const SEG = 'height:30px;padding:0 12px;border-radius:6px;border:0;font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;';
+    const SEG_ON = SEG + 'background:#2a3340;color:#ecf0f5;font-weight:600;';
+    const SEG_OFF = SEG + 'background:transparent;color:#a3abb5;font-weight:500;';
+    const CHIP = 'height:32px;padding:0 12px;border-radius:8px;font-size:14px;display:flex;align-items:center;box-sizing:border-box;';
+    const CHIP_ON = CHIP + 'background:rgba(100,158,245,.12);border:1px solid #649ef5;color:#ecf0f5;font-weight:500;';
+    const CHIP_OFF = CHIP + 'background:#131a24;border:1px solid #1f2630;color:#d3d8df;';
+
+    const appTabs = [['start', 'Guided start'], ['plan', 'My plan'], ['catalog', 'Catalog']].map((t) => {
+      const sel = s.screen === t[0];
+      return { name: t[1], current: sel ? 'page' : 'false', style: sel ? CHIP_ON : CHIP_OFF, go: (e) => { if (e && e.preventDefault) e.preventDefault(); if (t[0] !== 'catalog') this.setState({ screen: t[0] }); } };
+    });
+
+    const toggle = (id) => { const on = s.products.includes(id); this.setState({ products: on ? s.products.filter((x) => x !== id) : s.products.concat(id) }); };
+    const TILE = 'display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit;text-align:left;box-sizing:border-box;';
+    const tile = (p) => {
+      const on = s.products.includes(p.id); const empty = p.count === 0;
+      return {
+        ...p, on, pressed: on ? 'true' : 'false', toggle: () => toggle(p.id),
+        style: TILE + (on ? 'border:2px solid #649ef5;background:rgba(100,158,245,.10);padding:9px 13px;' : 'border:1px solid #1f2630;background:#131a24;'),
+        boxStyle: on ? 'flex:0 0 18px;height:18px;border-radius:4px;background:#649ef5;display:flex;align-items:center;justify-content:center;' : 'flex:0 0 18px;height:18px;border-radius:4px;border:1.5px solid #6e7784;box-sizing:border-box;',
+        nameStyle: 'font-size:14px;font-weight:600;color:' + (empty && !on ? '#a3abb5' : '#ecf0f5') + ';',
+        countLabel: empty ? 'No use cases yet' : p.count + ' use cases',
+        countStyle: 'font-size:12px;white-space:nowrap;' + (empty ? 'color:#f0c243;' : 'color:#a3abb5;')
+      };
+    };
+    const domains = D.map((dm) => {
+      const count = s.products.filter((id) => P[id].domain === dm[0]).length; const sel = s.domain === dm[0] && !s.query;
+      return { name: dm[1], count, hasCount: count > 0, sel: sel ? 'true' : 'false', style: sel ? SEG_ON : SEG_OFF, go: () => this.setState({ domain: dm[0], query: '' }) };
+    });
+    const q = (s.query || '').trim().toLowerCase();
+    let groups;
+    if (q) {
+      const hits = Object.keys(P).map((k) => P[k]).filter((p) => (p.name + ' ' + p.sub).toLowerCase().includes(q));
+      groups = hits.length ? [{ name: hits.length + (hits.length === 1 ? ' match' : ' matches') + ' across all domains', items: hits.map(tile) }] : [];
+    } else {
+      const dm = D.find((d) => d[0] === s.domain);
+      groups = dm[2].map((g) => ({ name: g[0], items: g[1].map((it) => tile(P[it[0]])) }));
+    }
+    const OPT = 'display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 16px;border-radius:10px;cursor:pointer;font:inherit;box-sizing:border-box;';
+    const opt = (on) => OPT + (on ? 'border:2px solid #649ef5;background:rgba(100,158,245,.10);padding:11px 15px;' : 'border:1px solid #2a3340;background:transparent;');
+    const iconWrap = (on) => 'flex:0 0 34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;' + (on ? 'background:rgba(100,158,245,.18);color:#8fbcff;' : 'background:#1a232c;color:#d3d8df;');
+    const GOALS = [['run', 'Keep it running', 'Outages, performance, capacity', 'M3 12h4l3-8 4 16 3-8h4'], ['threats', 'Catch threats', 'Attacks, misuse, risky access', 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'], ['audit', 'Prove compliance', 'Changes, access, evidence', 'M9 11l2 2 4-4M5 4h14v16H5z']];
+    const LEVELS = [['new', 'New to Splunk', 'Little or no data in yet', 'M12 20V10M12 10l-4 4M12 10l4 4M5 4h14'], ['some', 'Some dashboards', 'Data flowing, a few searches', 'M4 20V12M10 20V6M16 20v-9M22 20H2'], ['mature', 'Mature practice', 'Enterprise Security or ITSI in use', 'M12 3l2.6 5.6L20 9.5l-4 4 1 5.5-5-2.7-5 2.7 1-5.5-4-4 5.4-.9z']];
+    const goals = GOALS.map((g) => { const on = s.goal === g[0]; return { name: g[1], sub: g[2], icon: g[3], pressed: on ? 'true' : 'false', style: opt(on), iconWrap: iconWrap(on), pick: () => this.setState({ goal: g[0] }) }; });
+    const levels = LEVELS.map((g) => { const on = s.level === g[0]; return { name: g[1], sub: g[2], icon: g[3], pressed: on ? 'true' : 'false', style: opt(on), iconWrap: iconWrap(on), pick: () => this.setState({ level: g[0] }) }; });
+    const ready = s.products.length > 0 && !!s.goal;
+    const goalName = (GOALS.find((g) => g[0] === s.goal) || [])[1];
+    const levelName = (LEVELS.find((g) => g[0] === s.level) || [])[1];
+    const names = s.products.map((id) => P[id].name);
+    const summary = names.length === 0 ? 'Pick at least one product to begin' : (names.length > 3 ? names.slice(0, 3).join(', ') + ' +' + (names.length - 3) : names.join(', ')) + (goalName ? ' · ' + goalName : '') + ' · ' + levelName;
+    const total = s.products.reduce((acc, id) => acc + P[id].count, 0);
+    const matchLine = names.length === 0 ? 'Matched against the open FOCUS catalog' : 'Up to ' + total + ' matching use cases in the open FOCUS catalog. You will see three.';
+    const CTA = 'height:40px;padding:0 18px;border-radius:8px;border:0;font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;';
+    const ctaStyle = ready ? CTA + 'background:#649ef5;color:#04070c;cursor:pointer;' : CTA + 'background:#1f2630;color:#858c96;cursor:not-allowed;';
+
+    // ---------- the three recommendations (real catalog records) ----------
+    const UCS = [
+      { ucid: 'UC-5.4.8', title: 'RADIUS Authentication Failures', product: 'ISE', sub: 'Wireless Infrastructure', difficulty: 'Intermediate', sver: '9.2+, Cloud',
+        plain: 'We watch RADIUS authentication failures so we notice problems while they are still small, and fix them before users get locked out.',
+        reasons: ['Matches Catch threats', 'Critical', 'Crawl stage', 'Feed powers 80 use cases'],
+        st: 'cisco:ise:syslog', stFriendly: 'ISE syslog',
+        spl: 'index=network sourcetype="cisco:ise:syslog" "Authentication failed"\n| rex "UserName=(?<username>\\S+).*?FailureReason=(?<reason>[^;]+)"\n| stats count by reason, username\n| sort -count\n| head 20',
+        steps: ['Forward ISE RADIUS logs to Splunk.', 'Alert when the failure rate exceeds 20% of attempts.', 'Separate bad credentials, expired certificates and server timeouts.'] },
+      { ucid: 'UC-17.2.3', title: 'Geo-Location Anomalies', product: 'Secure Firewall', sub: 'VPN and Remote Access', difficulty: 'Beginner', sver: '9.2+, Cloud',
+        plain: 'We watch where people connect from. If someone appears in two faraway places at almost the same time, their password may have been stolen.',
+        reasons: ['Matches Catch threats', 'Critical', 'Crawl stage', 'Beginner friendly'],
+        st: 'cisco:asa', stFriendly: 'ASA firewall logs',
+        spl: 'index=vpn sourcetype="cisco:asa" action="session_connect"\n| iplocation src\n| search NOT Country IN ("United States","Canada","United Kingdom")\n| table _time, user, src, Country, City',
+        steps: ['Enrich VPN connections with GeoIP data.', 'Maintain an allow list of expected countries.', 'Alert on unexpected locations and correlate with travel records.'] },
+      { ucid: 'UC-5.8.15', title: 'Admin Privilege Changes and Permission Escalation (Meraki)', product: 'Meraki', sub: 'Network Management Platforms', difficulty: 'Beginner', sver: '9.2+, Cloud',
+        plain: 'We show when someone’s Meraki rights jump up in a way that should not happen, so small mistakes or misuse do not go unnoticed.',
+        reasons: ['Matches Catch threats', 'Critical', 'Crawl stage', 'Beginner friendly'],
+        st: 'meraki:audit', stFriendly: 'Meraki audit log',
+        spl: 'index=meraki sourcetype="meraki:audit" earliest=-30d\n    (page="Administrators" OR page="Permissions"\n     OR label="*role*" OR label="*permission*" OR action="*admin*")\n| stats count as priv_change_count, values(label) as targets,\n        values(action) as actions, latest(_time) as last_change\n        by adminName, organizationId\n| sort - last_change',
+        steps: ['Enable the Audit input in the Meraki add-on.', 'Filter on the Administrators and Permissions pages.', 'Alert on every privilege change and check it against change control.'] }
+    ];
+    const NEXT = [{ title: 'Port Security Violations and Rogue Device Detection (Meraki MS)', product: 'Meraki' }, { title: 'Geo-Impossible VPN Connections', product: 'Secure Firewall' }, { title: 'Rogue Device Detection', product: 'ISE' }];
+
+    const CARD = 'display:flex;flex-direction:column;gap:10px;width:100%;padding:16px 18px;border-radius:10px;background:#131a24;cursor:pointer;font:inherit;color:inherit;box-sizing:border-box;';
+    const statusOf = (id) => s.progress[id] || 'none';
+    const top = UCS.map((u, i) => {
+      const sel = s.selected === i; const st = statusOf(u.ucid);
+      return { ...u, n: i + 1, pressed: sel ? 'true' : 'false',
+        statusLabel: st === 'started' ? 'In progress' : (st === 'live' ? 'Live' : 'Not started'),
+        statusStyle: 'font-size:12px;white-space:nowrap;color:' + (st === 'live' ? '#01c0d3' : (st === 'started' ? '#07b6fe' : '#a3abb5')) + ';',
+        cardStyle: CARD + (sel ? 'border:2px solid #649ef5;padding:15px 17px;' : 'border:1px solid #1f2630;'),
+        select: () => this.setState({ selected: i, copied: false }) };
+    });
+    const cur = UCS[s.selected]; const cst = statusOf(cur.ucid);
+    const PBTN = 'height:32px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;';
+    const HOP = 'display:flex;flex-direction:column;gap:2px;min-width:118px;padding:8px 10px;border-radius:8px;box-sizing:border-box;';
+    const hops = [
+      { col: 'You run', label: cur.product, sub: '', gap: false },
+      { col: 'It sends', label: cur.stFriendly, sub: cur.st, gap: false },
+      { col: 'Use case', label: cur.ucid, sub: 'this one', gap: false },
+      { col: 'You get', label: 'Outcome', sub: 'Not in catalog yet', gap: true }
+    ];
+    const d = { ...cur,
+      reasons: cur.reasons.map((l) => ({ label: l })), steps: cur.steps.map((t) => ({ text: t })),
+      more: [{ label: 'Known false positives' }, { label: 'Visualize it' }, { label: 'Detailed implementation' }, { label: 'References' }],
+      thread: hops.map((h, i) => ({ ...h, arrow: i < hops.length - 1,
+        style: HOP + (h.gap ? 'border:1.5px dashed #f0c243;background:#35301c;' : (i === 2 ? 'border:1px solid #649ef5;background:rgba(100,158,245,.10);' : 'border:1px solid #2a3340;background:#172029;')),
+        labelStyle: 'font-size:13px;font-weight:600;color:' + (h.gap ? '#f0c243' : '#ecf0f5') + ';' })),
+      primaryLabel: cst === 'none' ? 'Mark as started' : (cst === 'started' ? 'Mark as live' : 'Live'),
+      primaryStyle: cst === 'live' ? PBTN + 'border:1px solid #01c0d3;background:transparent;color:#01c0d3;' : PBTN + 'border:0;background:#649ef5;color:#04070c;',
+      toggle: () => this.setState({ progress: { ...s.progress, [cur.ucid]: cst === 'none' ? 'started' : 'live' } }) };
+
+    // ---------- focused fabric (map): never draw everything ----------
+    const simple = s.depth === 'simple';
+    const COLS = simple
+      ? [['product', 'You run', 'the Cisco product'], ['st', 'It sends', 'the data feed'], ['uc', 'Use case', 'what you build'], ['outcome', 'You get', 'the outcome']]
+      : [['product', 'Source', 'Cisco product'], ['addon', 'Add-on', 'how it reaches Splunk'], ['st', 'Sourcetype', 'what it lands as'], ['cim', 'Data model', 'CIM, what the search reads'], ['uc', 'Use case', 'what it powers'], ['kpi', 'Measure', 'KPI on the dashboard'], ['outcome', 'Outcome', 'what that achieves']];
+    const colW = simple ? 250 : 178; const nodeW = simple ? 196 : 150; const nodeH = 54; const top0 = 70; const rowH = 104; const padL = 20;
+    const colX = {}; COLS.forEach((c, i) => { colX[c[0]] = padL + i * colW; });
+    const svgW = padL * 2 + (COLS.length - 1) * colW + nodeW; const svgH = top0 + rowH * 3 + 30;
+
+    const N = {};
+    const add = (id, col, row, label, sub, opts) => { N[id] = Object.assign({ id, col, row, label, sub, shared: false, gap: false, ghost: false }, opts || {}); };
+    const prodCount = ['107 use cases', '138 use cases', '131 use cases'];
+    const feedCount = ['feeds 80 use cases', 'feeds 44 use cases', 'feeds 7 use cases'];
+    UCS.forEach((u, i) => {
+      add('p' + i, 'product', i, u.product, prodCount[i]);
+      add('st' + i, 'st', i, simple ? u.stFriendly : u.st, feedCount[i]);
+      add('uc' + i, 'uc', i, u.title.length > 24 ? u.title.slice(0, 22) + '…' : u.title, u.ucid + ' · step ' + (i + 1));
+      if (!simple) {
+        add('cim' + i, 'cim', i, 'Not mapped', 'cimModels is empty', { gap: true });
+        add('kpi' + i, 'kpi', i, 'KPI', 'not in catalog yet', { gap: true });
+      }
+      add('o' + i, 'outcome', i, 'Outcome', 'not in catalog yet', { gap: true });
+    });
+    if (!simple) {
+      add('a01', 'addon', 0.5, 'Cisco Security Cloud', 'used by 2 of your 3', { shared: true });
+      add('a2', 'addon', 2, 'Meraki Add-on', 'Splunkbase 5580');
+    }
+    const E = [];
+    UCS.forEach((u, i) => {
+      const chain = simple ? ['p' + i, 'st' + i, 'uc' + i, 'o' + i] : ['p' + i, i < 2 ? 'a01' : 'a2', 'st' + i, 'cim' + i, 'uc' + i, 'kpi' + i, 'o' + i];
+      for (let k = 0; k < chain.length - 1; k++) E.push({ a: chain[k], b: chain[k + 1], t: i });
+    });
+
+    // one hop of expansion, bundled as a count — the rest of the catalog is never drawn as edges
+    const EXP = {
+      st0: { n: 79, title: 'Also from ISE syslog', related: [['Cisco ISE TACACS+ Device Administration — Privileged Command Auditing', 'UC-17.1.43 · Critical · Crawl'], ['HIPAA 164.308(a)(4)(ii)(B) — ISE Privileged Access Modification', 'UC-22.10.57 · Critical · Crawl'], ['PCI DSS v4.0 4.2.1 — Strong Wireless Authentication Mode Evidence', 'UC-22.11.107 · Critical · Crawl']] },
+      st1: { n: 43, title: 'Also from ASA firewall logs', related: [['Geo-Impossible VPN Connections', 'UC-17.2.14 · Critical · Crawl'], ['Simultaneous Session Detection', 'UC-17.2.8 · Critical · Crawl'], ['NIS2 Network Security Monitoring and Anomaly Detection', 'UC-22.2.18 · Critical · Crawl']] },
+      st2: { n: 6, title: 'Also from the Meraki audit log', related: [['Admin Activity Logging and Access Control Audit (Meraki)', 'UC-5.8.14 · Critical · Crawl'], ['Network Device Inventory and Change Audit (Meraki)', 'UC-5.8.13 · Medium · Crawl'], ['Configuration Change Window Compliance (Meraki)', 'UC-5.8.20 · Medium · Crawl']] },
+      p0: { n: 106, title: 'More ISE use cases' }, p1: { n: 137, title: 'More Secure Firewall use cases' }, p2: { n: 130, title: 'More Meraki use cases' },
+      a01: { n: 63, title: 'More use cases on Cisco Security Cloud' }, a2: { n: 76, title: 'More use cases on the Meraki add-on' }
+    };
+    const f = s.focus && N[s.focus] ? s.focus : null;
+    if (f && EXP[f]) {
+      add('ghost', 'uc', 3, '+' + EXP[f].n + ' more use cases', 'bundled · open as list', { ghost: true });
+      E.push({ a: f, b: 'ghost', t: -1, ghost: true });
+    }
+    const onPath = {};
+    if (f) {
+      const tr = new Set(); E.forEach((e) => { if ((e.a === f || e.b === f) && e.t >= 0) tr.add(e.t); });
+      E.forEach((e) => { if (tr.has(e.t) || e.ghost) { onPath[e.a] = true; onPath[e.b] = true; } });
+      onPath[f] = true;
+    }
+    const nx = (n) => colX[n.col]; const ny = (n) => top0 + n.row * rowH;
+    const visible = (id) => s.gaps || !N[id].gap;
+    const edges = E.filter((e) => visible(e.a) && visible(e.b)).map((e) => {
+      const A = N[e.a], B = N[e.b];
+      const x1 = nx(A) + nodeW, y1 = ny(A) + nodeH / 2, x2 = nx(B), y2 = ny(B) + nodeH / 2, mx = (x1 + x2) / 2;
+      const lit = !f || (onPath[e.a] && onPath[e.b]);
+      const gapEdge = A.gap || B.gap;
+      return { d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+        stroke: e.ghost ? '#858c96' : (gapEdge ? '#6e7784' : '#3a4351'), w: lit ? 1.6 : 1.2,
+        dash: (e.ghost || gapEdge) ? '4 4' : 'none', op: lit ? 1 : 0.18, flow: lit && !gapEdge && !e.ghost };
+    });
+    const nodes = Object.keys(N).map((k) => N[k]).filter((n) => visible(n.id)).map((n) => {
+      const sel = f === n.id; const dim = f && !onPath[n.id];
+      let border = '1px solid #2a3340', bg = '#172029', lc = '#ecf0f5', sc = '#a3abb5';
+      if (n.shared) border = '1px solid #07b6fe';
+      if (n.col === 'uc' && !n.ghost) { border = '1px solid #3a4351'; bg = '#1a232c'; }
+      if (n.gap) { border = '1.5px dashed #f0c243'; bg = '#35301c'; lc = '#f0c243'; sc = '#d3d8df'; }
+      if (n.ghost) { border = '1px dashed #858c96'; bg = '#0f1521'; lc = '#d3d8df'; }
+      if (sel) { border = '2px solid #649ef5'; bg = 'rgba(100,158,245,.14)'; }
+      return { ...n, pressed: sel ? 'true' : 'false', aria: n.label + ', ' + n.sub,
+        style: 'position:absolute;left:' + nx(n) + 'px;top:' + ny(n) + 'px;width:' + nodeW + 'px;height:' + nodeH + 'px;padding:0 12px;border-radius:8px;box-sizing:border-box;border:' + border + ';background:' + bg + ';display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;cursor:pointer;font:inherit;text-align:left;opacity:' + (dim ? 0.28 : 1) + ';transition:opacity .15s;',
+        labelStyle: 'font-size:13px;font-weight:600;color:' + lc + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;',
+        subStyle: 'font-size:11px;color:' + sc + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;',
+        pick: () => this.setState({ focus: f === n.id ? null : n.id }) };
+    });
+    const cols = COLS.map((c) => ({ title: c[1], sub: c[2], style: 'position:absolute;left:' + colX[c[0]] + 'px;top:18px;width:' + nodeW + 'px;display:flex;flex-direction:column;gap:2px;' }));
+    const canvasStyle = 'position:relative;width:' + svgW + 'px;height:' + svgH + 'px;';
+
+    const GAPINFO = {
+      outcome: ['Outcome', 'The business result this use case achieves, in words an owner would use, such as fewer locked-out users or faster detection of stolen credentials. The catalog’s value field is mostly generated text today, so it cannot fill this.', 'Proposed for the open catalog', 'outcome: { statement, ownerRole, valueType }'],
+      kpi: ['Measure (KPI)', 'What a dashboard should count to prove the use case is working, such as the authentication failure rate per site.', 'Proposed for the open catalog', 'kpis: [{ name, unit, direction, splField }]'],
+      cim: ['Data model (CIM)', 'Which CIM data model the search can read through. This lets the map show one model serving many vendors. The field exists but is empty on all three.', 'Fix in the open catalog: field exists, not filled', 'cimModels: ["Authentication"]']
+    };
+    let side;
+    if (!f) {
+      side = { kind: 'Your three threads', title: 'From what you run to what you get', body: 'Each line is one use case: the product, the data it sends, the use case built on it, and the outcome. Select any brick to see what else connects to it. The rest of the catalog stays folded away until you ask.', hasCount: false, hasRelated: false, isGap: false, canClear: false };
+    } else {
+      const n = N[f];
+      if (n.gap) {
+        const g = GAPINFO[n.col];
+        side = { kind: 'Data gap', title: g[0], body: g[1], isGap: true, gapWhere: g[2], gapField: g[3], hasCount: false, hasRelated: false, canClear: true };
+      } else if (n.ghost) {
+        side = { kind: 'Bundled', title: n.label, body: 'Folded into one brick so the map stays readable. Open them as a list in the Catalog.', hasCount: false, hasRelated: false, isGap: false, canClear: true };
+      } else if (n.col === 'uc') {
+        const u = UCS[n.row];
+        side = { kind: 'Use case · step ' + (n.row + 1), title: u.title, body: u.plain, hasCount: false, hasRelated: false, isGap: false, canClear: true };
+      } else {
+        const x = EXP[f] || { n: 0 };
+        const kinds = { product: 'Cisco product', addon: 'Add-on', st: 'Data feed' };
+        side = { kind: kinds[n.col] || '', title: n.label,
+          body: n.col === 'st' ? 'Onboard this feed once and every use case below can run on it. That is what makes it worth doing first.' : (n.shared ? 'One install serves two of your three use cases.' : 'Everything in the catalog that runs through this brick.'),
+          hasCount: true, count: x.n + 1, countLabel: n.col === 'st' ? 'use cases run on this feed' : 'use cases in the catalog',
+          hasRelated: !!x.related, relatedTitle: x.title || '', related: (x.related || []).map((r) => ({ title: r[0], meta: r[1] })), moreLabel: 'Show all ' + (x.n + 1) + ' in Catalog',
+          isGap: false, canClear: true };
+      }
+    }
+    const mapCaption = simple
+      ? 'Your three use cases as threads. Nothing else is drawn until you select a brick.'
+      : 'Every hop from source to outcome. Dashed amber bricks are data the catalog does not have yet.';
+
+    const viewTabs = [['list', 'List', 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'], ['map', 'Map', 'M5 6h4v4H5zM15 4h4v4h-4zM15 16h4v4h-4zM9 8h6M9 8l6 10']].map((t) => {
+      const sel = s.view === t[0]; return { name: t[1], icon: t[2], sel: sel ? 'true' : 'false', style: sel ? SEG_ON : SEG_OFF, go: () => this.setState({ view: t[0] }) };
+    });
+    const depthTabs = [['simple', 'Simple'], ['detailed', 'Detailed']].map((t) => {
+      const sel = s.depth === t[0]; return { name: t[1], sel: sel ? 'true' : 'false', style: sel ? SEG_ON : SEG_OFF, go: () => this.setState({ depth: t[0], focus: null }) };
+    });
+    const GB = 'height:38px;padding:0 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;';
+
+    return {
+      appTabs, domains, groups, goals, levels,
+      query: s.query, onQuery: (e) => this.setState({ query: e.target.value }), noMatches: !!q && groups.length === 0,
+      summary, matchLine, ctaStyle, notReady: !ready,
+      showPlan: () => { if (ready) this.setState({ screen: 'plan' }); },
+      backToStart: () => this.setState({ screen: 'start' }),
+      goHome: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ screen: 'start' }); },
+      isStart: s.screen === 'start', isPlan: s.screen === 'plan',
+      isList: s.view === 'list', isMap: s.view === 'map', viewTabs, depthTabs,
+      openMap: () => this.setState({ view: 'map', focus: 'uc' + s.selected }),
+      inputChips: [{ label: 'Meraki' }, { label: 'ISE' }, { label: 'Secure Firewall' }, { label: 'Catch threats' }, { label: 'New to Splunk' }],
+      top, next: NEXT, d,
+      copy: () => this.setState({ copied: true }), copyLabel: s.copied ? 'Copied' : 'Copy',
+      copyLink: () => this.setState({ linkCopied: true }), linkLabel: s.linkCopied ? 'Link copied' : 'Copy plan link',
+      copyPrompt: () => this.setState({ promptCopied: true }), promptLabel: s.promptCopied ? 'Prompt copied' : 'Copy as AI prompt',
+      cols, nodes, edges, svgW, svgH, canvasStyle, side, mapCaption,
+      clearFocus: () => this.setState({ focus: null }),
+      toggleGaps: () => this.setState({ gaps: !s.gaps, focus: null }), gapsPressed: s.gaps ? 'true' : 'false',
+      gapsStyle: GB + (s.gaps ? 'border:1px solid #f0c243;background:#35301c;color:#f0c243;' : 'border:1px solid #2a3340;background:transparent;color:#d3d8df;')
+    };
+  }
+}
+</script>
+</body>
+</html>

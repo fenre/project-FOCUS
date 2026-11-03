@@ -1,0 +1,189 @@
+// App state (signals) and the bridge to the catalog Worker.
+
+import { computed, signal } from '@preact/signals';
+import { fetchDetail } from '../core/catalog/client';
+import type { UseCaseDetail } from '../core/catalog/detail';
+import type { NeighborQuery, NeighborResult } from '../core/map/neighbors';
+import type { Goal, Maturity, RecommendResult } from '../core/recommend/engine';
+import { PRODUCT_BY_ID, type DomainId } from '../core/taxonomy/products';
+import type { FromWorker, ToWorker } from '../worker/protocol';
+
+// ---------- catalog ----------
+
+export interface CatalogState {
+  status: 'loading' | 'ready' | 'error';
+  version?: string;
+  generatedAt?: string;
+  apiVersion?: string;
+  counts?: Record<string, { count: number; excluded: number }>;
+  error?: string;
+  timings?: { fetchMs: number; parseAndIndexMs: number };
+}
+
+export const catalog = signal<CatalogState>({ status: 'loading' });
+
+// ---------- guided start selection ----------
+
+export const selectedProducts = signal<string[]>([]);
+export const goal = signal<Goal | null>(null);
+export const maturity = signal<Maturity>('new');
+export const domain = signal<DomainId>('networking');
+export const productQuery = signal('');
+
+export const ready = computed(() => selectedProducts.value.length > 0 && goal.value !== null);
+
+export function toggleProduct(id: string): void {
+  const cur = selectedProducts.value;
+  selectedProducts.value = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+}
+
+// ---------- plan ----------
+
+export interface PlanState {
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  result?: RecommendResult;
+  error?: string;
+  ms?: number;
+  inputs?: { productIds: string[]; goal: Goal; maturity: Maturity };
+}
+
+export const plan = signal<PlanState>({ status: 'idle' });
+export const selectedIndex = signal(0);
+
+// ---------- details ----------
+
+export interface DetailState {
+  status: 'loading' | 'ready' | 'error';
+  data?: UseCaseDetail;
+  error?: string;
+}
+export const details = signal<Record<string, DetailState>>({});
+
+export function loadDetail(shortId: string): void {
+  const cur = details.value[shortId];
+  if (cur && cur.status !== 'error') return;
+  details.value = { ...details.value, [shortId]: { status: 'loading' } };
+  fetchDetail(shortId)
+    .then((data) => {
+      details.value = { ...details.value, [shortId]: { status: 'ready', data } };
+    })
+    .catch((e: unknown) => {
+      details.value = {
+        ...details.value,
+        [shortId]: { status: 'error', error: e instanceof Error ? e.message : String(e) },
+      };
+    });
+}
+
+// ---------- worker bridge ----------
+
+let worker: Worker | null = null;
+let nextRequest = 1;
+const pending = new Map<number, (msg: FromWorker) => void>();
+let readyWaiters: (() => void)[] = [];
+
+function onMessage(ev: MessageEvent<FromWorker>) {
+  const msg = ev.data;
+  switch (msg.type) {
+    case 'manifest':
+      catalog.value = {
+        ...catalog.value,
+        version: msg.version,
+        generatedAt: msg.generatedAt,
+        apiVersion: msg.apiVersion,
+      };
+      break;
+    case 'ready':
+      catalog.value = {
+        ...catalog.value,
+        status: 'ready',
+        version: msg.version,
+        counts: msg.counts,
+        timings: msg.timings,
+        error: undefined,
+      };
+      readyWaiters.forEach((f) => f());
+      readyWaiters = [];
+      break;
+    case 'neighbors':
+    case 'recommendation': {
+      const cb = pending.get(msg.requestId);
+      pending.delete(msg.requestId);
+      cb?.(msg);
+      break;
+    }
+    case 'error':
+      if (msg.stage === 'catalog') catalog.value = { ...catalog.value, status: 'error', error: msg.message };
+      if ((msg.stage === 'recommend' || msg.stage === 'neighbors') && msg.requestId !== undefined) {
+        const cb = pending.get(msg.requestId);
+        pending.delete(msg.requestId);
+        cb?.(msg);
+      }
+      break;
+  }
+}
+
+export function startCatalog(): void {
+  if (!worker) {
+    worker = new Worker(new URL('../worker/catalog.worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = onMessage;
+    worker.onerror = (e) => {
+      catalog.value = { ...catalog.value, status: 'error', error: e.message || 'Worker failed to start' };
+    };
+  }
+  catalog.value = { ...catalog.value, status: 'loading', error: undefined };
+  post({ type: 'load' });
+}
+
+function post(msg: ToWorker) {
+  worker?.postMessage(msg);
+}
+
+function whenCatalogReady(): Promise<void> {
+  if (catalog.value.status === 'ready') return Promise.resolve();
+  return new Promise((resolve) => readyWaiters.push(resolve));
+}
+
+export async function requestPlan(): Promise<void> {
+  const g = goal.value;
+  if (!g || selectedProducts.value.length === 0) return;
+  const inputs = { productIds: [...selectedProducts.value], goal: g, maturity: maturity.value };
+  plan.value = { status: 'loading', inputs };
+  selectedIndex.value = 0;
+  await whenCatalogReady();
+  const requestId = nextRequest++;
+  const msg = await new Promise<FromWorker>((resolve) => {
+    pending.set(requestId, resolve);
+    post({ type: 'recommend', requestId, ...inputs });
+  });
+  if (msg.type === 'recommendation') {
+    plan.value = { status: 'ready', result: msg.result, ms: msg.ms, inputs };
+    // The three visible use cases are fetched right away: their plain-language text shows on the cards.
+    for (const r of msg.result.top) loadDetail(r.id);
+  } else if (msg.type === 'error') {
+    plan.value = { status: 'error', error: msg.message, inputs };
+  }
+}
+
+export const productLabel = (id: string) => PRODUCT_BY_ID.get(id)?.label ?? id;
+
+// ---------- map (the fabric) ----------
+
+export type PlanView = 'list' | 'map';
+export const planView = signal<PlanView>('list');
+/** Set by "See it on the map": the map opens with this use case's thread selected. */
+export const mapFocusRequest = signal<string | null>(null);
+
+/** Asks the Worker what else runs through one brick. Answers come from the full index, which never leaves the Worker. */
+export async function requestNeighbors(
+  query: NeighborQuery,
+  exclude: string[],
+): Promise<NeighborResult | null> {
+  await whenCatalogReady();
+  const requestId = nextRequest++;
+  const msg = await new Promise<FromWorker>((resolve) => {
+    pending.set(requestId, resolve);
+    post({ type: 'neighbors', requestId, query, exclude });
+  });
+  return msg.type === 'neighbors' ? msg.result : null;
+}
