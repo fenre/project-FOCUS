@@ -61,3 +61,21 @@ describe('advise (D-031)', () => {
     expect(s.buildsOn).toEqual({ id: '7.1.1', why: 'prerequisite' });
   });
 });
+
+describe('valueFor (D-033)', () => {
+  it('uses the catalog outcome when trusted, a confident draft as draft, else a marked placeholder', async () => {
+    const { valueFor } = await import('../../src/core/advise/value');
+    expect(valueFor(['Availability']).source).toBe('placeholder');
+    expect(valueFor(['Nope']).business).toBe('Value to be described');
+    expect(valueFor(['Fault'], { statement: 'X.', source: 'business-value' })).toMatchObject({
+      business: 'X.',
+      source: 'catalog',
+    });
+    expect(valueFor(['Fault'], { statement: 'Y.', source: 'ai-best-effort', confidence: 'low' }).source).toBe(
+      'placeholder',
+    );
+    expect(
+      valueFor(['Fault'], { statement: 'Z.', source: 'ai-best-effort', confidence: 'high' }).source,
+    ).toBe('draft');
+  });
+});
