@@ -269,3 +269,9 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - A Service Worker or IndexedDB copy would save under a second at the cost of a second copy of the catalog that can go stale, against "live, never copied" (D-006). Not now. Revisit if a real user on a slow line says start-up hurts (BACKLOG 27).
 - **Visual snapshots** compare pixels against a stored picture. With live data the pictures change whenever the catalog does, so they would fail for the wrong reasons. The screenshots in `docs/iterations/screens/` stay as review material; axe and the e2e scenarios guard behaviour (BACKLOG 28).
 - **Budgets** are measured inside the page (click to element in the DOM): plan 400 ms, map 400 ms, shell 2 s, initial JS 60 KB gzipped. Measured on 2026-11-03: plan about 80 ms and map about 30 ms, so the PLAN-05-08 target of under 100 ms is met. The 180 ms reported in earlier iterations was mostly the test runner's own round trips.
+
+### D-038 · Cisco versions live as `splVariants[]` inside the same use case
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted. Closes the open point in D-014.
+- A multi-vendor use case keeps one ID and gets `splVariants: [{ model, sourcetypes[], splunkbaseAppId, q, qs?, notes? }]`. The existing `q` stays as the default. No new use case IDs (permanent IDs, UCL ADR-0016).
+- `uc-thin.json` exposes `variantModels[]`, so FOCUS can pick the variant for the customer's product without fetching the detail (BACKLOG 9).
+- Rejected: one use case per vendor. It would add about 39 IDs and near-duplicates to a catalog that is already too big.
