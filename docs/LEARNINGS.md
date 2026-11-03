@@ -1,0 +1,24 @@
+# Learnings
+
+Short notes on what went wrong or surprised us, and what we do differently now. Newest last. Fredrik's rule: "take notes on learning along the way; that's how we get better."
+
+## Product
+1. **"Three" was my number, not his** (D-022). Fredrik asked for "not a hairball"; I turned it into a hard limit of 3. *Now:* write down the user's words as the requirement and keep any number as a tunable default.
+2. **The map was the wrong home** (D-025 → D-031). We built an exploration tool for an audience that wanted advice. *Now:* start from the persona's question ("what do I do first, and why?") before choosing a UI.
+3. **Copying analyst tools into a seller view overloaded it** (D-029). A chooser *and* a facet strip did the same job twice. *Now:* every new control goes into Detailed first and moves to Simple only on request.
+4. **A trust guard must be tested with the real bad case.** The add-on guard allowed "Palo Alto Networks Add-on *for Splunk*" because it contained "Splunk". *Now:* e2e asserts the specific bad string never reaches the customer view.
+5. **Live data beats fixtures for judging advice.** Running `advise()` on the live catalog found three ranking flaws in minutes (missing product, IPv6 in phase 2, basics in phase 3). Unit tests on synthetic data couldn't. *Now:* run the advisor on 2–3 real scenarios before building UI on top of it.
+6. **Placeholders keep the shape honest** (D-033). An empty "why it's worth it" made the plan look unfinished; a marked placeholder shows the structure and the gap at once.
+
+## Engineering
+7. **Interaction bugs come from state that isn't one thing.** The bundle click cleared the selection (v0.3.2); `Esc` read stale state (v0.4.1). *Now:* keep related UI state together, and read the latest state in global listeners through a ref.
+8. **Guards need precise patterns.** The no-copy guard failed CI on the Pages URL because it matched the whole `fenre.github.io` domain. *Now:* match the exact thing we forbid (the catalog path).
+9. **Run the full check before merging, not just the parts you touched.** The guard failure above reached `main` because I ran the guard before adding the workflow file.
+10. **Big files grow by accident.** `Map.tsx` reached 909 lines across four iterations. *Now:* split by responsibility when a file passes about 400 lines (Map, Canvas, Panel, Facets).
+11. **Tests should find things by stable ids, not text.** Titles differ between the light index and detail records; `data-uc` attributes don't. `getByRole('button', { name: 'Map' })` also matched "See it on the map". Use roles plus exact ids.
+12. **Make tests data-independent.** "Pick Critical" broke when the plan's first feed had no critical use cases. *Now:* pick the first row and assert its own count.
+
+## Workflow
+13. **This session can't push to `main`, tag, create releases, change repo settings or write `.github/`** on the Mac. *Now:* branch → PR → merge via the API, with a release workflow that tags and publishes from CHANGELOG. Fredrik syncs his folder with `git fetch && git reset origin/main`.
+14. **A 405 "base branch was modified" on merge can be transient.** Check `origin/main`; if nothing changed, retry once.
+15. **Session logs are private** (D-026). Write them locally and to the claude.ai project; never commit them.

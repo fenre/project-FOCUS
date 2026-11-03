@@ -1780,3 +1780,60 @@ details.mpanel__keys[open] summary {
     break-inside: avoid-page;
   }
 }
+
+/* iteration 06: value block, folded phases */
+.step__value {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  border-left: 2px solid var(--healthy);
+  background: var(--deep);
+  border-radius: 0 var(--r-ctl) var(--r-ctl) 0;
+  font-size: var(--fs-13);
+  color: var(--body);
+}
+.step__value strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.step__value--placeholder {
+  border-left-style: dashed;
+  border-left-color: var(--line-stronger);
+}
+.step__value .step__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+summary.phase__head {
+  list-style: none;
+  cursor: pointer;
+}
+summary.phase__head::-webkit-details-marker {
+  display: none;
+}
+summary.phase__head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--r-ctl);
+}
+.phase__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: var(--fs-12);
+  color: var(--accent-soft);
+}
+details.phase[open] .phase__count svg {
+  transform: rotate(180deg);
+}
+details.phase:not([open]) {
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--line);
+}
+details.phase > .steps {
+  margin-top: var(--s-4);
+}

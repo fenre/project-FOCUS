@@ -70,6 +70,8 @@ export function Plan() {
     planView.value = 'advice';
     requestAnimationFrame(() => {
       const el = document.querySelector(`.step[data-uc="${id}"]`);
+      const phase = el?.closest('details');
+      if (phase) phase.open = true;
       el?.scrollIntoView({ block: 'center' });
       el?.classList.add('step--flash');
       setTimeout(() => el?.classList.remove('step--flash'), 1600);
