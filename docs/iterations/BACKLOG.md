@@ -21,3 +21,4 @@ Ideas and work not in the current iteration. Rough order, top first.
 17. ~~**Should the list grow like the map?**~~ Done in iteration 03: same ranked set in both. The map shows up to 12 ranked use cases (D-022); the list still shows 3 + 3. Decide whether the list follows, or stays the short "start here" view.
 18. **Row order vs. rank:** the map groups rows by product and feed, so #1 isn't always on top. Consider a subtle rank marker or "sort by rank" toggle if users miss it.
 19. **Plan state replaces "locked":** iteration 03 removed the fake "Unlocks when step 1 is live" lock, since progress isn't tracked yet. Bring the idea back with real plan state (iteration 5).
+20. **Bundled use case → detail inside FOCUS.** Items in the "+N more" list link out to the open catalog. Better: open their detail (SPL, data you need) in FOCUS, with "Add to my map".

@@ -76,7 +76,7 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
     post({
       type: 'neighbors',
       requestId: msg.requestId,
-      result: neighbors(index, msg.query, PRODUCT_BY_ID, msg.exclude),
+      result: neighbors(index, msg.query, PRODUCT_BY_ID, msg.exclude, msg.limit ?? 3),
     });
     return;
   }
