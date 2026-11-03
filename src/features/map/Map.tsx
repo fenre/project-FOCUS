@@ -73,6 +73,13 @@ export function FabricMap({
     return req ?? initialFocus ?? null;
   });
   const [bundle, setBundle] = useState<BundleState | null>(null);
+  // The "+N more" brick opens its list in the side panel. It never takes the selection,
+  // so the brick it hangs off stays selected (fixes the v0.3.1 jump).
+  const [bundleOpen, setBundleOpen] = useState(false);
+  const select = (id: string | null) => {
+    setBundleOpen(false);
+    setFocus(id);
+  };
   const d = details.value;
   const counts = catalog.value.counts;
 
@@ -139,7 +146,11 @@ export function FabricMap({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setFocus(null);
+      if (e.key !== 'Escape') return;
+      setBundleOpen((open) => {
+        if (!open) setFocus(null);
+        return false;
+      });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -185,23 +196,30 @@ export function FabricMap({
         <div
           class="fabric__canvas"
           ref={canvasRef}
-          onClick={(e) => e.target === e.currentTarget && setFocus(null)}
+          onClick={(e) => e.target === e.currentTarget && select(null)}
         >
           <Canvas
             fabric={fabric}
             lit={lit}
             focus={focus}
-            onFocus={(id) => setFocus(id === focus ? null : id)}
+            bundleOpen={bundleOpen}
+            onFocus={(id) => {
+              if (id === 'bundle') setBundleOpen((o) => !o);
+              else select(id === focus ? null : id);
+            }}
           />
         </div>
         <aside class="fabric__panel" aria-live="polite" aria-label="Selected brick">
           <Panel
+            key={`${focus ?? ''}|${bundleOpen ? 'b' : ''}`}
             node={selected}
+            bundleOpen={bundleOpen}
+            onCloseBundle={() => setBundleOpen(false)}
             recs={recs}
             rankOf={rankOf}
             bundle={bundle}
             extra={extra}
-            onClose={() => setFocus(null)}
+            onClose={() => select(null)}
           />
         </aside>
       </div>
@@ -224,11 +242,13 @@ function Canvas({
   fabric,
   lit,
   focus,
+  bundleOpen,
   onFocus,
 }: {
   fabric: Fabric;
   lit: Set<string> | null;
   focus: string | null;
+  bundleOpen: boolean;
   onFocus: (id: string) => void;
 }) {
   const { nodeW, nodeH } = fabric;
@@ -269,7 +289,7 @@ function Canvas({
           n.shared && 'brick--shared',
           n.draft && 'brick--draft',
           dim && 'brick--dim',
-          focus === n.id && 'brick--focus',
+          (focus === n.id || (n.id === 'bundle' && bundleOpen)) && 'brick--focus',
         ]
           .filter(Boolean)
           .join(' ');
@@ -279,7 +299,8 @@ function Canvas({
             key={n.id}
             class={cls}
             data-node={n.id}
-            aria-pressed={focus === n.id ? 'true' : 'false'}
+            aria-pressed={focus === n.id || (n.id === 'bundle' && bundleOpen) ? 'true' : 'false'}
+            aria-expanded={n.id === 'bundle' ? (bundleOpen ? 'true' : 'false') : undefined}
             style={{ left: `${n.x}px`, top: `${n.y}px`, width: `${nodeW}px`, height: `${nodeH}px` }}
             onClick={() => onFocus(n.id)}
           >
@@ -345,6 +366,8 @@ const GAP_TEXT: Record<string, { title: string; body: string; ref: string }> = {
 
 function Panel({
   node,
+  bundleOpen,
+  onCloseBundle,
   recs,
   rankOf,
   bundle,
@@ -352,6 +375,8 @@ function Panel({
   onClose,
 }: {
   node: FabricNode | null;
+  bundleOpen: boolean;
+  onCloseBundle: () => void;
   recs: Recommendation[];
   rankOf: Map<string, number>;
   bundle: BundleState | null;
@@ -459,15 +484,15 @@ function Panel({
     );
   }
 
-  if (node.kind === 'bundle') {
-    const top = bundle?.result?.top ?? [];
+  if (bundleOpen && bundle?.result) {
     return (
-      <div class="mpanel">
-        {head('Bundled')}
-        <h3 class="mpanel__title">{extra} more use cases run here</h3>
-        <p>They're not in your plan. Project FOCUS shows three at a time on purpose: get these live first.</p>
-        <NeighborList items={top} />
-      </div>
+      <BundlePanel
+        source={node}
+        result={bundle.result}
+        extra={extra}
+        onBack={onCloseBundle}
+        onClose={onClose}
+      />
     );
   }
 
@@ -501,7 +526,7 @@ function Panel({
       {bundle?.result && bundle.result.top.length > 0 && (
         <>
           <h4 class="mpanel__sub">Next ones it unlocks</h4>
-          <NeighborList items={bundle.result.top} />
+          <NeighborList items={bundle.result.top.slice(0, 3)} />
         </>
       )}
     </div>
@@ -539,5 +564,55 @@ function NeighborList({ items }: { items: NeighborResult['top'] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const PAGE = 10;
+
+/** The "+N more" list: everything else that runs through the selected brick, best first. */
+function BundlePanel({
+  source,
+  result,
+  extra,
+  onBack,
+  onClose,
+}: {
+  source: FabricNode;
+  result: NeighborResult;
+  extra: number;
+  onBack: () => void;
+  onClose: () => void;
+}) {
+  const [shown, setShown] = useState(PAGE);
+  const items = result.top.slice(0, shown);
+  const mono = source.kind === 'st' || source.kind === 'cim';
+  return (
+    <div class="mpanel">
+      <div class="mpanel__head">
+        <button type="button" class="mpanel__back" onClick={onBack}>
+          <Icon name="chevronLeft" size={14} />
+          <span class={mono ? 'mpanel__mono' : undefined}>{source.label}</span>
+        </button>
+        <button type="button" class="iconbtn" aria-label="Clear selection" onClick={onClose}>
+          <Icon name="close" size={14} />
+        </button>
+      </div>
+      <h3 class="mpanel__title">{extra} more use cases run on it</h3>
+      <p class="mpanel__note">Not on your map. Sorted critical first, then crawl first.</p>
+      <div class="mpanel__scroll">
+        <NeighborList items={items} />
+      </div>
+      {shown < result.top.length && (
+        <Button variant="quiet" onClick={() => setShown((n) => n + PAGE)}>
+          Show {Math.min(PAGE, result.top.length - shown)} more
+        </Button>
+      )}
+      {shown >= result.top.length && extra > result.top.length && (
+        <p class="mpanel__note">
+          Showing the first {result.top.length}. The other {extra - result.top.length} are in the open
+          catalog.
+        </p>
+      )}
+    </div>
   );
 }

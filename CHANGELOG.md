@@ -6,6 +6,36 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
+## v0.3.2 · Iteration 03 fix · "+N more" lists its use cases (2026-11-03)
+
+Clicking the "+N more" brick used to clear the selection: the map snapped back to no selection, as if it had jumped to another product. Fredrik reported it from the live site. Now it does what it says.
+
+### Fixed
+- **Clicking "+N more" keeps the selected brick selected.** Before, the bundle took the selection itself. The bundle only exists while its source is selected, so the source was deselected, the bundle vanished, and the map reset.
+
+### Added
+- **The bundled use cases open as a list in the side panel:**
+  - Sorted critical first, then crawl first.
+  - 10 at a time, with "Show 10 more", up to 50.
+  - Beyond 50, a note says how many more are in the open catalog.
+  - Each item links to its page in the open catalog.
+- **A back link to the source brick** (for example "‹ meraki") at the top of the list. `Esc` closes the list first, then the selection.
+- The bundle brick now reads "use cases · click to list", shows as selected while open, and sets `aria-expanded`.
+- The Worker's `neighbors` message takes a `limit`. The map asks for 50, and the source brick's panel still shows the top 3 under "Next ones it unlocks".
+
+### Changed
+- Removed the outdated line "Project FOCUS shows three at a time on purpose" (D-022 removed the fixed three).
+
+### Tests
+- E2E covers the bundle:
+  - clicking it lists at least 5 use cases;
+  - the source stays selected (`aria-pressed`);
+  - the bundle stays on the map;
+  - back returns to the source's panel.
+- New screenshot: `iter-03-bundle.png`.
+
+---
+
 ## v0.3.1 · Iteration 03 fix · Results open on the map (2026-11-03)
 
 The map is the backbone of Project FOCUS (D-018). It should be the first thing people see, so results now open there instead of in the list.
