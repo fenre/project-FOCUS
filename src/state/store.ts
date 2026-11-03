@@ -4,9 +4,10 @@ import { computed, signal } from '@preact/signals';
 import { fetchDetail } from '../core/catalog/client';
 import type { UseCaseDetail } from '../core/catalog/detail';
 import type { Advice } from '../core/advise/advise';
-import { decodeInputs, encodeInputs } from '../core/advise/link';
-import { loadProgress } from './progress';
-import { route } from './router';
+import { readPlanFile } from '../core/advise/csv';
+import { decodeInputs, encodeInputs, planLinkQuery, type PlanInputs } from '../core/advise/link';
+import { loadProgress, mergeProgress } from './progress';
+import { navigate, route } from './router';
 import type { NeighborQuery, NeighborResult } from '../core/map/neighbors';
 import type { Goal, Maturity, RecommendResult } from '../core/recommend/engine';
 import { PRODUCT_BY_ID, type DomainId } from '../core/taxonomy/products';
@@ -232,18 +233,54 @@ async function requestAdvice(inputs: {
   }
 }
 
-/** The plan's link: the current inputs as a query string. */
-export const planQuery = () => (plan.value.inputs ? encodeInputs(plan.value.inputs) : '');
+/** The plan's link: the inputs plus the catalog version (D-034, D-035). */
+export const planQuery = () =>
+  plan.value.inputs ? planLinkQuery(plan.value.inputs, madeWith.value ?? catalog.value.version) : '';
 
-/** Opening a plan link (/plan?p=…&g=…&m=…) restores the selection and makes the plan. Call before the first render. */
-export function restorePlanFromUrl(): void {
-  if (route.value !== 'plan') return;
-  const inputs = decodeInputs(location.search);
-  if (!inputs) return;
+/** The catalog version a linked or imported plan was made with. Undefined for a plan made here and now. */
+export const madeWith = signal<string | undefined>(undefined);
+
+/** What the last CSV import said, shown above the plan until the next plan is made. */
+export const imported = signal<{ name: string; status: Record<string, boolean> } | { error: string } | null>(
+  null,
+);
+
+function openPlan(inputs: PlanInputs, version?: string): boolean {
   const known = inputs.productIds.filter((id) => PRODUCT_BY_ID.has(id));
-  if (!known.length) return;
+  if (!known.length) return false;
   selectedProducts.value = known;
   goal.value = inputs.goal;
   maturity.value = inputs.maturity;
+  madeWith.value = version;
   void requestPlan();
+  return true;
+}
+
+/** Opening a plan link (/plan?p=…&g=…&m=…&v=…) makes that plan. Call before the first render. */
+export function restorePlanFromUrl(): void {
+  if (route.value !== 'plan') return;
+  const inputs = decodeInputs(location.search);
+  if (inputs) openPlan(inputs, new URLSearchParams(location.search).get('v') ?? undefined);
+}
+
+/**
+ * CSV import (D-035). A FOCUS file opens its plan with its statuses. A file with only uc_id and status
+ * (for example a UCL export) applies its statuses to the plan that is open.
+ */
+export async function importPlan(file: File): Promise<void> {
+  const r = readPlanFile(await file.text());
+  if ('error' in r) {
+    imported.value = r;
+    return;
+  }
+  const target = r.inputs ?? plan.value.inputs;
+  if (!target) {
+    imported.value = {
+      error: 'This file has no plan link. Make or open a plan first, then import it again.',
+    };
+    return;
+  }
+  mergeProgress(encodeInputs(target), r.status);
+  imported.value = { name: file.name, status: r.status };
+  if (r.inputs && openPlan(r.inputs, r.catalog)) navigate('plan', { query: planQuery() });
 }

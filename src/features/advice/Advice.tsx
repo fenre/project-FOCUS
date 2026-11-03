@@ -5,11 +5,12 @@ import { ENDPOINTS } from '../../core/catalog/config';
 import type { Phase, PlanStep } from '../../core/advise/advise';
 import { EFFORT, PHASE_COPY, TYPE_PLAIN } from '../../core/advise/plain';
 import { valueFor } from '../../core/advise/value';
-import { useState } from 'preact/hooks';
 import { done, toggleDone } from '../../state/progress';
 import { advice, details, productLabel } from '../../state/store';
 import { Icon } from '../../ui/Icon';
 import { Banner, Button, Skeleton } from '../../ui/primitives';
+import { youNeed } from './stepText';
+import { CopyLink, ExportCsv, ImportCsv, ImportNote, NextStep, VersionNote } from './TakeAway';
 
 export function AdvicePlan({
   onSeeWhy,
@@ -47,11 +48,15 @@ export function AdvicePlan({
         </p>
         <div class="advice__tools noprint">
           <CopyLink />
+          <ExportCsv phases={phases} />
+          <ImportCsv />
           <Button variant="outlined" icon="external" onClick={printPlan}>
             Print or save as PDF
           </Button>
         </div>
       </div>
+      <VersionNote />
+      <ImportNote stepIds={[...numberOf.keys()]} />
       {phases.map((p, i) => (
         <PhaseSection key={p.id} phase={p} n={i + 1} numberOf={numberOf} onSeeWhy={onSeeWhy} />
       ))}
@@ -131,11 +136,6 @@ function StepCard({
   // Trust rule (D-031) and placeholders (D-033): confident catalog value, else a marked placeholder.
   const value = valueFor(step.monitoringType, det?.outcome);
   const builds = step.buildsOn ? numberOf.get(step.buildsOn.id) : undefined;
-  // Trust guard: an add-on from another vendor on a Cisco step is a catalog error (DATA-FIXES #1). Only Cisco or Meraki add-ons are named to the customer.
-  const addon =
-    det?.primaryAddon?.name && /cisco|meraki/i.test(det.primaryAddon.name)
-      ? det.primaryAddon.name
-      : undefined;
 
   return (
     <article class={`step${done.value[step.id] ? ' step--done' : ''}`} data-uc={step.id}>
@@ -178,10 +178,7 @@ function StepCard({
         )}
         <div>
           <dt>You need</dt>
-          <dd>
-            Logs from your {productLabel(step.productId)} sent to Splunk
-            {addon ? `, plus the ${addon}` : ''}
-          </dd>
+          <dd>{youNeed(step, det)}</dd>
         </div>
         {builds && (
           <div>
@@ -241,39 +238,6 @@ function StepCard({
         </a>
       </details>
     </article>
-  );
-}
-
-/** The plan's link restores the same plan (D-034). Progress stays in this browser. */
-function CopyLink() {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.prompt('Copy this link', location.href);
-    }
-  };
-  return (
-    <Button variant="outlined" icon="external" onClick={copy}>
-      {copied ? 'Link copied' : 'Copy link to this plan'}
-    </Button>
-  );
-}
-
-/** What to do after reading the plan. Placeholder copy until the owners decide the hand-off (D-033). */
-function NextStep() {
-  return (
-    <aside class="nextstep">
-      <h2>Ready to start?</h2>
-      <p>
-        Take this plan to your Cisco partner or your Splunk team. Phase 1 needs only the equipment you already
-        have and its logs sent to Splunk. Print it, or send them the link: it opens the same plan.
-      </p>
-      <p class="nextstep__note">Ticking "Done" is saved in this browser only.</p>
-    </aside>
   );
 }
 

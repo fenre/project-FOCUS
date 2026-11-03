@@ -4,7 +4,9 @@
 // Writes screenshots to docs/iterations/screens/ when --screens is passed.
 
 import { spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const args = process.argv.slice(2);
@@ -143,7 +145,10 @@ try {
   assert(!/Palo Alto|Fortinet/i.test(customerText), 'no other-vendor add-on named in the customer view');
   if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-05-plan.png', fullPage: true });
   // Iteration 07: the plan has a link, and progress is remembered in this browser
-  assert(/\/plan\?p=.+&g=threats&m=new$/.test(page.url()), `the plan has a link (${page.url()})`);
+  assert(
+    /\/plan\?p=meraki,ise,firewall&g=threats&m=new&v=\d+\.\d+\.\d+$/.test(page.url()),
+    `the plan has a link (${page.url()})`,
+  );
   await page.getByRole('button', { name: 'Copy link to this plan' }).click();
   const link = await page.evaluate(() => navigator.clipboard.readText());
   assert(link === page.url(), 'Copy link puts the plan link on the clipboard');
@@ -168,7 +173,43 @@ try {
     'a step marked done stays done when the plan is opened again',
   );
   if (SCREENS) await page2.screenshot({ path: 'docs/iterations/screens/iter-07-plan.png', fullPage: true });
+  // CSV out and back in (D-035): edit the file like a customer would, import it on the start screen
+  const [dl] = await Promise.all([
+    page2.waitForEvent('download'),
+    page2.getByRole('button', { name: 'Download CSV' }).click(),
+  ]);
+  const csvPath = await dl.path();
+  const csv = readFileSync(csvPath, 'utf8').replace(/^\uFEFF/, '');
+  const lines = csv.split('\r\n');
+  assert(/^uc_id,phase,step,title,status,/.test(lines[0]), 'CSV uses UCL column names');
+  const total = Number((await page2.locator('.advice__intro strong').innerText()).match(/^(\d+) steps/)[1]);
+  assert(lines.length - 1 === total, `CSV has one row per step (${lines.length - 1} of ${total})`);
+  assert(
+    lines[1].startsWith(`UC-${p1Ids[0]},`) && lines[1].includes(',implemented,'),
+    'CSV carries the done step as "implemented"',
+  );
+  const edited = lines
+    .map((l, i) => (i === 2 ? l.replace(',not_started,', ',implemented,') : l))
+    .join('\r\n');
+  const editedPath = join(mkdtempSync(join(tmpdir(), 'focus-')), 'plan-edited.csv');
+  writeFileSync(editedPath, edited);
   await page2.close();
+  const page3 = await ctx.newPage();
+  await page3.goto(appUrl);
+  await page3.getByLabel('Plan file (CSV)').setInputFiles(editedPath);
+  await page3.locator('.phase .step').first().waitFor({ timeout: 60_000 });
+  assert(/\/plan\?p=/.test(page3.url()), 'importing a plan file on the start screen opens its plan');
+  const s3 = page3.locator('.phase').first().locator('.step');
+  assert(
+    (await s3.nth(0).getByLabel('Done').isChecked()) && (await s3.nth(1).getByLabel('Done').isChecked()),
+    'steps marked implemented in the file are done after import',
+  );
+  assert(
+    /Imported plan-edited\.csv: 2 steps marked done/.test(await page3.locator('.banner').first().innerText()),
+    'import says what it did',
+  );
+  if (SCREENS) await page3.screenshot({ path: 'docs/iterations/screens/iter-07-import.png' });
+  await page3.close();
   counting = true;
   // See why → map focused on that step
   const firstStep = await page.locator('.step').first().getAttribute('data-uc');

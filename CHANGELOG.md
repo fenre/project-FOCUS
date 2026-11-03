@@ -6,7 +6,40 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
-## v0.7.0 · Iteration 07 · A plan he can take with him (2026-11-03)
+## v0.7.1 · Iteration 07 follow-up · CSV out and back in (2026-11-03)
+
+The plan can now leave FOCUS as a file and come back. Download it as CSV, track it in Excel or a task tool, and import it again: the plan and what's done come back (D-035).
+
+### Added
+- **"Download CSV"**: one row per step with `uc_id`, phase, step, title, `status`, effort, answers, what you need, builds on, business and operational value (and whether it's a placeholder), the catalog link and the plan link. Column names and status values (`not_started`, `implemented`) follow UCL.
+- **"Import CSV"** in the plan, and **"Import your plan (CSV)"** on the start screen.
+  - A FOCUS file opens its plan with its statuses.
+  - A file with only `uc_id` and `status`, such as an export from UCL, ticks off matching steps in the open plan.
+  - Reads comma, semicolon (Norwegian Excel) and tab files, and done as implemented, done, yes, x, ja, true or 1.
+  - Says what it did ("2 steps marked done"), and names done steps that are no longer in the plan.
+- **Catalog version in the plan link** (`&v=8.26.0`). A plan opened from an older link or file says when the catalog has changed since.
+
+### Changed
+- "Ready to start?" is now **"Take it with you"**. It's about carrying the plan, not who gets it.
+- Plan links keep commas readable: `?p=meraki,ise` instead of `?p=meraki%2Cise`.
+- The "You need" text comes from one helper (`features/advice/stepText.ts`), shared by the cards and the CSV.
+- The take-away parts live in `features/advice/TakeAway.tsx`, so `Advice.tsx` stays small.
+- New `info` tone on the banner, and download and upload icons.
+
+### Tests
+- Unit 39 → 42: CSV round-trip with quotes, commas and semicolons in cells; a semicolon file from Excel with lenient done values; clear errors for unusable files.
+- E2E 68 checks:
+  - download the CSV (UCL column names, one row per step, the done step as `implemented`);
+  - edit it like a customer would;
+  - import it on the start screen;
+  - the plan opens with both steps done, and the banner says so.
+
+### Decisions
+- **D-035:** one CSV format, UCL column names, `plan_link` on every row, lenient import, and the version in the link.
+
+### Docs
+- ITERATION-07 follow-up, LEARNINGS 18–20.
+ · Iteration 07 · A plan he can take with him (2026-11-03)
 
 The plan now has a link. Send it, bookmark it or reload it: it opens the same plan. Steps can be ticked off, and the plan ends with what to do next (D-034).
 

@@ -21,6 +21,8 @@ const PATHS = {
   fabric: 'M4 6h4v4H4zM16 4h4v4h-4zM16 16h4v4h-4zM8 8c4 0 4-2 8-2M8 8c4 0 4 10 8 10',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   close: 'M6 6l12 12M18 6L6 18',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  upload: 'M12 20V9M7 14l5-5 5 5M5 4h14',
   retry: 'M4 4v6h6M20 20v-6h-6M5.5 15a7 7 0 0 0 12.4 2M18.5 9A7 7 0 0 0 6.1 7',
 } as const;
 
