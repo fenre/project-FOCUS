@@ -201,7 +201,9 @@ try {
     const here = (await page.locator('.crumbs__here').innerText()).replace(/\s+/g, ' ').trim();
     assert(new RegExp(`of ${n}$`).test(here.trim()), `facet "Critical" slices to ${n} ("${here}")`);
   }
-  await page.locator('button.fold').click();
+  // Esc steps back one level at a time, even pressed quickly: slice -> chooser -> your threads
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   await page.locator('.fabric__explore').waitFor({ state: 'detached' });
   assert(
     (await page.locator(`.brick[data-node="${planFirst}"]`).count()) === 1,
