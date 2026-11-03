@@ -13,7 +13,7 @@ export type ToWorker =
       maturity: Maturity;
       progress?: Record<string, 'started' | 'live'>;
     }
-  | { type: 'neighbors'; requestId: number; query: NeighborQuery; exclude: string[] };
+  | { type: 'neighbors'; requestId: number; query: NeighborQuery; exclude: string[]; limit?: number };
 
 export type FromWorker =
   | { type: 'manifest'; version: string; generatedAt: string; apiVersion: string; status: string }

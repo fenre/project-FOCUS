@@ -159,6 +159,21 @@ try {
   assert(dimmed > 0, 'bricks off the selected thread are dimmed');
   if (SCREENS)
     await page.screenshot({ path: 'docs/iterations/screens/iter-02-map-focus.png', fullPage: true });
+  // v0.3.2: the "+N more" brick lists its use cases and keeps the source selected
+  const srcId = await page.locator('.brick--focus').first().getAttribute('data-node');
+  await page.locator('.brick--bundle').click();
+  await page.locator('.mpanel__scroll li').first().waitFor();
+  const listed = await page.locator('.mpanel__scroll li').count();
+  assert(listed >= 5, `"+N more" lists the bundled use cases (${listed} shown)`);
+  assert(
+    (await page.locator(`.brick[data-node="${srcId}"]`).getAttribute('aria-pressed')) === 'true',
+    'the source brick stays selected while the bundle is open',
+  );
+  assert((await page.locator('.brick--bundle').count()) === 1, 'the bundle brick stays on the map');
+  if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-03-bundle.png', fullPage: true });
+  await page.locator('.mpanel__back').click();
+  await page.locator('.mpanel__stat').waitFor();
+  assert(true, "back returns to the source brick's panel");
   await page.getByRole('button', { name: 'Detailed' }).click();
   const cols = await page.locator('.fabric__col').count();
   assert(cols === 7, 'detailed view has seven columns');

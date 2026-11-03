@@ -239,7 +239,7 @@ export function buildFabric(
       kind: 'bundle',
       col: 'uc',
       label: `+${opts.bundle.count} more`,
-      sub: 'use cases · bundled',
+      sub: 'use cases · click to list',
       gap: false,
       shared: false,
       threads: [],
