@@ -159,22 +159,17 @@ try {
   assert(dimmed > 0, 'bricks off the selected thread are dimmed');
   if (SCREENS)
     await page.screenshot({ path: 'docs/iterations/screens/iter-02-map-focus.png', fullPage: true });
-  // D-027 + iteration 04: "+N more" folds your threads and pages the bundle through the map
+  // Simple (D-029): "+N more" pages best first; "Narrow down" offers criticality only
+  const norm = async () => (await page.locator('.crumbs__here').innerText()).replace(/\s+/g, ' ').trim();
   const srcId = await page.locator('.brick--focus').first().getAttribute('data-node');
   const planFirst = await page.locator('.brick--uc').first().getAttribute('data-node');
   await page.locator('.brick--bundle').click();
-  await page.locator('.fabric__explore').waitFor();
-  if (await page.locator('.chooser').count()) {
-    assert(true, 'a large bundle opens the chooser first (choose before you expand)');
-    if (SCREENS)
-      await page.screenshot({ path: 'docs/iterations/screens/iter-04-chooser.png', fullPage: true });
-    await page.getByRole('button', { name: /^Show all \d+, best first/ }).click();
-  }
   await page.locator('.crumbs__here').waitFor();
-  const where1 = (await page.locator('.crumbs__here').innerText()).replace(/\s+/g, ' ').trim();
-  assert(/^All: 1–\d+ of \d+/.test(where1), `breadcrumb: "${where1}"`);
-  const pageUcs = await page.locator('.brick--uc').count();
-  assert(pageUcs >= 3, `the map draws the next ${pageUcs} bundled use cases as threads`);
+  const where1 = await norm();
+  assert(/^All: 1–\d+ of \d+/.test(where1), `Simple pages best first, no chooser: "${where1}"`);
+  assert((await page.locator('.chooser').count()) === 0, 'Simple skips the chooser');
+  assert((await page.locator('.facet').count()) === 0, 'Simple has no facet strip');
+  assert((await page.locator('label.toggle').count()) === 0, 'Simple hides the data-gaps toggle');
   assert(
     (await page.locator(`.brick[data-node="${planFirst}"]`).count()) === 0,
     'your own threads are folded away',
@@ -183,33 +178,34 @@ try {
     (await page.locator(`.brick[data-node="${srcId}"]`).getAttribute('aria-pressed')) === 'true',
     'the source brick stays selected while paging',
   );
-  assert((await page.locator('.facet').count()) >= 4, 'facet strip with counts while paging');
-  if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-04-paging.png', fullPage: true });
+  if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-04-simple.png', fullPage: true });
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(
     (w) => document.querySelector('.crumbs__here')?.textContent?.replace(/\s+/g, ' ').trim() !== w,
     where1,
   );
-  assert(!/: 1–/.test(await page.locator('.crumbs__here').innerText()), '→ goes to the next page');
-  const crit = page.locator('.facet', { hasText: /^Critical/ });
-  if (await crit.count()) {
-    const n = Number((await crit.locator('.facet__count').innerText()).trim());
-    await crit.click();
-    await page.waitForFunction(() =>
-      /Critical/.test(document.querySelector('.crumbs__here')?.textContent ?? ''),
-    );
-    const here = (await page.locator('.crumbs__here').innerText()).replace(/\s+/g, ' ').trim();
-    assert(new RegExp(`of ${n}$`).test(here.trim()), `facet "Critical" slices to ${n} ("${here}")`);
-  }
-  // Esc steps back one level at a time, even pressed quickly: slice -> chooser -> your threads
-  await page.keyboard.press('Escape');
+  assert(!/: 1–/.test(await norm()), '→ goes to the next page');
+  await page.getByRole('button', { name: 'Narrow down' }).click();
+  await page.locator('.chooser').waitFor();
+  assert(
+    (await page.locator('.chooser__group').count()) === 1,
+    '"Narrow down" in Simple offers criticality only',
+  );
+  const critRow = page.locator('.chooser__row', { hasText: /^Critical/ });
+  const nCrit = Number((await critRow.locator('.chooser__count').innerText()).trim());
+  await critRow.click();
+  await page.waitForFunction(() =>
+    /^Critical/.test(document.querySelector('.crumbs__here')?.textContent ?? ''),
+  );
+  assert(new RegExp(`of ${nCrit}$`).test(await norm()), `Critical slices to ${nCrit} ("${await norm()}")`);
   await page.keyboard.press('Escape');
   await page.locator('.fabric__explore').waitFor({ state: 'detached' });
   assert(
     (await page.locator(`.brick[data-node="${planFirst}"]`).count()) === 1,
-    'unfolding brings your own threads back',
+    'Esc unfolds your own threads',
   );
-  // Iteration 04: hover preview and keyboard depth
+
+  // Hover preview and keyboard depth
   await page.keyboard.press('Escape');
   await page.locator('.brick--uc').nth(1).hover();
   await page.locator('.fabric__plane--preview').waitFor();
@@ -217,6 +213,23 @@ try {
   await page.mouse.move(5, 5);
   await page.keyboard.press('+');
   await page.waitForFunction(() => document.querySelectorAll('.fabric__col').length === 7);
+
+  // Detailed (D-028): a large bundle opens the full chooser; facet strip while paging
+  await page.locator('.brick--st').first().click();
+  await page.locator('.brick--bundle').waitFor();
+  await page.locator('.brick--bundle').click();
+  await page.locator('.chooser').waitFor();
+  assert((await page.locator('.chooser__group').count()) >= 2, 'Detailed opens the full chooser first');
+  if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-04-chooser.png', fullPage: true });
+  await page.getByRole('button', { name: /^Show all \d+, best first/ }).click();
+  await page.locator('.crumbs__here').waitFor();
+  assert((await page.locator('.facet').count()) >= 3, 'Detailed shows the facet strip while paging');
+  if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-04-paging.png', fullPage: true });
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.locator('.fabric__explore').waitFor({ state: 'detached' });
+  assert(true, 'Esc Esc steps back: all → chooser → your threads');
+  await page.keyboard.press('Escape');
   await page.keyboard.press('-');
   await page.waitForFunction(() => document.querySelectorAll('.fabric__col').length === 4);
   assert(true, '+ / - switch between Detailed and Simple');

@@ -187,3 +187,15 @@ Don't rewrite old entries. Add a new one that supersedes them.
   - Hover previews a thread.
 - **Category is not a facet:** the open catalog's light index has no category names (DATA-FIXES #4).
 - Sources: Linkurious Selective Expand, Graphistry histograms, SSE status filters, Cambridge Intelligence reversible navigation, ITSI hover, Kumu depth keys (`references/GRAPH-UX-RESEARCH.md`).
+
+### D-029 · Simple is the seller perspective: fewer choices
+- **Date:** 2026-11-03 · **By:** Fredrik (chose option A) · **Status:** Accepted
+- Claude's review: v0.4.0 gave Simple a chooser and a facet strip that did the same job twice, filter groups with a single value, and an always-visible gaps toggle and key hint. Too much for the D-019 audience.
+- **Simple:**
+  - "+N more" shows the best first;
+  - one "Narrow down" button with criticality only;
+  - no facet strip and no gaps toggle (gaps always on);
+  - keys behind "?".
+- **Detailed** keeps the full chooser and facets (D-028).
+- One-value filter groups are hidden in both.
+- **Kill switch:** if a first-time user needs the controls explained before getting going in Simple, it's still too much.

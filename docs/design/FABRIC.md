@@ -120,3 +120,7 @@ Clicking "+N more" folds the user's threads into a line at the top and draws the
 - **While paging,** a facet strip filters the bundle live, and a breadcrumb shows the path: "Your N use cases › source · total › slice: a–b of n".
 - **Hover** previews a thread.
 - **Keys:** `+`/`-` depth, `←`/`→` pages, `Esc` one level back.
+
+## Simple vs Detailed are perspectives (D-029, v0.4.2)
+- **Simple (sellers, SEs):** "+N more" shows the best first. "Narrow down" offers criticality only. No facet strip, gaps always shown, keys behind "?".
+- **Detailed (technical):** the full chooser, facet strip, gaps toggle and breadcrumb.
