@@ -257,3 +257,8 @@ Don't rewrite old entries. Add a new one that supersedes them.
   - Done steps that are no longer in the plan are named, never dropped silently.
 - **The link carries the catalog version** (`&v=8.26.0`). When the catalog has moved on, the plan says so in one line. Progress is keyed without the version, so a catalog update keeps what's done.
 - "Ready to start?" becomes "Take it with you": about carrying the plan, not about who receives it.
+
+### D-036 · Comma, in FOCUS and UCL
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- "CSV stands for comma-separated values, so we stick to that." Exports use comma in FOCUS and, when UCL's exports are unified, in UCL too.
+- Known cost: double-clicking the file in Norwegian Excel puts everything in one column. The BOM keeps UTF-8 right, and the import still reads semicolon files that Excel saves.
