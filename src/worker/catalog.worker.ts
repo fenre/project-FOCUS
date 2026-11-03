@@ -5,6 +5,7 @@ import { fetchJson, fetchManifest } from '../core/catalog/client';
 import { ENDPOINTS } from '../core/catalog/config';
 import { buildIndex, type CatalogIndex } from '../core/catalog/index';
 import type { SourcetypeIndexFile, ThinIndexFile } from '../core/catalog/types';
+import { advise } from '../core/advise/advise';
 import { neighbors } from '../core/map/neighbors';
 import { productCounts, recommend } from '../core/recommend/engine';
 import { PRODUCTS, PRODUCT_BY_ID } from '../core/taxonomy/products';
@@ -61,6 +62,19 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
         post({ type: 'error', stage: 'catalog', message: e instanceof Error ? e.message : String(e) });
       });
     }
+    return;
+  }
+  if (msg.type === 'advise') {
+    if (!index) {
+      post({ type: 'error', stage: 'advise', requestId: msg.requestId, message: 'Catalog not loaded yet' });
+      return;
+    }
+    const t = performance.now();
+    const products = msg.productIds
+      .map((id) => PRODUCT_BY_ID.get(id))
+      .filter((p): p is NonNullable<typeof p> => !!p);
+    const result = advise(index, { products, goal: msg.goal, maturity: msg.maturity });
+    post({ type: 'advice', requestId: msg.requestId, result, ms: Math.round(performance.now() - t) });
     return;
   }
   if (msg.type === 'neighbors') {

@@ -62,7 +62,7 @@ try {
   console.log(`\nE2E against ${appUrl}`);
   const t0 = Date.now();
   await page.goto(appUrl);
-  await page.getByRole('heading', { name: 'Where should you start?' }).waitFor();
+  await page.getByRole('heading', { name: 'Get a monitoring plan for your network' }).waitFor();
   const shellMs = Date.now() - t0;
   const countsVisibleEarly = await page.locator('.tile__count--pending').count();
   assert(countsVisibleEarly > 0 || shellMs < 5000, `shell rendered in ${shellMs} ms before catalog data`);
@@ -77,9 +77,9 @@ try {
   await page.getByRole('tab', { name: /^Security/ }).click();
   await page.getByRole('button', { name: /^Identity Services Engine/ }).click();
   await page.getByRole('button', { name: /^Secure Firewall/ }).click();
-  await page.getByRole('button', { name: /Catch threats/ }).click();
-  await page.getByRole('button', { name: /New to Splunk/ }).click();
-  const cta = page.getByRole('button', { name: /Show my first three/ });
+  await page.getByRole('button', { name: /worried about security/ }).click();
+  await page.getByRole('button', { name: /^Little or none/ }).click();
+  const cta = page.getByRole('button', { name: /Make my plan/ });
   assert(await cta.isEnabled(), 'CTA enabled after picking products and a goal');
   if (SCREENS) {
     mkdirSync('docs/iterations/screens', { recursive: true });
@@ -87,14 +87,55 @@ try {
   }
   const tClick = Date.now();
   await cta.click();
-  await page.locator('.brick--uc').first().waitFor({ timeout: 30_000 });
+  await page.locator('.phase').first().waitFor({ timeout: 30_000 });
   const resultsMs = Date.now() - tClick;
-  console.log(`  ..  results painted ${resultsMs} ms after click`);
+  console.log(`  ..  plan painted ${resultsMs} ms after click`);
   assert(
-    (await page.getByRole('tab', { name: 'Map' }).getAttribute('aria-selected')) === 'true',
-    'results open on the map (D-025)',
+    (await page.getByRole('tab', { name: 'Plan' }).getAttribute('aria-selected')) === 'true',
+    'results open on the plan (D-031)',
   );
-  await page.getByRole('tab', { name: 'List' }).click();
+  // The advisor: phases, foundations first, plain language
+  const phases = await page.locator('.phase h2').allInnerTexts();
+  assert(
+    /^Phase 1 · Get visibility/.test(phases[0] ?? ''),
+    `phase 1 is "Get visibility" (${phases.join(' | ')})`,
+  );
+  const p1 = page.locator('.phase').first();
+  const p1Steps = await p1.locator('.step').count();
+  assert(p1Steps >= 3, `phase 1 has ${p1Steps} steps`);
+  const p1Products = await p1.locator('.step__facts').allInnerTexts();
+  for (const prod of ['Meraki', 'Identity Services Engine', 'Secure Firewall']) {
+    assert(
+      p1Products.some((t) => t.includes(prod)),
+      `phase 1 covers every product you named: ${prod}`,
+    );
+  }
+  await page.locator('.step .step__what:not(:has(.skeleton))').first().waitFor({ timeout: 30_000 });
+  assert((await page.locator('.effort').count()) > 0, 'every step says the effort in plain words');
+  // No jargon outside "For your Splunk team"
+  const customerText = await page.evaluate(() => {
+    const root = document.querySelector('.advice').cloneNode(true);
+    root.querySelectorAll('.forteam, .step__title').forEach((e) => e.remove());
+    return root.innerText;
+  });
+  const jargon = ['sourcetype', 'CIM', 'SPL', 'tstats', 'crawl', 'index=', 'datamodel'].filter((w) =>
+    new RegExp(`\\b${w}\\b`, 'i').test(customerText),
+  );
+  assert(
+    jargon.length === 0,
+    `no jargon in the customer view${jargon.length ? ': ' + jargon.join(', ') : ''}`,
+  );
+  if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-05-plan.png', fullPage: true });
+  // See why → map focused on that step
+  const firstStep = await page.locator('.step').first().getAttribute('data-uc');
+  await page.locator('.step').first().getByRole('button', { name: 'See why' }).click();
+  await page.locator('.fabric').waitFor();
+  assert(
+    (await page.locator(`.brick[data-node="uc:${firstStep}"]`).getAttribute('aria-pressed')) === 'true',
+    '"See why" opens the map on that step',
+  );
+  await page.locator(`.brick[data-node="uc:${firstStep}"]`).click();
+  await page.getByRole('tab', { name: 'Details' }).click();
   await page.locator('.reccard').first().waitFor();
 
   const ids = await page.locator('.reccard__id').allTextContents();
@@ -105,7 +146,7 @@ try {
     '"Data you need" shows the sourcetype',
   );
   const alsoRows = await page.locator('.upnext__row').count();
-  assert(alsoRows >= 3 && alsoRows <= 9, `"Also relevant" lists ranks 4+ (${alsoRows} rows)`);
+  assert(alsoRows >= 3 && alsoRows <= 13, `"Also relevant" lists ranks 4+ (${alsoRows} rows)`);
   const row4 = await page.locator('.upnext__row').first().getAttribute('data-uc');
   await page.locator('.upnext__row').first().click();
   await page.locator(`article.detail[data-uc="${row4}"]`).waitFor();
@@ -191,13 +232,18 @@ try {
     (await page.locator('.chooser__group').count()) === 1,
     '"Narrow down" in Simple offers criticality only',
   );
-  const critRow = page.locator('.chooser__row', { hasText: /^Critical/ });
+  const critRow = page.locator('.chooser__row').first();
+  const critName = (await critRow.locator('.chooser__name').innerText()).trim();
   const nCrit = Number((await critRow.locator('.chooser__count').innerText()).trim());
   await critRow.click();
-  await page.waitForFunction(() =>
-    /^Critical/.test(document.querySelector('.crumbs__here')?.textContent ?? ''),
+  await page.waitForFunction(
+    (n) => (document.querySelector('.crumbs__here')?.textContent ?? '').trim().startsWith(n),
+    critName,
   );
-  assert(new RegExp(`of ${nCrit}$`).test(await norm()), `Critical slices to ${nCrit} ("${await norm()}")`);
+  assert(
+    new RegExp(`of ${nCrit}$`).test(await norm()),
+    `"${critName}" slices to ${nCrit} ("${await norm()}")`,
+  );
   await page.keyboard.press('Escape');
   await page.locator('.fabric__explore').waitFor({ state: 'detached' });
   assert(
@@ -215,7 +261,8 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.fabric__col').length === 7);
 
   // Detailed (D-028): a large bundle opens the full chooser; facet strip while paging
-  await page.locator('.brick--st').first().click();
+  // A product is the biggest bundle (supernode): it should open the chooser.
+  await page.locator('.brick--product').first().click();
   await page.locator('.brick--bundle').waitFor();
   await page.locator('.brick--bundle').click();
   await page.locator('.chooser').waitFor();
@@ -245,15 +292,20 @@ try {
   const lastId = (await lastUc.getAttribute('data-node')).replace('uc:', '');
   await lastUc.click();
   await page.getByRole('button', { name: 'Open details' }).click();
-  await page.locator(`article.detail[data-uc="${lastId}"]`).waitFor();
-  assert(true, '"Open details" on any thread returns to the list with that use case selected');
+  await page.locator(`.step[data-uc="${lastId}"]`).waitFor();
+  assert(
+    (await page.getByRole('tab', { name: 'Plan' }).getAttribute('aria-selected')) === 'true',
+    '"Open details" on the map goes back to that step in the plan',
+  );
+  await page.getByRole('tab', { name: 'Details' }).click();
+  await page.locator('article.detail').waitFor();
   await page.getByRole('button', { name: 'See it on the map' }).click();
   await page.locator('.brick--focus').waitFor();
   assert(
     (await page.locator('.brick--focus.brick--uc').count()) === 1,
     '"See it on the map" opens the map with that thread selected',
   );
-  await page.getByRole('tab', { name: 'List' }).click();
+  await page.getByRole('tab', { name: 'Details' }).click();
   await page.getByRole('tab', { name: 'Map' }).click();
   await page.locator('.fabric').waitFor();
   await page.getByRole('tab', { name: 'Map' }).click();

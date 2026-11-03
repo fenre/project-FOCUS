@@ -212,3 +212,19 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - **Customer language everywhere.** Catalog terms (sourcetype, CIM, SPL) go behind "For your Splunk team".
 - **Trust rule for value statements** in the customer view: high or medium confidence only, drafts marked, no unsourced numbers.
 - Plan: `iterations/PLAN-05-08.md` (v2).
+
+### D-032 · The advisor's rules (iteration 05)
+- **Date:** 2026-11-03 · **By:** Fredrik ("build out the plan as far as it goes now") · **Status:** Accepted
+- **Phases come from catalog data only:** wave, difficulty, monitoring type, prerequisites and shared feeds. Caps: 6 / 5 / 5.
+- **Phase 1:**
+  - every product named gets a step;
+  - foundations first (Availability, Fault, Performance, Capacity, Reliability, Operations, Change, Configuration, Inventory), at crawl stage and beginner/intermediate;
+  - then other device kinds of the same product;
+  - then more basics on the same data.
+- **Phase 2:** next steps on data the plan already collects, crawl before walk. Specialist protocol checks don't land as step 2 for a newcomer.
+- **Phase 3:** run stage and advanced or expert work first, product by product.
+- **Plain language** comes from one module (`core/advise/plain.ts`), and e2e fails on jargon outside "For your Splunk team".
+- **Trust:**
+  - value only when confident;
+  - add-on names in the customer view only when Cisco, Meraki or Splunk.
+- **One set:** Plan, Map and Details show the same steps in plan order.

@@ -25,9 +25,9 @@ Project FOCUS is built in small, shippable steps. Each one ends with something y
 | 02 | The fabric: map of your three threads, Simple and Detailed, one bundled hop, side panel | ✅ Done 2026-11-02 |
 | 03 | One ranked set for List and Map (up to 12), selection shared between views | ✅ Done 2026-11-03 |
 | 04 | Explore without overload: chooser, facets, breadcrumb, hover, keys (from the graph UX research) | ✅ Done 2026-11-03 |
-| 05 | The advisor: customer-language start, phased plan (now/next/later), plain language, foundations first, URL state | Next |
-| 06 | Value he can defend: business and operational value per step and phase, trust rule | Planned |
-| 07 | A plan he can take with him: share, export/print, progress, partner next step | Planned |
+| 05 | The advisor: customer-language start, phased plan in plain language, foundations first, See why, print | ✅ Done 2026-11-03 |
+| 06 | Value he can defend: business and operational value per step and phase, trust rule | Next (waits on the UCL outcome run) |
+| 07 | A plan he can take with him: URL state and Back, share link, export, progress, partner next step | Planned |
 | 08 | Quality bar: split e2e, axe, budgets, caching, snapshots, jargon check | Planned |
 
 Plan and reasoning: `PLAN-05-08.md`.

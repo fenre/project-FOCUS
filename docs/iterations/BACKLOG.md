@@ -39,3 +39,5 @@ Ideas and work not in the current iteration. Rough order, top first.
       - perspectives;
       - upstream/downstream direction.
 24. **Plan for iterations 05–08:** `PLAN-05-08.md`. It supersedes the order of items 1, 2 and 22–23 here. Speed and caching are split between 05 (under 100 ms) and 08 (IndexedDB and Service Worker).
+25. **Split Meraki in the product taxonomy** (MX / MS / MR / MV / Systems Manager). Today "Meraki" includes MDM, so a security plan can start with device enrolment.
+26. **URL state and Back** moved from iteration 05 to iteration 07 (sharing).

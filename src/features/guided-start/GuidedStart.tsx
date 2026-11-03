@@ -65,10 +65,10 @@ export function GuidedStart() {
   return (
     <div class="start">
       <div class="start__hero">
-        <h1>Where should you start?</h1>
+        <h1>Get a monitoring plan for your network</h1>
         <p>
-          Tell us what you run and what matters most. We'll pick the first three use cases worth building, in
-          order. Nothing more.
+          Answer three questions. You get a plan in plain language: what to do first, what comes next, and why
+          it's worth it.
         </p>
       </div>
 
@@ -87,7 +87,7 @@ export function GuidedStart() {
 
       <section class="start__section" aria-labelledby="s1">
         <div class="start__row">
-          <h2 id="s1">Which Cisco products do you run?</h2>
+          <h2 id="s1">What equipment do you have?</h2>
           <label class="searchfield">
             <Icon name="search" size={16} />
             <span class="visually-hidden">Search Cisco products</span>
@@ -131,7 +131,7 @@ export function GuidedStart() {
       </section>
 
       <section class="start__section" aria-labelledby="s2">
-        <h2 id="s2">What matters most right now?</h2>
+        <h2 id="s2">What bothers you most today?</h2>
         <div class="grid-options">
           {GOALS.map((o) => (
             <OptionCard
@@ -147,7 +147,7 @@ export function GuidedStart() {
       </section>
 
       <section class="start__section" aria-labelledby="s3">
-        <h2 id="s3">How far along is your Splunk practice?</h2>
+        <h2 id="s3">How much monitoring do you do today?</h2>
         <div class="grid-options">
           {MATURITY.map((o) => (
             <OptionCard
@@ -175,7 +175,7 @@ export function GuidedStart() {
           title={missing || undefined}
           onClick={go}
         >
-          Show my first three
+          Make my plan
         </Button>
       </div>
     </div>
