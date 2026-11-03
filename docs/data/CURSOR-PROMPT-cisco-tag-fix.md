@@ -28,12 +28,12 @@ Categories in the CSV:
    - List any case where you think a Cisco version would be genuinely useful instead of a removal. Don't write it yet.
 3. **Correct category G.**
    - Fix the model tags. Propose new model tags where needed: `cisco_unity`, `cisco_imp`, `cisco_hyperflex`, `cisco_ndo`. Follow the existing registry conventions.
-4. **Schema for vendor variants (needed for B).**
+4. **Schema for vendor variants (needed for B).** The structure is decided (FOCUS D-038): variants inside the same use case.
    - Propose an additive, optional field on the use case schema: `splVariants[]`, each item `{ model, sourcetypes[], splunkbaseAppId, q, qs?, notes? }`.
    - The existing `q` stays as the default.
    - Bump the schema minor version. Update `api/v1` output and docs, so `uc-thin.json` exposes which models have a variant: `variantModels[]`.
    - **Do not create new use case IDs.** Permanent IDs (ADR-0016) must hold.
-   - Wait for my OK on the schema before step 5.
+   - Show me the schema diff and wait for my OK on the details before step 5. The structure itself is not up for discussion.
 5. **Write the Cisco variants for category B and E2.**
    - Secure Firewall first: 5.2.2, 5.2.8, 5.2.9, 5.2.10, 5.2.13–5.2.18, 10.1.1, 10.16.6. Use the sourcetypes produced by Cisco Security Cloud / the Cisco Secure Firewall add-on (`cisco:ftd:*`, `cisco:asa`, `cisco:firepower:*`). Check the add-on documentation for exact sourcetype and field names. Don't guess field names.
    - Then the rest of B.
