@@ -150,3 +150,9 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - The recommender ranks up to 12 (`RANKED_MAX`); `top` and `next` are unchanged, `more` is new.
 - The list view keeps three plus three up next for now. Whether it should grow too is open. → Resolved in iteration 03: same ranked set in both views.
 - Updates AGENTS.md rules 3 and 8 and FABRIC.md's "3 threads" limit.
+
+### D-023 · Hosted on public GitHub Pages
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- The app is published to **https://fenre.github.io/project-FOCUS/** by `.github/workflows/pages.yml` on every push to `main`. It runs `npm run check` first, then builds with `--base=/project-FOCUS/` and copies `index.html` to `404.html` so deep links work.
+- **The site is public even though the repo is private.** What's exposed: the built app (minified JS and CSS). The data comes from the public open catalog. Docs, decisions and session transcripts stay private in the repo.
+- Revisit before anything confidential goes into the app, or when a Cisco-internal host becomes available (Cisco enterprise Pages, Cloud Control).
