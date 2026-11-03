@@ -5,6 +5,8 @@ import { ENDPOINTS } from '../../core/catalog/config';
 import type { Phase, PlanStep } from '../../core/advise/advise';
 import { EFFORT, PHASE_COPY, TYPE_PLAIN } from '../../core/advise/plain';
 import { valueFor } from '../../core/advise/value';
+import { useState } from 'preact/hooks';
+import { done, toggleDone } from '../../state/progress';
 import { advice, details, productLabel } from '../../state/store';
 import { Icon } from '../../ui/Icon';
 import { Banner, Button, Skeleton } from '../../ui/primitives';
@@ -43,13 +45,17 @@ export function AdvicePlan({
           for your {equipment}. Start with phase 1: it gives you the basics on the equipment you already have,
           and the later phases reuse the same data.
         </p>
-        <Button variant="outlined" icon="external" class="noprint" onClick={printPlan}>
-          Print or save as PDF
-        </Button>
+        <div class="advice__tools noprint">
+          <CopyLink />
+          <Button variant="outlined" icon="external" onClick={printPlan}>
+            Print or save as PDF
+          </Button>
+        </div>
       </div>
       {phases.map((p, i) => (
         <PhaseSection key={p.id} phase={p} n={i + 1} numberOf={numberOf} onSeeWhy={onSeeWhy} />
       ))}
+      <NextStep />
     </div>
   );
 }
@@ -66,6 +72,7 @@ function PhaseSection({
   onSeeWhy: (id: string) => void;
 }) {
   const copy = PHASE_COPY[phase.id];
+  const finished = phase.steps.filter((s) => done.value[s.id]).length;
   return (
     <details class={`phase phase--${phase.id}`} open={n === 1}>
       <summary class="phase__head">
@@ -81,7 +88,8 @@ function PhaseSection({
             <Icon name="check" size={14} /> When you're done: {copy.after}
           </p>
           <p class="phase__count noprint">
-            {phase.steps.length} steps <Icon name="chevronDown" size={14} />
+            {finished > 0 ? `${finished} of ${phase.steps.length} done` : `${phase.steps.length} steps`}{' '}
+            <Icon name="chevronDown" size={14} />
           </p>
         </div>
       </summary>
@@ -130,10 +138,14 @@ function StepCard({
       : undefined;
 
   return (
-    <article class="step" data-uc={step.id}>
+    <article class={`step${done.value[step.id] ? ' step--done' : ''}`} data-uc={step.id}>
       <div class="step__top">
         <span class="step__n">Step {n}</span>
         <h3 class="step__title">{step.title}</h3>
+        <label class="step__done noprint">
+          <input type="checkbox" checked={!!done.value[step.id]} onChange={() => toggleDone(step.id)} />
+          Done
+        </label>
       </div>
       <p class="step__what">
         {det?.plainLanguage ?? (d?.status === 'error' ? '' : <Skeleton width="80%" height={12} />)}
@@ -229,6 +241,39 @@ function StepCard({
         </a>
       </details>
     </article>
+  );
+}
+
+/** The plan's link restores the same plan (D-034). Progress stays in this browser. */
+function CopyLink() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('Copy this link', location.href);
+    }
+  };
+  return (
+    <Button variant="outlined" icon="external" onClick={copy}>
+      {copied ? 'Link copied' : 'Copy link to this plan'}
+    </Button>
+  );
+}
+
+/** What to do after reading the plan. Placeholder copy until the owners decide the hand-off (D-033). */
+function NextStep() {
+  return (
+    <aside class="nextstep">
+      <h2>Ready to start?</h2>
+      <p>
+        Take this plan to your Cisco partner or your Splunk team. Phase 1 needs only the equipment you already
+        have and its logs sent to Splunk. Print it, or send them the link: it opens the same plan.
+      </p>
+      <p class="nextstep__note">Ticking "Done" is saved in this browser only.</p>
+    </aside>
   );
 }
 

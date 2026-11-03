@@ -6,6 +6,7 @@ import {
   maturity,
   productQuery,
   ready,
+  planQuery,
   requestPlan,
   selectedProducts,
   startCatalog,
@@ -59,7 +60,7 @@ export function GuidedStart() {
   const go = () => {
     if (!ready.value) return;
     void requestPlan();
-    navigate('plan');
+    navigate('plan', { query: planQuery() });
   };
 
   return (

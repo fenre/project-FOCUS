@@ -22,3 +22,7 @@ Short notes on what went wrong or surprised us, and what we do differently now. 
 13. **This session can't push to `main`, tag, create releases, change repo settings or write `.github/`** on the Mac. *Now:* branch → PR → merge via the API, with a release workflow that tags and publishes from CHANGELOG. Fredrik syncs his folder with `git fetch && git reset origin/main`.
 14. **A 405 "base branch was modified" on merge can be transient.** Check `origin/main`; if nothing changed, retry once.
 15. **Session logs are private** (D-026). Write them locally and to the claude.ai project; never commit them.
+
+## Iteration 07
+16. **Make state shareable by putting the inputs in the URL, not the results.** Three short params rebuild the whole plan, because the plan is a pure function of them. *Now:* when a screen is derived, link the inputs; keep derived state out of the URL.
+17. **A second tab is a second app.** The e2e "fetched exactly once" check failed when the plan-link test opened a new tab, which correctly loaded its own catalog. *Now:* scope network assertions to the tab they are about.
