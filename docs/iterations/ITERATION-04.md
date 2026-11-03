@@ -47,3 +47,7 @@
 
 ## Fix v0.4.1 (2026-11-03)
 - Keyboard handling reads the latest state through a ref, so quick repeated keys (`Esc` `Esc`) step back correctly. Found while verifying v0.4.0 on the live site.
+
+## Fix v0.4.2 (2026-11-03)
+- **Simple means simple** (D-029). Fredrik asked whether Simple had too many choices; Claude agreed and proposed option A, which he chose.
+- Simple now pages best first, with "Narrow down" on criticality only. The chooser with all filters and the facet strip move to Detailed.

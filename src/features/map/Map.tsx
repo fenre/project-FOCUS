@@ -98,6 +98,8 @@ export function FabricMap({
     return () => window.removeEventListener('resize', measure);
   }, [explore !== null]);
   const fit = threadsThatFit(roomPx, depth);
+  // Simple is for sellers and SEs (D-019, D-029): fewer choices, best first, "Narrow down" on criticality only.
+  const simple = depth === 'simple';
 
   // When paging a bundle, one row is kept for the next "+N more".
   const per = Math.max(3, fit - 1);
@@ -174,7 +176,8 @@ export function FabricMap({
     [recs, d, counts, rankOf, explore, bundledTotal],
   );
 
-  const base = useMemo(() => buildFabric(threads, { depth, showGaps }), [threads, depth, showGaps]);
+  const gapsOn = simple || showGaps;
+  const base = useMemo(() => buildFabric(threads, { depth, showGaps: gapsOn }), [threads, depth, gapsOn]);
   const focusNode = base.nodes.find((n) => n.id === focus) ?? null;
   const shownIds = recs.map((r) => r.id);
   const selectedProducts = useMemo(() => [...new Set(ranked.map((r) => r.productId))], [ranked]);
@@ -199,7 +202,7 @@ export function FabricMap({
 
   const [hover, setHover] = useState<string | null>(null);
   const supernode =
-    !explore && bundle?.status === 'ready' && bundle.result && focusNode
+    !simple && !explore && bundle?.status === 'ready' && bundle.result && focusNode
       ? needsChooser(bundle.result.total - focusNode.threads.length, per)
       : false;
   const extra = explore
@@ -213,7 +216,7 @@ export function FabricMap({
       extra > 0 && bundleFrom
         ? buildFabric(threads, {
             depth,
-            showGaps,
+            showGaps: gapsOn,
             bundle: {
               from: bundleFrom,
               count: extra,
@@ -221,7 +224,7 @@ export function FabricMap({
             },
           })
         : base,
-    [base, threads, depth, showGaps, bundleFrom, extra, supernode],
+    [base, threads, depth, gapsOn, bundleFrom, extra, supernode],
   );
   const preview = !focus && hover ? hover : null;
   const lit = litNodes(fabric, focus ?? preview);
@@ -235,7 +238,7 @@ export function FabricMap({
       planCount: focusNode.threads.length,
       page: 0,
       filters: {},
-      choosing: needsChooser(total, per),
+      choosing: !simple && needsChooser(total, per),
     });
   };
   const exitExplore = () => {
@@ -258,7 +261,16 @@ export function FabricMap({
     pickSlice({ ...explore.filters, [g]: explore.filters[g] === value ? undefined : value });
   };
   const backToChooser = () => explore && setExplore({ ...explore, choosing: true });
-  const largeBundle = !!explore && needsChooser(bundledTotal, per);
+  const largeBundle = !!explore && !simple && needsChooser(bundledTotal, per);
+  const closeChooser = () => explore && setExplore({ ...explore, choosing: false });
+
+  // Simple only narrows by criticality: drop other facets when switching down.
+  useEffect(() => {
+    if (!simple || !explore) return;
+    if (explore.filters.wave || explore.filters.type) {
+      setExplore({ ...explore, filters: { criticality: explore.filters.criticality }, page: 0 });
+    }
+  }, [simple]);
 
   // Keys read the latest state through a ref, so quick repeated presses never hit a stale closure.
   const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -268,7 +280,8 @@ export function FabricMap({
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') {
       // One level back at a time (Cambridge Intelligence: reversible navigation).
-      if (explore && !explore.choosing && largeBundle) backToChooser();
+      if (explore && explore.choosing && simple) closeChooser();
+      else if (explore && !explore.choosing && largeBundle) backToChooser();
       else if (explore) exitExplore();
       else setFocus(null);
     } else if (e.key === '+' || e.key === '=') setDepth('detailed');
@@ -302,15 +315,17 @@ export function FabricMap({
             { id: 'detailed', label: 'Detailed' },
           ]}
         />
-        <label class="toggle">
-          <input
-            type="checkbox"
-            checked={showGaps}
-            onChange={(e) => setShowGaps((e.target as HTMLInputElement).checked)}
-          />
-          <span class="toggle__track" aria-hidden="true" />
-          Show data gaps
-        </label>
+        {!simple && (
+          <label class="toggle">
+            <input
+              type="checkbox"
+              checked={showGaps}
+              onChange={(e) => setShowGaps((e.target as HTMLInputElement).checked)}
+            />
+            <span class="toggle__track" aria-hidden="true" />
+            Show data gaps
+          </label>
+        )}
         {!explore && ranked.length > recs.length && (
           <span class="fabric__count">
             Showing {recs.length} of {ranked.length}. A taller window shows more.
@@ -356,6 +371,11 @@ export function FabricMap({
           </ol>
           {!explore.choosing && (
             <span class="fabric__explorenav">
+              {simple && (
+                <Button variant="outlined" icon="search" onClick={backToChooser}>
+                  {explore.filters.criticality ? 'Change' : 'Narrow down'}
+                </Button>
+              )}
               <Button
                 variant="quiet"
                 icon="chevronLeft"
@@ -374,7 +394,7 @@ export function FabricMap({
               </Button>
             </span>
           )}
-          {!explore.choosing && facets && (
+          {!simple && !explore.choosing && facets && (
             <FacetStrip facets={facets} filters={explore.filters} onToggle={toggleFacet} />
           )}
         </div>
@@ -392,6 +412,8 @@ export function FabricMap({
               mono={!!mono}
               total={bundledTotal}
               facets={facets}
+              groups={simple ? ['criticality'] : FACET_GROUPS}
+              simple={simple}
               onPick={(g, v) => pickSlice({ [g]: v })}
               onAll={() => pickSlice({})}
             />
@@ -602,10 +624,11 @@ function Panel({
         <p class="mpanel__note">
           Dashed amber bricks are data the open catalog doesn't have yet. They're logged, not guessed.
         </p>
-        <p class="mpanel__keys">
+        <details class="mpanel__keys">
+          <summary>Keyboard shortcuts</summary>
           <kbd>+</kbd>/<kbd>−</kbd> more or less detail · <kbd>←</kbd>/<kbd>→</kbd> pages · <kbd>Esc</kbd> one
           step back
-        </p>
+        </details>
       </div>
     );
   }
@@ -791,6 +814,8 @@ function Chooser({
   mono,
   total,
   facets,
+  groups,
+  simple,
   onPick,
   onAll,
 }: {
@@ -798,6 +823,8 @@ function Chooser({
   mono: boolean;
   total: number;
   facets: Record<FacetGroup, FacetValue[]>;
+  groups: FacetGroup[];
+  simple: boolean;
   onPick: (g: FacetGroup, value: string) => void;
   onAll: () => void;
 }) {
@@ -807,29 +834,35 @@ function Chooser({
         <h3>
           <span class={mono ? 'mpanel__mono' : undefined}>{label}</span> runs {total} more use cases
         </h3>
-        <p>That's a lot to page through. Pick a slice to explore, or see them all, best first.</p>
+        <p>
+          {simple
+            ? 'Narrow down by how critical they are, or see them all, best first.'
+            : "That's a lot to page through. Pick a slice to explore, or see them all, best first."}
+        </p>
         <Button variant="primary" iconAfter="arrowRight" onClick={onAll}>
           Show all {total}, best first
         </Button>
       </div>
       <div class="chooser__groups">
-        {FACET_GROUPS.map((g) => {
-          const max = Math.max(1, ...facets[g].map((v) => v.count));
-          return (
-            <div class="chooser__group" key={g}>
-              <h4>{GROUP_LABEL[g]}</h4>
-              {facets[g].map((v) => (
-                <button type="button" class="chooser__row" key={v.value} onClick={() => onPick(g, v.value)}>
-                  <span class="chooser__name">{cap1(v.value)}</span>
-                  <span class="chooser__bar" aria-hidden="true">
-                    <span style={{ width: `${(v.count / max) * 100}%` }} />
-                  </span>
-                  <span class="chooser__count">{v.count}</span>
-                </button>
-              ))}
-            </div>
-          );
-        })}
+        {groups
+          .filter((g) => facets[g].length > 1)
+          .map((g) => {
+            const max = Math.max(1, ...facets[g].map((v) => v.count));
+            return (
+              <div class="chooser__group" key={g}>
+                <h4>{GROUP_LABEL[g]}</h4>
+                {facets[g].map((v) => (
+                  <button type="button" class="chooser__row" key={v.value} onClick={() => onPick(g, v.value)}>
+                    <span class="chooser__name">{cap1(v.value)}</span>
+                    <span class="chooser__bar" aria-hidden="true">
+                      <span style={{ width: `${(v.count / max) * 100}%` }} />
+                    </span>
+                    <span class="chooser__count">{v.count}</span>
+                  </button>
+                ))}
+              </div>
+            );
+          })}
       </div>
     </div>
   );
@@ -847,7 +880,7 @@ function FacetStrip({
 }) {
   return (
     <div class="facets" role="group" aria-label="Filter the bundled use cases">
-      {FACET_GROUPS.map((g) => (
+      {FACET_GROUPS.filter((g) => facets[g].length > 1 || filters[g]).map((g) => (
         <span class="facets__group" key={g}>
           <span class="facets__label">{GROUP_LABEL[g]}</span>
           {facets[g].map((v) => (
