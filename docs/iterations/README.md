@@ -25,4 +25,9 @@ Project FOCUS is built in small, shippable steps. Each one ends with something y
 | 02 | The fabric: map of your three threads, Simple and Detailed, one bundled hop, side panel | ✅ Done 2026-11-02 |
 | 03 | One ranked set for List and Map (up to 12), selection shared between views | ✅ Done 2026-11-03 |
 | 04 | Explore without overload: chooser, facets, breadcrumb, hover, keys (from the graph UX research) | ✅ Done 2026-11-03 |
-| 05 | Speed and memory: cache, prefetch, transitions, URL state (incl. map/breadcrumb state) | Next |
+| 05 | One state, shareable (URL + Back), detail drawer for any use case, split Map.tsx, <100 ms | Next |
+| 06 | Act, not just look: plan state (Planned/Started/Live), My plan, one ranking everywhere | Planned |
+| 07 | Quiet, honest gaps; outcomes and categories from UCL; combos; direction | Planned |
+| 08 | Quality bar: split e2e, axe, performance budget, caching, visual snapshots | Planned |
+
+Plan and reasoning: `PLAN-05-08.md`.
