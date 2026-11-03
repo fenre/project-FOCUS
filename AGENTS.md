@@ -6,6 +6,7 @@ You are working on **Project FOCUS**: a standalone, dark-mode web app that recom
 1. `docs/HANDOVER.md`: what to build, the data contract, the recommender, stack and layout.
 2. `docs/decisions/DECISIONS.md`: why things are the way they are.
 3. The current iteration file in `docs/iterations/`.
+4. For history and the reasoning behind decisions: `docs/sessions/` (exported Claude session transcripts).
 
 ## Hard rules
 1. **Never commit catalog data.** Use case content is fetched at runtime from `https://fenre.github.io/splunk-monitoring-use-cases/`. No fixtures, snapshots or build-time downloads of catalog content. Tests use the live API or obviously synthetic data. `scripts/check-no-catalog-copy.mjs` must pass.
