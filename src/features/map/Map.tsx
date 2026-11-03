@@ -260,24 +260,27 @@ export function FabricMap({
   const backToChooser = () => explore && setExplore({ ...explore, choosing: true });
   const largeBundle = !!explore && needsChooser(bundledTotal, per);
 
+  // Keys read the latest state through a ref, so quick repeated presses never hit a stale closure.
+  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
+  keyHandler.current = (e: KeyboardEvent) => {
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape') {
+      // One level back at a time (Cambridge Intelligence: reversible navigation).
+      if (explore && !explore.choosing && largeBundle) backToChooser();
+      else if (explore) exitExplore();
+      else setFocus(null);
+    } else if (e.key === '+' || e.key === '=') setDepth('detailed');
+    else if (e.key === '-' || e.key === '_') setDepth('simple');
+    else if (explore && !explore.choosing && e.key === 'ArrowRight') goPage(explore.page + 1);
+    else if (explore && !explore.choosing && e.key === 'ArrowLeft') goPage(explore.page - 1);
+  };
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'Escape') {
-        // One level back at a time (Cambridge Intelligence: reversible navigation).
-        if (explore && !explore.choosing && largeBundle) backToChooser();
-        else if (explore) exitExplore();
-        else setFocus(null);
-      } else if (e.key === '+' || e.key === '=') setDepth('detailed');
-      else if (e.key === '-' || e.key === '_') setDepth('simple');
-      else if (explore && !explore.choosing && e.key === 'ArrowRight') goPage(explore.page + 1);
-      else if (explore && !explore.choosing && e.key === 'ArrowLeft') goPage(explore.page - 1);
-    };
+    const onKey = (e: KeyboardEvent) => keyHandler.current(e);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [explore, page, largeBundle]);
+  }, []);
 
   useEffect(() => {
     if (focus && !fabric.nodes.some((n) => n.id === focus)) setFocus(explore ? explore.from.id : null);
