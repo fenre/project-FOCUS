@@ -16,7 +16,8 @@ npm run dev        # http://localhost:5173
 ```bash
 npm run check                          # no-copy guard, lint, types, unit tests
 npm run test:contract                  # contract tests against the live catalog API
-npm run build && npm run test:e2e      # end-to-end in a real browser, live data
+npm run build && npm run test:e2e      # end-to-end in a real browser, live data (scenarios + axe + budgets)
+node tests/e2e/run.mjs --only map,a11y # some scenarios
 npm run build && npm run size          # bundle budget (initial JS ≤ 60 KB gz)
 ```
 
