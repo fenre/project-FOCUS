@@ -112,6 +112,18 @@ try {
   }
   await page.locator('.step .step__what:not(:has(.skeleton))').first().waitFor({ timeout: 30_000 });
   assert((await page.locator('.effort').count()) > 0, 'every step says the effort in plain words');
+  // Iteration 06: value on every step (placeholder until the catalog has it); later phases folded
+  assert(
+    (await p1.locator('.step__value').count()) === p1Steps,
+    'every step says why it is worth it, for the business and for operations',
+  );
+  const folded = await page.locator('details.phase:not([open])').count();
+  assert(folded === (await page.locator('details.phase').count()) - 1, `phases 2+ start folded (${folded})`);
+  await page.locator('details.phase').nth(1).locator('summary.phase__head').click();
+  assert(
+    (await page.locator('details.phase').nth(1).getAttribute('open')) !== null,
+    'clicking a folded phase opens it',
+  );
   // No jargon outside "For your Splunk team"
   const customerText = await page.evaluate(() => {
     const root = document.querySelector('.advice').cloneNode(true);
@@ -125,6 +137,7 @@ try {
     jargon.length === 0,
     `no jargon in the customer view${jargon.length ? ': ' + jargon.join(', ') : ''}`,
   );
+  assert(!/Palo Alto|Fortinet/i.test(customerText), 'no other-vendor add-on named in the customer view');
   if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-05-plan.png', fullPage: true });
   // See why → map focused on that step
   const firstStep = await page.locator('.step').first().getAttribute('data-uc');
