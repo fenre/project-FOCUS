@@ -175,3 +175,15 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - Clicking a bundle folds the user's threads into one line and draws the next use cases through the selected brick, as many as fit, with "+N more" for the next page. Fredrik: rather than a side panel, fold the top ones and expand the next X, "and so on".
 - Keeps the map as the backbone (D-018, D-025). Never more than fit on screen (D-022), and still one bundle.
 - Supersedes the v0.3.2 side-panel list.
+
+### D-028 · Choose before you expand; facets, breadcrumb, hover and keys (iteration 04)
+- **Date:** 2026-11-03 · **By:** Fredrik ("use everything you've learned from the research") · **Status:** Accepted
+- **Chooser for large bundles:** when a bundle exceeds three pages of what fits (`needsChooser`), the map first shows a slice chooser with counts. Smaller bundles page directly (D-027).
+- **Facets:** Criticality, Stage and Type (`monitoringType`). One value per group; groups combine. Counts are computed against the other groups' filters.
+- **Navigation:**
+  - The breadcrumb is the way back.
+  - `Esc` steps back one level.
+  - `+`/`-` set depth and `←`/`→` page.
+  - Hover previews a thread.
+- **Category is not a facet:** the open catalog's light index has no category names (DATA-FIXES #4).
+- Sources: Linkurious Selective Expand, Graphistry histograms, SSE status filters, Cambridge Intelligence reversible navigation, ITSI hover, Kumu depth keys (`references/GRAPH-UX-RESEARCH.md`).

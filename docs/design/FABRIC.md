@@ -114,3 +114,9 @@ Demo scenario: Meraki + ISE + Secure Firewall, Catch threats, New to Splunk.
 
 ## Paging a bundle (D-027, v0.3.3)
 Clicking "+N more" folds the user's threads into a line at the top and draws the next bundled use cases through the selected brick, as many as fit. "+N more" at the bottom (or Next) goes to the next page; "show them" or `Esc` unfolds. A bar says where you are: "Running on meraki: 7–12 of 32".
+
+## Choosing a slice (D-028, v0.4.0)
+- **Bundles over three pages open a chooser first.** It breaks the bundle down by Criticality, Stage and Type, with counts and bars. Pick a slice, or "Show all, best first".
+- **While paging,** a facet strip filters the bundle live, and a breadcrumb shows the path: "Your N use cases › source · total › slice: a–b of n".
+- **Hover** previews a thread.
+- **Keys:** `+`/`-` depth, `←`/`→` pages, `Esc` one level back.
