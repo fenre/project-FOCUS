@@ -163,3 +163,9 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - Fredrik: the map is the backbone (D-018), so it's what people land on after the guided start. Until v0.3.0 the list was the default and the map was a tab you had to find.
 - `planView` defaults to `'map'`. The switch reads Map | List.
 - Cost: first paint after the click is about 170 ms on the map against about 100 ms for the list. Iteration 04 (speed) owns it.
+
+### D-026 · Session logs are private and stay local
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- Session logs in `docs/sessions/` are written during every session (the rule stays), but they don't go to GitHub. `.gitignore` excludes everything there except the README.
+- Session 01 was committed earlier on 2026-11-03 and has been removed from `main`. It still sits in the private repo's git history (commits up to #9). Removing it from history needs a force-push to `main`, which only Fredrik can do.
+- Copies live in the local project folder and in the claude.ai project "Project FOCUS".
