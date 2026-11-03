@@ -78,3 +78,25 @@
   --topbar-h: 56px;
   --content-narrow: 920px;
 }
+
+/* Print / save as PDF: a light page (the only light theme; screen stays dark, D-005). */
+@media print {
+  :root {
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --nested: #f4f6f8;
+    --line: #d5dae0;
+    --line-strong: #c2c8d0;
+    --ink: #0b1220;
+    --body: #1f2a37;
+    --muted: #4b5563;
+    --dim: #6b7280;
+    --accent: #1f5fbf;
+    --accent-soft: #1f5fbf;
+    --healthy: #0b7a85;
+    --warning: #8a6100;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

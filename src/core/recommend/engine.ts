@@ -303,3 +303,39 @@ export function recommend(index: CatalogIndex, input: RecommendInput): Recommend
     more: ordered.slice(VISIBLE + LOCKED, want).map(toRec),
   };
 }
+
+// ---------- all candidates, scored (used by the advisor) ----------
+
+export interface ScoredCandidate {
+  uc: ThinUseCase;
+  productId: string;
+  score: number;
+  feed?: { sourcetype: string; count: number };
+  sourcetypes: string[];
+}
+
+/** Every candidate for the selected products, scored like `recommend`, best first. Live ones are left out. */
+export function scoredCandidates(index: CatalogIndex, input: RecommendInput): ScoredCandidate[] {
+  const progress = input.progress ?? {};
+  const candidates = new Map<string, Product>();
+  for (const prod of input.products) {
+    for (const id of candidatesForProduct(index, prod).included)
+      if (!candidates.has(id)) candidates.set(id, prod);
+  }
+  const enabledBy = new Map<string, number>();
+  for (const id of candidates.keys()) {
+    for (const pre of index.byId.get(id)?.prerequisiteUseCases ?? []) {
+      const key = pre.replace(/^UC-/, '');
+      if (candidates.has(key)) enabledBy.set(key, (enabledBy.get(key) ?? 0) + 1);
+    }
+  }
+  const out: ScoredCandidate[] = [];
+  for (const [id, prod] of candidates) {
+    if (progress[id] === 'live') continue;
+    const uc = index.byId.get(id);
+    if (!uc) continue;
+    const s = scoreOne(index, uc, prod, input.goal, input.maturity, enabledBy.get(id) ?? 0);
+    out.push({ uc, productId: s.productId, score: s.score, feed: s.feed, sourcetypes: [...s.sourcetypes] });
+  }
+  return out.sort((a, b) => b.score - a.score || compareIds(a.uc.id, b.uc.id));
+}

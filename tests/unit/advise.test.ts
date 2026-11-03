@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { advise } from '../../src/core/advise/advise';
+import { FW, makeIndex, uc } from './fixtures';
+
+describe('advise (D-031)', () => {
+  const index = makeIndex(
+    [
+      uc('7.1.1', {
+        equipmentModels: ['cisco_asa'],
+        monitoringType: ['Availability'],
+        wave: 'crawl',
+        difficulty: 'beginner',
+      }),
+      uc('7.1.2', {
+        equipmentModels: ['cisco_asa'],
+        monitoringType: ['Security'],
+        wave: 'crawl',
+        difficulty: 'beginner',
+        criticality: 'critical',
+      }),
+      uc('7.1.3', {
+        equipmentModels: ['cisco_asa'],
+        monitoringType: ['Change'],
+        wave: 'crawl',
+        difficulty: 'intermediate',
+      }),
+      uc('7.1.4', {
+        equipmentModels: ['cisco_asa'],
+        monitoringType: ['Security'],
+        wave: 'walk',
+        difficulty: 'intermediate',
+        prerequisiteUseCases: ['UC-7.1.1'],
+      }),
+      uc('7.1.5', {
+        equipmentModels: ['cisco_asa'],
+        monitoringType: ['Security'],
+        wave: 'run',
+        difficulty: 'advanced',
+      }),
+    ],
+    { 'cisco:asa': ['7.1.1', '7.1.2', '7.1.3', '7.1.4', '7.1.5'] },
+  );
+  const a = advise(index, { products: [FW], goal: 'threats', maturity: 'new' });
+
+  it('puts foundations first, even when the goal is threats', () => {
+    const p1 = a.phases[0]!;
+    expect(p1.id).toBe('visibility');
+    expect(p1.steps.slice(0, 2).every((s) => s.foundation)).toBe(true);
+  });
+  it('orders phases visibility → ahead → further and never repeats a step', () => {
+    const ids = a.phases.flatMap((p) => p.steps.map((s) => s.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(a.phases.map((p) => p.id)).toEqual(
+      ['visibility', 'ahead', 'further'].filter((id) => a.phases.some((p) => p.id === id)),
+    );
+    const run = a.phases.flatMap((p) => p.steps).find((s) => s.id === '7.1.5');
+    expect(run?.phase).toBe('further');
+  });
+  it('says what a step builds on: a prerequisite before shared data', () => {
+    const s = a.phases.flatMap((p) => p.steps).find((x) => x.id === '7.1.4')!;
+    expect(s.buildsOn).toEqual({ id: '7.1.1', why: 'prerequisite' });
+  });
+});

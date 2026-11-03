@@ -4,15 +4,30 @@ import type { Goal, Maturity, Reason } from '../core/recommend/engine';
 import type { IconName } from '../ui/Icon';
 
 export const GOALS: { id: Goal; name: string; sub: string; icon: IconName }[] = [
-  { id: 'run', name: 'Keep it running', sub: 'Outages, performance, capacity', icon: 'pulse' },
-  { id: 'threats', name: 'Catch threats', sub: 'Attacks, misuse, risky access', icon: 'shield' },
-  { id: 'audit', name: 'Prove compliance', sub: 'Changes, access, evidence', icon: 'audit' },
+  {
+    id: 'run',
+    name: 'We hear about problems from users',
+    sub: 'Outages and slowness we find out about too late',
+    icon: 'pulse',
+  },
+  {
+    id: 'threats',
+    name: "We're worried about security",
+    sub: 'Attacks, misuse, risky access',
+    icon: 'shield',
+  },
+  {
+    id: 'audit',
+    name: 'Audits and changes take too long',
+    sub: 'Who changed what, and proving it',
+    icon: 'audit',
+  },
 ];
 
 export const MATURITY: { id: Maturity; name: string; sub: string; icon: IconName }[] = [
-  { id: 'new', name: 'New to Splunk', sub: 'Little or no data in yet', icon: 'sprout' },
-  { id: 'some', name: 'Some dashboards', sub: 'Data flowing, a few searches', icon: 'bars' },
-  { id: 'mature', name: 'Mature practice', sub: 'Enterprise Security or ITSI in use', icon: 'star' },
+  { id: 'new', name: 'Little or none', sub: 'We mostly react when someone calls', icon: 'sprout' },
+  { id: 'some', name: 'Some', sub: 'A few dashboards and alerts', icon: 'bars' },
+  { id: 'mature', name: 'A lot', sub: 'A team that watches it every day', icon: 'star' },
 ];
 
 export const goalName = (g: Goal) => GOALS.find((x) => x.id === g)?.name ?? g;
@@ -40,3 +55,15 @@ export function reasonText(r: Reason): string {
 }
 
 export const cap1 = cap;
+
+/** Short names for the summary chips on the plan screen. */
+export const GOAL_SHORT: Record<string, string> = {
+  run: 'Problems from users',
+  threats: 'Security',
+  audit: 'Audits and changes',
+};
+export const MATURITY_SHORT: Record<string, string> = {
+  new: 'Little monitoring today',
+  some: 'Some monitoring today',
+  mature: 'A lot of monitoring today',
+};

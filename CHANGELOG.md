@@ -6,6 +6,72 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
+## v0.5.0 · Iteration 05 · The advisor (2026-11-03)
+
+FOCUS now gives a customer advice, not just a tool (D-031). An IT operations manager new to monitoring answers three questions in his own words and gets a **phased implementation plan in plain language**: what to do first, what next, what later, and why.
+
+### Added
+- **The Plan view is the new home.** Results open on it. Views: **Plan | Map | Details**.
+  - **Phase 1 · Get visibility.** Start here: the basics on the equipment you already have. Every product you named gets a step, foundations first (is it up, what broke, what changed), easy and early-stage.
+  - **Phase 2 · Get ahead.** Next steps on data the plan already collects, so no new setup. Early-stage before mid-stage.
+  - **Phase 3 · Go further.** Specialist and later-stage work, product by product.
+  - Each phase says what you have **when you're done**.
+- **Step cards in customer language:**
+  - what it does (the catalog's plain-language text);
+  - effort as Easy / Moderate / Involved / Specialist, with a hint;
+  - what it answers ("Is it up?", "What changed?");
+  - what you need ("Logs from your Catalyst switches sent to Splunk, plus the Cisco … add-on");
+  - what it builds on ("Same data as step 1: no new setup" or "Do step 3 first").
+  - Technical detail (data source, add-on link, data model, SPL, catalog link) sits behind **"For your Splunk team"**.
+- **"See why"** on every step opens the map on that step's thread. On the map, "Open details" goes back to the step in the plan.
+- **One set everywhere.** Plan, Map and Details all show the plan's steps, in plan order.
+- **Guided start in customer language:**
+  - "What equipment do you have?";
+  - "What bothers you most today?" (problems from users / worried about security / audits and changes take too long);
+  - "How much monitoring do you do today?" (little or none / some / a lot);
+  - the button reads **"Make my plan"**.
+- **"Print or save as PDF"**: a light print layout of the plan, without the technical sections (an early taste of iteration 07).
+- **Trust rules in the customer view:**
+  - value statements only when confident (AI drafts are marked) (D-031);
+  - an add-on name is shown only when it's Cisco, Meraki or Splunk, so the Palo Alto add-on wrongly attached to a Cisco firewall step stays out of the customer's plan (DATA-FIXES #1).
+- **Core:**
+  - `src/core/advise/advise.ts` (`advise`: phases, foundation rule, round-robin per product, device-kind coverage, builds-on);
+  - `src/core/advise/plain.ts` (effort words, phase copy, plain meanings of monitoring types, the jargon list);
+  - `scoredCandidates` in the recommender.
+- Worker message `advise`, and the `advice` state in the store.
+
+### Changed
+- The heading follows the view: "Your plan", "Why this order", "Technical details".
+- The summary chips use customer wording.
+
+### Tests
+- Unit tests: 31 (advise: foundations first, phase order, no repeats, builds-on).
+- E2E:
+  - results open on the plan;
+  - phase 1 is "Get visibility" and covers every product named;
+  - every step shows its effort;
+  - **no jargon in the customer view** outside "For your Splunk team";
+  - "See why" opens the map on the step;
+  - "Open details" on the map returns to the step;
+  - all earlier map checks still pass.
+- New screenshot: `iter-05-plan.png`.
+
+### Checked on live data (catalog 8.26.0)
+- **Catalyst switches + Meraki, "problems from users", little monitoring:**
+  - phase 1: interface up/down, uplink health, BGP/OSPF neighbours, uplink failover, warm spare;
+  - phase 2: power supply and fan failures, VPN tunnel status, flapping;
+  - phase 3: advanced routing and multi-domain health.
+
+### Known
+- **Meraki includes Systems Manager (MDM).** For a security goal, the first Meraki step can be device enrolment. The product taxonomy should split MX/MS/MR/MV/SM (BACKLOG 25).
+- **Value statements wait for the UCL outcome run** (iteration 06).
+- **URL state, Back and share links move to iteration 07** with sharing and export.
+
+### Decisions
+- **D-032:** the advisor's rules.
+
+---
+
 ## v0.4.2 · Iteration 04 fix · Simple means simple (2026-11-03)
 
 Fredrik asked whether Simple mode had too many choices and filters. It did: v0.4.0 put tools built for analysts in front of sellers. Simple and Detailed are now two perspectives (Neo4j Bloom), not just two depths.
