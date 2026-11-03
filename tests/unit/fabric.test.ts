@@ -139,3 +139,13 @@ describe('layoutOrder', () => {
     expect(out.map((x) => x.id)).toEqual(['1', '4', '3', '2']);
   });
 });
+
+describe('pageOf (D-027)', () => {
+  it('pages through the bundle and clamps the page', async () => {
+    const { pageOf } = await import('../../src/core/map/paging');
+    expect(pageOf(32, 32, 7, 0)).toEqual({ start: 0, end: 7, remaining: 25, remainingTotal: 25, pages: 5 });
+    expect(pageOf(32, 32, 7, 4)).toEqual({ start: 28, end: 32, remaining: 0, remainingTotal: 0, pages: 5 });
+    expect(pageOf(32, 32, 7, 99).start).toBe(28);
+    expect(pageOf(10, 140, 7, 1)).toMatchObject({ end: 10, remaining: 0, remainingTotal: 130 });
+  });
+});
