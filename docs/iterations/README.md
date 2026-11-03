@@ -8,7 +8,13 @@ Project FOCUS is built in small, shippable steps. Each one ends with something y
 - **Done means:** every definition-of-done item verified, docs updated, a section in `CHANGELOG.md`, and a **release on GitHub**:
   1. one commit on `main` (`Iteration NN: <goal>`),
   2. tags `iter-NN` and `v0.NN.0`,
-  3. a GitHub release named `v0.NN.0 · Iteration NN · <goal>` whose notes are that CHANGELOG section, with the iteration's screenshots attached.
+  3. a GitHub release named after the CHANGELOG heading, with that section as notes and the iteration's screenshots (`screens/iter-NN-*.png`) attached.
+
+### How a release ships
+1. Bump `package.json` to `0.NN.0` and write the `## v0.NN.0 · Iteration NN · <goal>` section in `CHANGELOG.md`.
+2. Commit on a branch `release/v0.NN.0`, open a pull request, merge it to `main`. (Claude sessions can't push to `main` or create tags and releases directly; the PR path works.)
+3. `.github/workflows/release.yml` sees the new version on `main`, creates the tags `v0.NN.0` and `iter-NN`, and publishes the release from `scripts/release-notes.mjs`.
+4. Locally: `git fetch && git reset origin/main` to line your folder up with GitHub (no files change).
 - **The owners review** before the next iteration starts.
 
 ## Log
