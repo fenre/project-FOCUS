@@ -52,8 +52,8 @@ export function Plan() {
             value={planView.value}
             onChange={(v) => (planView.value = v as 'list' | 'map')}
             items={[
-              { id: 'list', label: 'List', icon: 'list' },
               { id: 'map', label: 'Map', icon: 'fabric' },
+              { id: 'list', label: 'List', icon: 'list' },
             ]}
           />
         </div>
