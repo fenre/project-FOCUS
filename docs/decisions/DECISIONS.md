@@ -156,3 +156,4 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - The app is published to **https://fenre.github.io/project-FOCUS/** by `.github/workflows/pages.yml` on every push to `main`. It runs `npm run check` first, then builds with `--base=/project-FOCUS/` and copies `index.html` to `404.html` so deep links work.
 - **The site is public even though the repo is private.** What's exposed: the built app (minified JS and CSS). The data comes from the public open catalog. Docs, decisions and session transcripts stay private in the repo.
 - Revisit before anything confidential goes into the app, or when a Cisco-internal host becomes available (Cisco enterprise Pages, Cloud Control).
+- 2026-11-03: Fredrik considered making the whole repo public and chose instead to upgrade his GitHub plan so Pages can publish from the private repo. The repo stays private. Live since 2026-11-03, with the guided flow, list and map checked on the live URL.
