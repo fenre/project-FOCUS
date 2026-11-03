@@ -149,3 +149,40 @@ describe('pageOf (D-027)', () => {
     expect(pageOf(10, 140, 7, 1)).toMatchObject({ end: 10, remaining: 0, remainingTotal: 130 });
   });
 });
+
+describe('facets (iteration 04)', () => {
+  const it_ = (id: string, criticality: string, wave: string, types: string[]) =>
+    ({
+      id,
+      title: id,
+      criticality,
+      wave,
+      difficulty: 'beginner',
+      cimModels: [],
+      monitoringType: types,
+    }) as never;
+  const items = [
+    it_('a', 'critical', 'crawl', ['Security']),
+    it_('b', 'critical', 'walk', ['Availability']),
+    it_('c', 'high', 'crawl', ['Security', 'Audit']),
+    it_('d', 'low', 'run', ['Performance']),
+  ];
+  it('counts each group against the other groups’ filters', async () => {
+    const { facetCounts } = await import('../../src/core/map/facets');
+    const f = facetCounts(items, { wave: 'crawl' });
+    expect(f.criticality).toEqual([
+      { value: 'critical', count: 1 },
+      { value: 'high', count: 1 },
+    ]);
+    expect(f.wave.map((v) => v.value)).toEqual(['crawl', 'walk', 'run']);
+    expect(f.type[0]).toEqual({ value: 'Security', count: 2 });
+  });
+  it('filters by every chosen group and knows when to offer the chooser', async () => {
+    const { applyFacets, needsChooser } = await import('../../src/core/map/facets');
+    expect(
+      applyFacets(items, { criticality: 'critical', type: 'Security' }).map((x: { id: string }) => x.id),
+    ).toEqual(['a']);
+    expect(needsChooser(143, 6)).toBe(true);
+    expect(needsChooser(12, 6)).toBe(false);
+  });
+});

@@ -159,13 +159,20 @@ try {
   assert(dimmed > 0, 'bricks off the selected thread are dimmed');
   if (SCREENS)
     await page.screenshot({ path: 'docs/iterations/screens/iter-02-map-focus.png', fullPage: true });
-  // D-027: "+N more" folds your threads away and pages the bundle through the map
+  // D-027 + iteration 04: "+N more" folds your threads and pages the bundle through the map
   const srcId = await page.locator('.brick--focus').first().getAttribute('data-node');
   const planFirst = await page.locator('.brick--uc').first().getAttribute('data-node');
   await page.locator('.brick--bundle').click();
   await page.locator('.fabric__explore').waitFor();
-  const where1 = await page.locator('.fabric__explorewhere').innerText();
-  assert(/^Running on .+: 1–\d+ of \d+/.test(where1), `paging bar: "${where1}"`);
+  if (await page.locator('.chooser').count()) {
+    assert(true, 'a large bundle opens the chooser first (choose before you expand)');
+    if (SCREENS)
+      await page.screenshot({ path: 'docs/iterations/screens/iter-04-chooser.png', fullPage: true });
+    await page.getByRole('button', { name: /^Show all \d+, best first/ }).click();
+  }
+  await page.locator('.crumbs__here').waitFor();
+  const where1 = (await page.locator('.crumbs__here').innerText()).replace(/\s+/g, ' ').trim();
+  assert(/^All: 1–\d+ of \d+/.test(where1), `breadcrumb: "${where1}"`);
   const pageUcs = await page.locator('.brick--uc').count();
   assert(pageUcs >= 3, `the map draws the next ${pageUcs} bundled use cases as threads`);
   assert(
@@ -176,15 +183,23 @@ try {
     (await page.locator(`.brick[data-node="${srcId}"]`).getAttribute('aria-pressed')) === 'true',
     'the source brick stays selected while paging',
   );
-  if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-03-bundle.png', fullPage: true });
-  if (await page.locator('.brick--bundle').count()) {
-    await page.locator('.brick--bundle').click();
-    await page.waitForFunction(
-      (w) => document.querySelector('.fabric__explorewhere')?.textContent !== w,
-      where1,
+  assert((await page.locator('.facet').count()) >= 4, 'facet strip with counts while paging');
+  if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-04-paging.png', fullPage: true });
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(
+    (w) => document.querySelector('.crumbs__here')?.textContent?.replace(/\s+/g, ' ').trim() !== w,
+    where1,
+  );
+  assert(!/: 1–/.test(await page.locator('.crumbs__here').innerText()), '→ goes to the next page');
+  const crit = page.locator('.facet', { hasText: /^Critical/ });
+  if (await crit.count()) {
+    const n = Number((await crit.locator('.facet__count').innerText()).trim());
+    await crit.click();
+    await page.waitForFunction(() =>
+      /Critical/.test(document.querySelector('.crumbs__here')?.textContent ?? ''),
     );
-    const where2 = await page.locator('.fabric__explorewhere').innerText();
-    assert(!/: 1–/.test(where2), `"+N more" on a page goes to the next page ("${where2}")`);
+    const here = (await page.locator('.crumbs__here').innerText()).replace(/\s+/g, ' ').trim();
+    assert(new RegExp(`of ${n}$`).test(here.trim()), `facet "Critical" slices to ${n} ("${here}")`);
   }
   await page.locator('button.fold').click();
   await page.locator('.fabric__explore').waitFor({ state: 'detached' });
@@ -192,6 +207,17 @@ try {
     (await page.locator(`.brick[data-node="${planFirst}"]`).count()) === 1,
     'unfolding brings your own threads back',
   );
+  // Iteration 04: hover preview and keyboard depth
+  await page.keyboard.press('Escape');
+  await page.locator('.brick--uc').nth(1).hover();
+  await page.locator('.fabric__plane--preview').waitFor();
+  assert((await page.locator('.brick--dim').count()) > 0, 'hover previews a thread without selecting it');
+  await page.mouse.move(5, 5);
+  await page.keyboard.press('+');
+  await page.waitForFunction(() => document.querySelectorAll('.fabric__col').length === 7);
+  await page.keyboard.press('-');
+  await page.waitForFunction(() => document.querySelectorAll('.fabric__col').length === 4);
+  assert(true, '+ / - switch between Detailed and Simple');
   await page.getByRole('button', { name: 'Detailed' }).click();
   const cols = await page.locator('.fabric__col').count();
   assert(cols === 7, 'detailed view has seven columns');

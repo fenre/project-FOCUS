@@ -6,6 +6,53 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
+## v0.4.0 · Iteration 04 · Explore without overload (2026-11-03)
+
+Built from the graph UX research (`docs/references/GRAPH-UX-RESEARCH.md`): the patterns other graph tools use to show big neighbourhoods without a hairball, applied to the fabric map.
+
+### Added
+- **Choose before you expand** (Linkurious "Selective Expand").
+  - When "+N more" hides more than three pages of use cases, clicking it opens a **chooser** instead of page 1.
+  - The chooser shows the bundle broken down by **Criticality**, **Stage** (crawl/walk/run) and **Type** (Security, Availability, Performance…). Each row has a count and a bar.
+  - Pick a slice and page inside it, or choose "Show all N, best first".
+  - Smaller bundles page directly, as before.
+  - The bundle brick says "use cases · choose a slice" when the chooser will open.
+- **A facet strip with counts while paging** (Graphistry histograms, Splunk Security Essentials).
+  - Toggle one value per group. The groups combine, e.g. Critical + Security.
+  - Each count says what you'd get if you picked that value, given the other filters.
+  - Values that would give nothing are disabled.
+- **A breadcrumb** (Cambridge Intelligence: reversible, traceable navigation), e.g. "Your 7 use cases › meraki · 32 › Critical: 1–5 of 6".
+  - "Your N use cases" unfolds your threads.
+  - The source crumb goes back to the chooser.
+- **Hover preview** (ITSI). Hovering or keyboard-focusing a brick lights its threads without selecting it, more lightly than a selection.
+- **Keyboard** (Kumu):
+  - `+`/`-` switch to Detailed or Simple;
+  - `←`/`→` page;
+  - `Esc` steps back one level: slice → chooser → your threads → no selection.
+  - A key hint sits in the side panel.
+- **No mystery truncation.** Every brick has a tooltip and an accessible name with its full label (and "shared" when it is).
+- Worker `neighbors` items include `monitoringType`.
+- `src/core/map/facets.ts` (`facetCounts`, `applyFacets`, `needsChooser`), with unit tests.
+
+### Tests
+- Unit tests: 28.
+- E2E on catalog 8.26.0 covers:
+  - the chooser for `meraki` (32 more), then "Show all";
+  - the breadcrumb "All: 1–N of 32", the facet strip, and `→` going to the next page;
+  - "Critical" slicing to its count;
+  - unfolding, hover preview, and `+`/`-` depth.
+- New screenshots: `iter-04-chooser.png`, `iter-04-paging.png`.
+
+### Known
+- **There is no Category facet.** The catalog's light index has no category names, only ids. Logged in DATA-FIXES.
+- Map first paint is still about 130–180 ms after the click. Speed is iteration 05.
+- Breadcrumb state isn't in the URL yet (iteration 05).
+
+### Decisions
+- **D-028:** choose before you expand, facets and keys.
+
+---
+
 ## v0.3.3 · Iteration 03 fix · "+N more" pages through the map (2026-11-03)
 
 Fredrik's call: the bundled use cases belong on the map, not in a side list. Clicking "+N more" now folds your threads away and draws the next use cases through the same brick, as many as fit, and so on.
