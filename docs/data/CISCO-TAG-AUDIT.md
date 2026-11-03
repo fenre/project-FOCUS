@@ -1,6 +1,7 @@
 # Cisco tag audit (gap G-10)
 
 **Date:** 2026-11-02 · **Catalog:** 8.26.0 · **Decision:** D-014 (fix tags before outcomes at scale)
+**Prompt:** `CURSOR-PROMPT-cisco-tag-fix.md` (run before the outcomes prompt). **Status 2026-11-03:** not started in UCL (the 40 music-practice use cases still carry `cisco_aci`; no `splVariants`).
 **Working list:** `cisco-tag-audit.csv` has one row per Cisco use case with a category and an action. It belongs in the open catalog repo, not here (no-copy rule).
 
 ## Method
