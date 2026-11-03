@@ -204,3 +204,11 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
 - "Skip the one real user thing. I am that user."
 - Mitigation for the builder's blind spot: a cold-start check in a private window at the end of each iteration (`iterations/PLAN-05-08.md`).
+
+### D-031 · FOCUS is an advisor for the customer; the plan is the product
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted. Refines D-019 (who the user is).
+- **Primary user:** an IT operations manager at a customer, new to monitoring, who wants advice: what first, what later, business and operational value, in plain language. Sellers and SEs use the same flow with him.
+- **The output is a phased implementation plan** (Phase 1 start here, Phase 2 next, Phase 3 later), not just a ranked set. The map becomes "see why".
+- **Customer language everywhere.** Catalog terms (sourcetype, CIM, SPL) go behind "For your Splunk team".
+- **Trust rule for value statements** in the customer view: high or medium confidence only, drafts marked, no unsourced numbers.
+- Plan: `iterations/PLAN-05-08.md` (v2).
