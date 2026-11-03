@@ -39,7 +39,7 @@ For each use case, read the title, plain-language text (`ge`), SPL (`q`) and the
 5. **Honest confidence.** `low` when you didn't fully understand the SPL or the product.
 6. **Don't stop for data problems.** If the SPL doesn't match the product, the add-on is the wrong vendor, or a field looks wrong, still write the outcome when you can, and add one line to `reports/data-fixes.csv`: `id, problem, suggested fix`.
 
-Order: critical + crawl first, then high + crawl, then the rest.
+Order: critical + crawl first, then high + crawl, then the rest. Stop after the first batch of 50 so I can check tone.
 
 ## 3. Check before each commit
 
@@ -53,3 +53,5 @@ Order: critical + crawl first, then high + crawl, then the rest.
 Rebuild, run all audits, bump the catalog minor version, write release notes in the existing style.
 
 Report: count written per product and per confidence level, the 10 you are least sure of, and the number of lines added to `reports/data-fixes.csv`.
+
+_The same prompt, with house rules, is in Todoist task "09" under Project FOCUS → "UCL · i rekkefølge"._
