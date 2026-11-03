@@ -20,7 +20,7 @@ Categories in the CSV:
 
 1. **Find the root cause of category C.**
    - Locate the enrichment or generator step that sets `equipment` and `equipmentModels` (search `scripts/`, `src/splunk_uc/`, the EQUIPMENT registry in `build.py`).
-   - Find why "fabric", "tenant" and similar words produce `cisco_aci`, and why `cisco_ucm`, `cisco_webex` and `cisco_cyber_vision` get attached to telco, CERT-FR, Five9 and ADS-B use cases.
+   - Find why "fabric", "tenant" and similar words produce `cisco_aci`, and why `cisco_ucm`, `cisco_webex` and `cisco_cyber_vision` get attached to telco, CERT-FR, Five9 and ADS-B use cases. Check the same rule for non-Cisco vendors too (for example UC-25.13.31 "Obsidian Sync" is tagged `hashicorp` and `mqtt`).
    - Fix the rule so it requires sourcetype or Splunkbase-app evidence, not words in the prose.
    - Show me the rule and the fix **before** changing sidecars.
 2. **Remove the wrong tags (C).** Edit the source sidecars (the source of truth), not generated output.
@@ -39,9 +39,12 @@ Categories in the CSV:
    - Then the rest of B.
    - Mark each new variant `status: draft` and `requires_sme_review: true`.
 6. **Category E4.** For each Cisco add-on involved, state which CIM data models it populates, with a doc reference. Record this once per add-on, in the equipment or app registry, not per use case.
-7. **Add a CI audit** (a new `splunk_uc` dispatcher verb, following repo conventions).
+7. **Category F (143):** add model tags where the SPL or app gives evidence; list the rest for me.
+8. **Add a CI audit** (a new `splunk_uc` dispatcher verb, following repo conventions).
    - It fails when a use case tagged `cisco_<model>` has neither a sourcetype nor a data model that model can produce, in `q` or in its matching `splVariants` entry.
    - Base the expected-sourcetype map on the one in this prompt's CSV method, extended as you learn.
-8. Rebuild, run all audits, bump the catalog minor version, and write release notes in the existing style.
+9. Rebuild, run all audits, bump the catalog minor version, and write release notes in the existing style.
 
-Report: counts per category before and after, the root-cause fix, the schema diff, the list of variants written, and anything left for human review.
+Report: counts per category before and after, the root-cause fix, the schema diff, the list of variants written, and anything left for human review (D, E3, E5).
+
+_The same prompt, with house rules, is in Todoist task "06" under Project FOCUS → "UCL · i rekkefølge"._
