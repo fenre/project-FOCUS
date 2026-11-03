@@ -14,6 +14,15 @@ import {
   type ThreadInput,
 } from '../../core/map/fabric';
 import type { NeighborItem, NeighborQuery, NeighborResult } from '../../core/map/neighbors';
+import {
+  applyFacets,
+  facetCounts,
+  FACET_GROUPS,
+  needsChooser,
+  type FacetFilters,
+  type FacetGroup,
+  type FacetValue,
+} from '../../core/map/facets';
 import { pageOf } from '../../core/map/paging';
 import type { Recommendation } from '../../core/recommend/engine';
 import {
@@ -43,6 +52,10 @@ interface ExploreState {
   /** Use cases through the source that are in the user's ranked set (not part of the bundle). */
   planCount: number;
   page: number;
+  /** Facet slice being paged (iteration 04). */
+  filters: FacetFilters;
+  /** Showing the "choose before you expand" view instead of threads. */
+  choosing: boolean;
 }
 
 const OTHER_PRODUCT = 'other';
@@ -87,17 +100,28 @@ export function FabricMap({
   const fit = threadsThatFit(roomPx, depth);
 
   // When paging a bundle, one row is kept for the next "+N more".
+  const per = Math.max(3, fit - 1);
   const bundledTotal = explore ? Math.max(0, explore.result.total - explore.planCount) : 0;
-  const page = explore
-    ? pageOf(explore.result.top.length, bundledTotal, Math.max(3, fit - 1), explore.page)
-    : null;
+  const filtered = useMemo(
+    () => (explore ? applyFacets(explore.result.top, explore.filters) : []),
+    [explore?.result, explore?.filters],
+  );
+  const hasFilter = !!explore && Object.values(explore.filters).some(Boolean);
+  const sliceTotal = hasFilter ? filtered.length : bundledTotal;
+  const page = explore ? pageOf(filtered.length, sliceTotal, per, explore.page) : null;
+  const facets = useMemo(
+    () => (explore ? facetCounts(explore.result.top, explore.filters) : null),
+    [explore?.result, explore?.filters],
+  );
 
   const shown = useMemo(
     () =>
       explore && page
-        ? explore.result.top.slice(page.start, page.end).map(neighborToRec)
+        ? explore.choosing
+          ? []
+          : filtered.slice(page.start, page.end).map(neighborToRec)
         : ranked.slice(0, fit),
-    [ranked, fit, explore, page?.start, page?.end],
+    [ranked, fit, explore?.choosing, filtered, page?.start, page?.end],
   );
   // Drawn grouped by product and feed; `rankOf` keeps the order for labels.
   const recs = useMemo(() => layoutOrder(shown), [shown]);
@@ -173,6 +197,11 @@ export function FabricMap({
     };
   }, [focusNode?.id, threads, explore !== null]);
 
+  const [hover, setHover] = useState<string | null>(null);
+  const supernode =
+    !explore && bundle?.status === 'ready' && bundle.result && focusNode
+      ? needsChooser(bundle.result.total - focusNode.threads.length, per)
+      : false;
   const extra = explore
     ? (page?.remainingTotal ?? 0)
     : bundle?.status === 'ready' && bundle.result && focusNode
@@ -188,21 +217,25 @@ export function FabricMap({
             bundle: {
               from: bundleFrom,
               count: extra,
-              sub: explore ? 'use cases · next page' : undefined,
+              sub: explore ? 'use cases · next page' : supernode ? 'use cases · choose a slice' : undefined,
             },
           })
         : base,
-    [base, threads, depth, showGaps, bundleFrom, extra],
+    [base, threads, depth, showGaps, bundleFrom, extra, supernode],
   );
-  const lit = litNodes(fabric, focus);
+  const preview = !focus && hover ? hover : null;
+  const lit = litNodes(fabric, focus ?? preview);
 
   const enterExplore = () => {
     if (!focusNode || bundle?.status !== 'ready' || !bundle.result) return;
+    const total = bundle.result.total - focusNode.threads.length;
     setExplore({
       from: { id: focusNode.id, label: focusNode.label, kind: focusNode.kind },
       result: bundle.result,
       planCount: focusNode.threads.length,
       page: 0,
+      filters: {},
+      choosing: needsChooser(total, per),
     });
   };
   const exitExplore = () => {
@@ -215,16 +248,36 @@ export function FabricMap({
     setExplore({ ...explore, page: Math.min(Math.max(0, p), page.pages - 1) });
     setFocus(explore.from.id);
   };
+  const pickSlice = (filters: FacetFilters) => {
+    if (!explore) return;
+    setExplore({ ...explore, filters, page: 0, choosing: false });
+    setFocus(explore.from.id);
+  };
+  const toggleFacet = (g: FacetGroup, value: string) => {
+    if (!explore) return;
+    pickSlice({ ...explore.filters, [g]: explore.filters[g] === value ? undefined : value });
+  };
+  const backToChooser = () => explore && setExplore({ ...explore, choosing: true });
+  const largeBundle = !!explore && needsChooser(bundledTotal, per);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (explore) exitExplore();
-      else setFocus(null);
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Escape') {
+        // One level back at a time (Cambridge Intelligence: reversible navigation).
+        if (explore && !explore.choosing && largeBundle) backToChooser();
+        else if (explore) exitExplore();
+        else setFocus(null);
+      } else if (e.key === '+' || e.key === '=') setDepth('detailed');
+      else if (e.key === '-' || e.key === '_') setDepth('simple');
+      else if (explore && !explore.choosing && e.key === 'ArrowRight') goPage(explore.page + 1);
+      else if (explore && !explore.choosing && e.key === 'ArrowLeft') goPage(explore.page - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [explore]);
+  }, [explore, page, largeBundle]);
 
   useEffect(() => {
     if (focus && !fabric.nodes.some((n) => n.id === focus)) setFocus(explore ? explore.from.id : null);
@@ -264,36 +317,63 @@ export function FabricMap({
       </div>
 
       {explore && page && (
-        <div class="fabric__explore" role="navigation" aria-label="Paging through bundled use cases">
-          <button type="button" class="fold" onClick={exitExplore}>
-            <Icon name="chevronDown" size={14} />
-            Your {Math.min(fit, ranked.length)} use cases are folded · show them
-          </button>
-          <span class="fabric__explorewhere">
-            Running on <span class={mono ? 'mpanel__mono' : undefined}>{explore.from.label}</span>:{' '}
-            <strong>
-              {page.start + 1}–{page.end}
-            </strong>{' '}
-            of {bundledTotal}
-          </span>
-          <span class="fabric__explorenav">
-            <Button
-              variant="quiet"
-              icon="chevronLeft"
-              disabled={explore.page === 0}
-              onClick={() => goPage(explore.page - 1)}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="quiet"
-              iconAfter="arrowRight"
-              disabled={page.remaining === 0}
-              onClick={() => goPage(explore.page + 1)}
-            >
-              Next
-            </Button>
-          </span>
+        <div class="fabric__explore" role="navigation" aria-label="Exploring bundled use cases">
+          <ol class="crumbs">
+            <li>
+              <button type="button" class="fold" onClick={exitExplore}>
+                <Icon name="chevronDown" size={14} />
+                Your {Math.min(fit, ranked.length)} use cases
+                <span class="crumbs__hint">folded · show them</span>
+              </button>
+            </li>
+            <li>
+              {largeBundle && !explore.choosing ? (
+                <button type="button" class="crumbs__link" onClick={backToChooser}>
+                  <span class={mono ? 'mpanel__mono' : undefined}>{explore.from.label}</span> · {bundledTotal}
+                </button>
+              ) : (
+                <span>
+                  <span class={mono ? 'mpanel__mono' : undefined}>{explore.from.label}</span> · {bundledTotal}
+                </span>
+              )}
+            </li>
+            {!explore.choosing && (
+              <li class="crumbs__here" aria-current="page">
+                <span>
+                  {hasFilter
+                    ? FACET_GROUPS.map((g) => explore.filters[g])
+                        .filter(Boolean)
+                        .map((v) => cap1(v!))
+                        .join(' · ')
+                    : 'All'}
+                  : <strong>{page.end > 0 ? `${page.start + 1}–${page.end}` : '0'}</strong> of {sliceTotal}
+                </span>
+              </li>
+            )}
+          </ol>
+          {!explore.choosing && (
+            <span class="fabric__explorenav">
+              <Button
+                variant="quiet"
+                icon="chevronLeft"
+                disabled={explore.page === 0}
+                onClick={() => goPage(explore.page - 1)}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="quiet"
+                iconAfter="arrowRight"
+                disabled={page.remaining === 0}
+                onClick={() => goPage(explore.page + 1)}
+              >
+                Next
+              </Button>
+            </span>
+          )}
+          {!explore.choosing && facets && (
+            <FacetStrip facets={facets} filters={explore.filters} onToggle={toggleFacet} />
+          )}
         </div>
       )}
 
@@ -303,17 +383,30 @@ export function FabricMap({
           ref={canvasRef}
           onClick={(e) => e.target === e.currentTarget && setFocus(explore ? explore.from.id : null)}
         >
-          <Canvas
-            fabric={fabric}
-            lit={lit}
-            focus={focus}
-            onFocus={(id) => {
-              if (id === 'bundle') {
-                if (explore) goPage(explore.page + 1);
-                else enterExplore();
-              } else setFocus(id === focus ? null : id);
-            }}
-          />
+          {explore?.choosing && facets ? (
+            <Chooser
+              label={explore.from.label}
+              mono={!!mono}
+              total={bundledTotal}
+              facets={facets}
+              onPick={(g, v) => pickSlice({ [g]: v })}
+              onAll={() => pickSlice({})}
+            />
+          ) : (
+            <Canvas
+              fabric={fabric}
+              lit={lit}
+              focus={focus}
+              preview={!!preview}
+              onHover={setHover}
+              onFocus={(id) => {
+                if (id === 'bundle') {
+                  if (explore) goPage(explore.page + 1);
+                  else enterExplore();
+                } else setFocus(id === focus ? null : id);
+              }}
+            />
+          )}
         </div>
         <aside class="fabric__panel" aria-live="polite" aria-label="Selected brick">
           <Panel
@@ -346,16 +439,24 @@ function Canvas({
   fabric,
   lit,
   focus,
+  preview,
+  onHover,
   onFocus,
 }: {
   fabric: Fabric;
   lit: Set<string> | null;
   focus: string | null;
+  preview: boolean;
+  onHover: (id: string | null) => void;
   onFocus: (id: string) => void;
 }) {
   const { nodeW, nodeH } = fabric;
   return (
-    <div class="fabric__plane" style={{ width: `${fabric.width}px`, height: `${fabric.height}px` }}>
+    <div
+      class={preview ? 'fabric__plane fabric__plane--preview' : 'fabric__plane'}
+      style={{ width: `${fabric.width}px`, height: `${fabric.height}px` }}
+      onPointerLeave={() => onHover(null)}
+    >
       {fabric.columns.map((c) => (
         <div class="fabric__col" key={c.id} style={{ left: `${c.x}px`, width: `${nodeW}px` }}>
           <span class="fabric__coltitle">{c.title}</span>
@@ -403,7 +504,12 @@ function Canvas({
             data-node={n.id}
             aria-pressed={focus === n.id ? 'true' : 'false'}
             style={{ left: `${n.x}px`, top: `${n.y}px`, width: `${nodeW}px`, height: `${nodeH}px` }}
+            title={`${n.label} · ${n.sub}`}
+            aria-label={`${n.label}, ${n.sub}${n.shared ? ', shared' : ''}`}
             onClick={() => onFocus(n.id)}
+            onPointerEnter={() => onHover(n.id)}
+            onFocus={() => onHover(n.id)}
+            onBlur={() => onHover(null)}
           >
             <span
               class={n.kind === 'st' || n.kind === 'cim' ? 'brick__label brick__label--mono' : 'brick__label'}
@@ -492,6 +598,10 @@ function Panel({
         <p>Select any brick to trace it. Bricks with a cyan outline serve more than one of your use cases.</p>
         <p class="mpanel__note">
           Dashed amber bricks are data the open catalog doesn't have yet. They're logged, not guessed.
+        </p>
+        <p class="mpanel__keys">
+          <kbd>+</kbd>/<kbd>−</kbd> more or less detail · <kbd>←</kbd>/<kbd>→</kbd> pages · <kbd>Esc</kbd> one
+          step back
         </p>
       </div>
     );
@@ -663,5 +773,94 @@ function NeighborList({ items }: { items: NeighborResult['top'] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const GROUP_LABEL: Record<FacetGroup, string> = {
+  criticality: 'Criticality',
+  wave: 'Stage',
+  type: 'Type',
+};
+
+/** "Choose before you expand" (Linkurious Selective Expand): a slice with counts, then pages. */
+function Chooser({
+  label,
+  mono,
+  total,
+  facets,
+  onPick,
+  onAll,
+}: {
+  label: string;
+  mono: boolean;
+  total: number;
+  facets: Record<FacetGroup, FacetValue[]>;
+  onPick: (g: FacetGroup, value: string) => void;
+  onAll: () => void;
+}) {
+  return (
+    <div class="chooser" role="group" aria-label="Choose a slice to explore">
+      <div class="chooser__head">
+        <h3>
+          <span class={mono ? 'mpanel__mono' : undefined}>{label}</span> runs {total} more use cases
+        </h3>
+        <p>That's a lot to page through. Pick a slice to explore, or see them all, best first.</p>
+        <Button variant="primary" iconAfter="arrowRight" onClick={onAll}>
+          Show all {total}, best first
+        </Button>
+      </div>
+      <div class="chooser__groups">
+        {FACET_GROUPS.map((g) => {
+          const max = Math.max(1, ...facets[g].map((v) => v.count));
+          return (
+            <div class="chooser__group" key={g}>
+              <h4>{GROUP_LABEL[g]}</h4>
+              {facets[g].map((v) => (
+                <button type="button" class="chooser__row" key={v.value} onClick={() => onPick(g, v.value)}>
+                  <span class="chooser__name">{cap1(v.value)}</span>
+                  <span class="chooser__bar" aria-hidden="true">
+                    <span style={{ width: `${(v.count / max) * 100}%` }} />
+                  </span>
+                  <span class="chooser__count">{v.count}</span>
+                </button>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Facets with counts while paging (Graphistry histograms, SSE): toggle one value per group. */
+function FacetStrip({
+  facets,
+  filters,
+  onToggle,
+}: {
+  facets: Record<FacetGroup, FacetValue[]>;
+  filters: FacetFilters;
+  onToggle: (g: FacetGroup, value: string) => void;
+}) {
+  return (
+    <div class="facets" role="group" aria-label="Filter the bundled use cases">
+      {FACET_GROUPS.map((g) => (
+        <span class="facets__group" key={g}>
+          <span class="facets__label">{GROUP_LABEL[g]}</span>
+          {facets[g].map((v) => (
+            <button
+              type="button"
+              key={v.value}
+              class="facet"
+              aria-pressed={filters[g] === v.value ? 'true' : 'false'}
+              disabled={v.count === 0 && filters[g] !== v.value}
+              onClick={() => onToggle(g, v.value)}
+            >
+              {cap1(v.value)} <span class="facet__count">{v.count}</span>
+            </button>
+          ))}
+        </span>
+      ))}
+    </div>
   );
 }
