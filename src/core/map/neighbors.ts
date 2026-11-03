@@ -23,6 +23,7 @@ export interface NeighborItem {
   /** The feed to draw it through: the queried sourcetype, or the busiest one for its product. */
   feed?: { sourcetype: string; count: number };
   cimModels: string[];
+  monitoringType: string[];
 }
 
 export interface NeighborResult {
@@ -109,6 +110,7 @@ export function neighbors(
         productId: prod?.id,
         feed: feedFor(uc, prod),
         cimModels: uc.cimModels ?? [],
+        monitoringType: uc.monitoringType ?? [],
       };
     }),
   };
