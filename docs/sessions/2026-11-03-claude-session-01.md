@@ -1365,8 +1365,60 @@ Ja, du har rett. Du sa at fabric skal være ryggraden, og da skal kartet være d
 
 Alt består. Kartet tegnes 172 ms etter klikk, mot rundt 100 ms for lista. Det noterer jeg i release notes og tar med i iterasjon 04 (fart). Nå dokumentasjon og release.
 
-<details><summary>Tool calls (1)</summary>
+<details><summary>Tool calls (5)</summary>
 
 - `Bash: Write v0.3.1 notes, refresh session log, merge`
+- `Bash: Wait for release and Pages runs`
+- `Bash: Verify live site lands on map; stage files for Mac`
+- `mcp__remote-devices__device_commit_files: `
+- `Projects: sessions/2026-11-03-claude-session-01.md`
+
+</details>
+
+### **Claude** · 2026-11-03 10:29 UTC
+
+Ja, du sa det, og jeg burde ha gjort kartet til standard allerede da vi bygde det. Det er rettet og ute: resultatene åpner nå i kartet, og bryteren står som **Map | List**. Endringen er publisert som **v0.3.1** og er live på https://fenre.github.io/project-FOCUS/.
+
+**Sjekket:**
+- På live-siden lander man i kartet med 8 tråder, og lista er ett klikk unna med 3 kort og 9 rader.
+- Alle tester består. Ende-til-ende-testen sjekker nå i tillegg at resultatene åpner i kartet.
+- GitHub-releasen v0.3.1 og nytt Pages-bygg gikk gjennom.
+
+**Ulempe:** kartet tegnes rundt 170 ms etter klikk, mot rundt 100 ms for lista, fordi det er mer layout å regne ut. Det er tatt med i iterasjon 04, som handler om fart. Målet er under 100 ms, ved å forhåndsberegne mens brukeren fortsatt velger.
+
+**Dokumentert:** endringen er beslutning D-025. Den er også ført inn i CHANGELOG, ITERATION-03 og backloggen. Sesjonsloggen er oppdatert i repoet, i mappa på Mac-en og i claude.ai-prosjektet.
+
+Neste steg er iterasjon 04 (fart og minne). Skal jeg starte på den?
+
+### **Fredrik** · 2026-11-03 10:31 UTC
+
+the map looks really good, but the functionality is still lacking. For instance, when clicking on a source, it shows (image 1). If I click on the button that says "+147 more", it clears it, and moves to the second source (image 2). That makes no sense to me
+
+### **Claude** · 2026-11-03 10:31 UTC
+
+The bug is clear. Clicking "+147 more" sets the selection to the bundle itself. The bundle only exists while its source is selected, so the source gets deselected, the bundle disappears with it, and the map resets. It looks like a jump to the next product, but the second image just shows the map with no selection. Catalyst Center has a cyan border there because it is shared, not because it's selected.
+
+The fix is for the bundle to keep its source selected and open the bundled use cases as a list in the side panel. I'll ship it as v0.3.2.
+
+<details><summary>Tool calls (8)</summary>
+
+- `Bash: Map out focus and bundle handling in Map.tsx`
+- `Bash: Read relevant Map.tsx sections`
+- `Bash: Keep source selected; open bundle list in the panel`
+- `Bash: Inspect requestNeighbors signature`
+- `Bash: Fix signature and re-run types and lint`
+- `Bash: Read lines after bundle assertions`
+- `Bash: Add e2e for bundle behavior and run everything`
+- `Read: /home/claude/project-focus/docs/iterations/screens/iter-03-bundle.png`
+
+</details>
+
+### **Claude** · 2026-11-03 10:33 UTC
+
+Works. The source stays selected, the list opens in the panel, and "Show 10 more" pages through the rest. Shipping it as v0.3.2.
+
+<details><summary>Tool calls (1)</summary>
+
+- `Bash: Write v0.3.2 notes, merge, wait for release and Pages`
 
 </details>

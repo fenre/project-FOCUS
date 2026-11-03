@@ -43,3 +43,8 @@
 
 ## Fix v0.3.1 (2026-11-03)
 - Results open on the **map** (D-025). Fredrik pointed out the map is the backbone, so it shouldn't sit behind a tab.
+
+## Fix v0.3.2 (2026-11-03)
+- **"+N more" now lists its use cases and keeps the source selected.** Reported by Fredrik on the live site: clicking it cleared the selection.
+- Root cause: the bundle took the selection itself, but it only exists while its source is selected.
+- The bundle state (`bundleOpen`) is now separate from the selection.
