@@ -78,9 +78,12 @@ function neighborToRec(n: NeighborItem): Recommendation {
 export function FabricMap({
   ranked,
   initialFocus,
+  onOpen,
 }: {
   ranked: Recommendation[];
   initialFocus?: string | null;
+  /** When set, "Open details" calls this (e.g. back to the step in the plan) instead of the list view. */
+  onOpen?: (id: string) => void;
 }) {
   const [depth, setDepth] = useState<Depth>('simple');
   const [explore, setExplore] = useState<ExploreState | null>(null);
@@ -440,6 +443,7 @@ export function FabricMap({
             recs={recs}
             rankOf={rankOf}
             planIndex={planIndex}
+            onOpen={onOpen}
             bundle={explore ? null : bundle}
             onClose={() => setFocus(explore ? explore.from.id : null)}
           />
@@ -601,6 +605,7 @@ function Panel({
   recs,
   rankOf,
   planIndex,
+  onOpen,
   bundle,
   onClose,
 }: {
@@ -608,6 +613,7 @@ function Panel({
   recs: Recommendation[];
   rankOf: Map<string, number>;
   planIndex: Map<string, number>;
+  onOpen?: (id: string) => void;
   bundle: BundleState | null;
   onClose: () => void;
 }) {
@@ -707,6 +713,7 @@ function Panel({
               variant="primary"
               iconAfter="arrowRight"
               onClick={() => {
+                if (onOpen) return onOpen(r.id);
                 selectedIndex.value = planIndex.get(r.id) ?? 0;
                 planView.value = 'list';
               }}

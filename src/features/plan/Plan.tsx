@@ -3,6 +3,7 @@ import { ENDPOINTS } from '../../core/catalog/config';
 import type { Recommendation } from '../../core/recommend/engine';
 import { navigate } from '../../state/router';
 import {
+  advice,
   catalog,
   details,
   loadDetail,
@@ -17,7 +18,8 @@ import {
 import { Icon } from '../../ui/Icon';
 import { Banner, Button, Pill, Segmented, Skeleton } from '../../ui/primitives';
 import { FabricMap } from '../map/Map';
-import { cap1, goalName, maturityName, reasonText } from '../labels';
+import { AdvicePlan } from '../advice/Advice';
+import { cap1, GOAL_SHORT, MATURITY_SHORT, reasonText } from '../labels';
 import { Markdown, loadRenderer, splitInlineSteps } from './Markdown';
 
 export function Plan() {
@@ -32,11 +34,51 @@ export function Plan() {
 
   const inputs = p.inputs;
   const chips = inputs
-    ? [...inputs.productIds.map(productLabel), goalName(inputs.goal), maturityName(inputs.maturity)]
+    ? [...inputs.productIds.map(productLabel), GOAL_SHORT[inputs.goal]!, MATURITY_SHORT[inputs.maturity]!]
     : [];
   const result = p.result;
   // One ranked set for both views (D-022, iteration 03): the list and the map show the same use cases.
   const ranked = result ? [...result.top, ...result.next, ...result.more] : [];
+  // The map explains the plan (D-031): when the plan is ready, the map draws its steps in plan order.
+  const a = advice.value;
+  const planSteps: Recommendation[] =
+    a.status === 'ready' && a.result
+      ? a.result.phases.flatMap((ph) =>
+          ph.steps.map((s) => ({
+            id: s.id,
+            title: s.title,
+            criticality: s.criticality,
+            difficulty: s.difficulty,
+            wave: s.wave as Recommendation['wave'],
+            productId: s.productId,
+            score: 0,
+            reasons: [],
+            feed: s.feed,
+            cimModels: s.cimModels,
+          })),
+        )
+      : [];
+  const mapSet = planSteps.length ? planSteps : ranked;
+  // All three views show the same steps (D-031). Reasons come from the recommender where a step overlaps.
+  const reasonsOf = new Map(ranked.map((r) => [r.id, r.reasons]));
+  const listSet = planSteps.length
+    ? planSteps.map((s) => ({ ...s, reasons: reasonsOf.get(s.id) ?? [] }))
+    : ranked;
+  const top3 = listSet.slice(0, 3);
+  const view = planView.value;
+  const openStep = (id: string) => {
+    planView.value = 'advice';
+    requestAnimationFrame(() => {
+      const el = document.querySelector(`.step[data-uc="${id}"]`);
+      el?.scrollIntoView({ block: 'center' });
+      el?.classList.add('step--flash');
+      setTimeout(() => el?.classList.remove('step--flash'), 1600);
+    });
+  };
+  const seeWhy = (id: string) => {
+    mapFocusRequest.value = `uc:${id}`;
+    planView.value = 'map';
+  };
 
   return (
     <div class="plan">
@@ -46,14 +88,15 @@ export function Plan() {
           Change selection
         </button>
         <div class="plan__titlerow">
-          <h1>{planView.value === 'map' ? 'Your use cases, mapped' : 'Your first three'}</h1>
+          <h1>{view === 'advice' ? 'Your plan' : view === 'map' ? 'Why this order' : 'Technical details'}</h1>
           <Segmented
             label="View"
-            value={planView.value}
-            onChange={(v) => (planView.value = v as 'list' | 'map')}
+            value={view}
+            onChange={(v) => (planView.value = v as 'advice' | 'map' | 'list')}
             items={[
+              { id: 'advice', label: 'Plan', icon: 'check' },
               { id: 'map', label: 'Map', icon: 'fabric' },
-              { id: 'list', label: 'List', icon: 'list' },
+              { id: 'list', label: 'Details', icon: 'list' },
             ]}
           />
         </div>
@@ -90,76 +133,79 @@ export function Plan() {
         <Banner tone="error">Something went wrong while picking your use cases: {p.error}</Banner>
       )}
 
-      {planView.value === 'map' && p.status === 'ready' && result && result.top.length > 0 && (
-        <FabricMap ranked={ranked} />
+      {view === 'advice' && p.status !== 'error' && (
+        <AdvicePlan onSeeWhy={seeWhy} productIds={inputs?.productIds ?? []} />
       )}
 
-      {(p.status === 'loading' || (p.status === 'ready' && result)) &&
-        !(planView.value === 'map' && p.status === 'ready' && result && result.top.length > 0) && (
-          <div class="plan__body">
-            <section class="plan__list" aria-label="Your first three">
-              {p.status === 'loading' || !result ? (
-                <ListSkeleton />
-              ) : result.top.length === 0 ? (
-                <EmptyResult excluded={result.excludedCount} />
-              ) : (
-                <>
-                  <ol class="cards">
-                    {result.top.map((r, i) => (
-                      <li key={r.id}>
-                        <RecCard
-                          rec={r}
-                          n={i + 1}
-                          selected={selectedIndex.value === i}
-                          onSelect={() => (selectedIndex.value = i)}
-                        />
-                      </li>
-                    ))}
-                  </ol>
-                  {ranked.length > result.top.length && (
-                    <div class="upnext">
-                      <div class="upnext__head">
-                        <h2>Also relevant</h2>
-                        <span>Ranked for your selection</span>
-                      </div>
-                      {ranked.slice(result.top.length).map((r, i) => {
-                        const idx = result.top.length + i;
-                        return (
-                          <button
-                            type="button"
-                            class="upnext__row"
-                            data-uc={r.id}
-                            key={r.id}
-                            aria-pressed={selectedIndex.value === idx ? 'true' : 'false'}
-                            onClick={() => (selectedIndex.value = idx)}
-                          >
-                            <span class="upnext__rank">#{idx + 1}</span>
-                            <span class="upnext__title">{r.title}</span>
-                            {r.criticality === 'critical' && <Pill kind="critical">Critical</Pill>}
-                            <span class="upnext__product">{productLabel(r.productId)}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {result.excludedCount > 0 && (
-                    <p class="plan__excluded">
-                      {result.excludedCount} tagged use cases skipped: search not written for this product.
-                    </p>
-                  )}
-                </>
-              )}
-            </section>
+      {view === 'map' && p.status === 'ready' && result && mapSet.length > 0 && (
+        <FabricMap ranked={mapSet} onOpen={planSteps.length ? openStep : undefined} />
+      )}
 
-            <section class="plan__detail" aria-label="Use case detail" aria-live="polite">
-              {p.status === 'ready' && result && ranked[selectedIndex.value] ? (
-                <Detail rec={ranked[selectedIndex.value]!} />
-              ) : p.status === 'loading' ? (
-                <DetailSkeleton />
-              ) : null}
-            </section>
-          </div>
-        )}
+      {view === 'list' && (p.status === 'loading' || (p.status === 'ready' && result)) && (
+        <div class="plan__body">
+          <section class="plan__list" aria-label="Your first three">
+            {p.status === 'loading' || !result ? (
+              <ListSkeleton />
+            ) : top3.length === 0 ? (
+              <EmptyResult excluded={result.excludedCount} />
+            ) : (
+              <>
+                <ol class="cards">
+                  {top3.map((r, i) => (
+                    <li key={r.id}>
+                      <RecCard
+                        rec={r}
+                        n={i + 1}
+                        selected={selectedIndex.value === i}
+                        onSelect={() => (selectedIndex.value = i)}
+                      />
+                    </li>
+                  ))}
+                </ol>
+                {listSet.length > top3.length && (
+                  <div class="upnext">
+                    <div class="upnext__head">
+                      <h2>Also relevant</h2>
+                      <span>Ranked for your selection</span>
+                    </div>
+                    {listSet.slice(top3.length).map((r, i) => {
+                      const idx = top3.length + i;
+                      return (
+                        <button
+                          type="button"
+                          class="upnext__row"
+                          data-uc={r.id}
+                          key={r.id}
+                          aria-pressed={selectedIndex.value === idx ? 'true' : 'false'}
+                          onClick={() => (selectedIndex.value = idx)}
+                        >
+                          <span class="upnext__rank">#{idx + 1}</span>
+                          <span class="upnext__title">{r.title}</span>
+                          {r.criticality === 'critical' && <Pill kind="critical">Critical</Pill>}
+                          <span class="upnext__product">{productLabel(r.productId)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {result.excludedCount > 0 && (
+                  <p class="plan__excluded">
+                    {result.excludedCount} tagged use cases skipped: search not written for this product.
+                  </p>
+                )}
+              </>
+            )}
+          </section>
+
+          <section class="plan__detail" aria-label="Use case detail" aria-live="polite">
+            {p.status === 'ready' && result && listSet[selectedIndex.value] ? (
+              <Detail rec={listSet[selectedIndex.value]!} />
+            ) : p.status === 'loading' ? (
+              <DetailSkeleton />
+            ) : null}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

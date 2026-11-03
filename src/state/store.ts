@@ -3,6 +3,7 @@
 import { computed, signal } from '@preact/signals';
 import { fetchDetail } from '../core/catalog/client';
 import type { UseCaseDetail } from '../core/catalog/detail';
+import type { Advice } from '../core/advise/advise';
 import type { NeighborQuery, NeighborResult } from '../core/map/neighbors';
 import type { Goal, Maturity, RecommendResult } from '../core/recommend/engine';
 import { PRODUCT_BY_ID, type DomainId } from '../core/taxonomy/products';
@@ -105,6 +106,7 @@ function onMessage(ev: MessageEvent<FromWorker>) {
       readyWaiters.forEach((f) => f());
       readyWaiters = [];
       break;
+    case 'advice':
     case 'neighbors':
     case 'recommendation': {
       const cb = pending.get(msg.requestId);
@@ -114,7 +116,10 @@ function onMessage(ev: MessageEvent<FromWorker>) {
     }
     case 'error':
       if (msg.stage === 'catalog') catalog.value = { ...catalog.value, status: 'error', error: msg.message };
-      if ((msg.stage === 'recommend' || msg.stage === 'neighbors') && msg.requestId !== undefined) {
+      if (
+        (msg.stage === 'recommend' || msg.stage === 'neighbors' || msg.stage === 'advise') &&
+        msg.requestId !== undefined
+      ) {
         const cb = pending.get(msg.requestId);
         pending.delete(msg.requestId);
         cb?.(msg);
@@ -158,6 +163,7 @@ export async function requestPlan(): Promise<void> {
   });
   if (msg.type === 'recommendation') {
     plan.value = { status: 'ready', result: msg.result, ms: msg.ms, inputs };
+    void requestAdvice(inputs);
     // The three visible use cases are fetched right away: their plain-language text shows on the cards.
     for (const r of msg.result.top) loadDetail(r.id);
   } else if (msg.type === 'error') {
@@ -169,9 +175,9 @@ export const productLabel = (id: string) => PRODUCT_BY_ID.get(id)?.label ?? id;
 
 // ---------- map (the fabric) ----------
 
-export type PlanView = 'list' | 'map';
-/** The map is the backbone (D-018, D-025): results open on it. */
-export const planView = signal<PlanView>('map');
+export type PlanView = 'advice' | 'map' | 'list';
+/** The phased plan is the product (D-031): results open on it. The map is "see why", the list is the technical view. */
+export const planView = signal<PlanView>('advice');
 /** Set by "See it on the map": the map opens with this use case's thread selected. */
 export const mapFocusRequest = signal<string | null>(null);
 
@@ -189,4 +195,35 @@ export async function requestNeighbors(
     post({ type: 'neighbors', requestId, query, exclude, limit, preferProducts });
   });
   return msg.type === 'neighbors' ? msg.result : null;
+}
+
+// ---------- the advisor (D-031) ----------
+
+export interface AdviceState {
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  result?: Advice;
+  ms?: number;
+  error?: string;
+}
+export const advice = signal<AdviceState>({ status: 'idle' });
+
+async function requestAdvice(inputs: {
+  productIds: string[];
+  goal: Goal;
+  maturity: Maturity;
+}): Promise<void> {
+  advice.value = { status: 'loading' };
+  await whenCatalogReady();
+  const requestId = nextRequest++;
+  const msg = await new Promise<FromWorker>((resolve) => {
+    pending.set(requestId, resolve);
+    post({ type: 'advise', requestId, ...inputs });
+  });
+  if (msg.type === 'advice') {
+    advice.value = { status: 'ready', result: msg.result, ms: msg.ms };
+    // Plain-language text and the add-on name come from the detail records: fetch them for phase 1 first.
+    for (const p of msg.result.phases) for (const s of p.steps) loadDetail(s.id);
+  } else if (msg.type === 'error') {
+    advice.value = { status: 'error', error: msg.message };
+  }
 }
