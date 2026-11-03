@@ -6,6 +6,36 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
+## v0.4.2 · Iteration 04 fix · Simple means simple (2026-11-03)
+
+Fredrik asked whether Simple mode had too many choices and filters. It did: v0.4.0 put tools built for analysts in front of sellers. Simple and Detailed are now two perspectives (Neo4j Bloom), not just two depths.
+
+### Changed (Simple view)
+- **"+N more" goes straight to the best use cases, best first.** No chooser up front.
+- **One "Narrow down" button** in the paging bar opens a small chooser with **criticality only**. Once a level is picked, the button reads "Change".
+- **No facet strip.**
+- **No "Show data gaps" toggle.** Gaps are always shown.
+- **Keyboard shortcuts sit behind a "?" fold** in the side panel.
+- `Esc` closes "Narrow down", then unfolds your threads.
+- Switching from Detailed to Simple keeps a criticality filter and drops the others.
+
+### Unchanged (Detailed view)
+- The full chooser for large bundles, the facet strip, the gaps toggle and the breadcrumb, as in v0.4.0.
+
+### Both views
+- Filter groups with only one value (e.g. Stage when everything is "crawl") are hidden in the chooser and the facet strip.
+
+### Tests
+- E2E covers both views:
+  - **Simple:** pages best first with no chooser, no facets and no gaps toggle. `→` pages. "Narrow down" offers one group. "Critical" slices to its count. `Esc` unfolds.
+  - **Detailed:** opens the full chooser. The facet strip is there while paging. `Esc Esc` steps back.
+- New screenshot: `iter-04-simple.png`.
+
+### Decisions
+- **D-029:** Simple is the seller perspective.
+
+---
+
 ## v0.4.1 · Iteration 04 fix · Keys never act on stale state (2026-11-03)
 
 ### Fixed
