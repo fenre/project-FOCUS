@@ -2,7 +2,7 @@
 
 Ideas and work not in the current iteration. Rough order, top first.
 
-1. **Iteration 4: speed and memory.** (Moved from 2 by D-018, then from 3 by iteration 03.) Service Worker and IndexedDB cache by catalog version, prefetch detail on hover, View Transitions, keyboard shortcuts (`/`, `j`/`k`, `Esc`, `?`), and URL state for shareable plans.
+1. **Iteration 4: speed and memory.** Includes getting the map's first paint after the click (about 170 ms, D-025) under 100 ms. (Moved from 2 by D-018, then from 3 by iteration 03.) Service Worker and IndexedDB cache by catalog version, prefetch detail on hover, View Transitions, keyboard shortcuts (`/`, `j`/`k`, `Esc`, `?`), and URL state for shareable plans.
 2. **Iteration 5: plan state.** "Mark as started" and "Mark as live" (localStorage), unlocking the next one, the My plan screen, "Copy plan link" and "Copy as AI prompt".
 3. ~~The map, Simple and Detailed views~~: shipped in iteration 02 (D-018).
 4. **Map follow-ups:** open the "+N more" bundle as a filtered list; pan and zoom on phones; a URL for a focused brick; lazy-load the map chunk (main bundle grew from 18.6 to ~23 KB gzipped).

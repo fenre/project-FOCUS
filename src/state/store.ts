@@ -170,7 +170,8 @@ export const productLabel = (id: string) => PRODUCT_BY_ID.get(id)?.label ?? id;
 // ---------- map (the fabric) ----------
 
 export type PlanView = 'list' | 'map';
-export const planView = signal<PlanView>('list');
+/** The map is the backbone (D-018, D-025): results open on it. */
+export const planView = signal<PlanView>('map');
 /** Set by "See it on the map": the map opens with this use case's thread selected. */
 export const mapFocusRequest = signal<string | null>(null);
 
