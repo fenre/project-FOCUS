@@ -40,3 +40,6 @@
 
 **Open question for the owners**
 - Are 12 the right ceiling for the list too, or should the rows stop at the number the map can show?
+
+## Fix v0.3.1 (2026-11-03)
+- Results open on the **map** (D-025). Fredrik pointed out the map is the backbone, so it shouldn't sit behind a tab.
