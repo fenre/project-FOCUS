@@ -4,6 +4,9 @@ import { computed, signal } from '@preact/signals';
 import { fetchDetail } from '../core/catalog/client';
 import type { UseCaseDetail } from '../core/catalog/detail';
 import type { Advice } from '../core/advise/advise';
+import { decodeInputs, encodeInputs } from '../core/advise/link';
+import { loadProgress } from './progress';
+import { route } from './router';
 import type { NeighborQuery, NeighborResult } from '../core/map/neighbors';
 import type { Goal, Maturity, RecommendResult } from '../core/recommend/engine';
 import { PRODUCT_BY_ID, type DomainId } from '../core/taxonomy/products';
@@ -221,9 +224,26 @@ async function requestAdvice(inputs: {
   });
   if (msg.type === 'advice') {
     advice.value = { status: 'ready', result: msg.result, ms: msg.ms };
+    loadProgress(encodeInputs(inputs));
     // Plain-language text and the add-on name come from the detail records: fetch them for phase 1 first.
     for (const p of msg.result.phases) for (const s of p.steps) loadDetail(s.id);
   } else if (msg.type === 'error') {
     advice.value = { status: 'error', error: msg.message };
   }
+}
+
+/** The plan's link: the current inputs as a query string. */
+export const planQuery = () => (plan.value.inputs ? encodeInputs(plan.value.inputs) : '');
+
+/** Opening a plan link (/plan?p=…&g=…&m=…) restores the selection and makes the plan. Call before the first render. */
+export function restorePlanFromUrl(): void {
+  if (route.value !== 'plan') return;
+  const inputs = decodeInputs(location.search);
+  if (!inputs) return;
+  const known = inputs.productIds.filter((id) => PRODUCT_BY_ID.has(id));
+  if (!known.length) return;
+  selectedProducts.value = known;
+  goal.value = inputs.goal;
+  maturity.value = inputs.maturity;
+  void requestPlan();
 }
