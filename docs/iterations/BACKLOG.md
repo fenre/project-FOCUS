@@ -43,3 +43,4 @@ Ideas and work not in the current iteration. Rough order, top first.
 26. **URL state and Back** moved from iteration 05 to iteration 07 (sharing).
 27. **Service Worker / IndexedDB catalog cache** (out of 08, D-037). Today a repeat visit is ready in about 0.9 s via the HTTP cache. Do this only if start-up time is reported as a problem, and then cache the parsed index with a version check against the manifest.
 28. **Visual snapshot tests** (out of 08, D-037). Only meaningful with synthetic data (a fake catalog served in tests), which is a bigger change than it looks.
+29. **Scale with the catalog (D-039).** Load per-equipment indexes (`api/v1/equipment/*.json` exists) or a Cisco-only thin index instead of the full `uc-thin.json`, before the catalog grows several times. Measure parse time and Worker memory against a budget when the catalog passes 25,000 use cases.
