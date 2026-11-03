@@ -199,3 +199,8 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - **Detailed** keeps the full chooser and facets (D-028).
 - One-value filter groups are hidden in both.
 - **Kill switch:** if a first-time user needs the controls explained before getting going in Simple, it's still too much.
+
+### D-030 · Fredrik is the reference user; no separate user test
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- "Skip the one real user thing. I am that user."
+- Mitigation for the builder's blind spot: a cold-start check in a private window at the end of each iteration (`iterations/PLAN-05-08.md`).
