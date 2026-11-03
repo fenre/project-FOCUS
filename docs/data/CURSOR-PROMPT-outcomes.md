@@ -1,6 +1,6 @@
 # Cursor prompt: best-effort outcomes on Cisco use cases (open catalog, UCL)
 
-Run in the **open** repo `splunk-monitoring-use-cases`. Put `outcome-kpi-pilot.json` in `reports/` first: it holds 20 hand-checked examples (15 drafted, 5 blocked) that set the bar for tone and format.
+Run in the **open** repo `splunk-monitoring-use-cases`, **after** `CURSOR-PROMPT-cisco-tag-fix.md` is done (D-014; Fredrik 2026-11-03: "we have time to do this right"). Put `outcome-kpi-pilot.json` in `reports/` first: it holds 20 hand-checked examples (15 drafted, 5 blocked) that set the bar for tone and format.
 
 Decisions behind this: Project FOCUS D-021 (outcomes on every use case, best effort now, Business Value team replaces them later) and D-020 (data problems are logged, not fixed on the side).
 
