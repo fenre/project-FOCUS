@@ -1,0 +1,152 @@
+# Decision log
+
+Newest at the bottom. Each entry gives what was decided, why, who decided, and its status.
+Status values: **Accepted**, **Superseded by D-xxx**, **Open**.
+Don't rewrite old entries. Add a new one that supersedes them.
+
+---
+
+### D-001 · Two products, two names
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- **FOCUS** (Free and Open Catalog of Use Cases for Splunk) is the open, MIT-licensed catalog, `fenre/splunk-monitoring-use-cases`. It keeps its current interface.
+- **Project FOCUS** is this repo: the closed, sleek frontend.
+- "Project FOCUS" is an internal project name. Don't expand the acronym inside Project FOCUS, since "Free and Open" contradicts a closed product. The final product name is decided at launch.
+
+### D-002 · Never push too many use cases
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- The guided flow shows **three** recommended use cases in order, plus the next three as locked. Nothing else.
+- When step 1 is marked live, the next one unlocks.
+- **Why:** the catalog has 16,689 use cases. Less experienced Splunk users need a starting point, not a list.
+
+### D-003 · Selecting a Cisco product filters use cases
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- Products are grouped by domain: Networking, Security, Compute, Observability, Collaboration. This mirrors how Cisco groups Cloud Control.
+- Matching uses catalog model tags only (`equipmentModels`), never title text.
+- Products with no tagged use cases are shown, marked "No use cases yet". See D-010.
+
+### D-004 · Standalone; Cloud Control is a style reference only
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted. Supersedes earlier drafts that assumed a Cloud Control port.
+- Project FOCUS is **not** in Cloud Control, and we don't assume it ever will be.
+- No Cloud Control branding, tenant switcher, app launcher, pinned products, Assistant or AI Canvas.
+- The look and feel follows Cloud Control: dark, the same component patterns and the same color logic (see `design/VISUAL-SYSTEM.md`).
+- The AI hand-off is "Copy as AI prompt", which works with any assistant the user already has.
+- **Why:** the Cloud Control app platform (Studio, App Builder, Marketplace) isn't generally available and has no public developer contract. Designing around it would add dependencies we can't verify.
+- **Note:** keeping a clean data layer still makes a later port cheap, but nothing is built for it now.
+
+### D-005 · Dark mode only
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+
+### D-006 · The open catalog is the only content source; no copy
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- All use case content is fetched at runtime from the public catalog API (`https://fenre.github.io/splunk-monitoring-use-cases/api/v1/…`).
+- No fork, no snapshot and no build-time download.
+- **If Project FOCUS needs data the catalog lacks, we propose it for the open catalog** and log it in `data/CATALOG-DATA-GAPS.md`.
+
+### D-007 · Premium enrichment is kept separate
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- Enrichment that would only exist in a paid product isn't added to the open catalog and isn't built into Project FOCUS yet. Examples: customer-specific sizing, benchmarked value figures, verified field-capability checks.
+- Each such item is logged as **premium** in `data/CATALOG-DATA-GAPS.md`, so the idea isn't lost.
+
+### D-008 · Joint ownership with Simon
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- Fredrik and Simon Ric-Hansen collaborate. Both try out ideas in their own prototypes (Use-Case Graph, fabric view, VISTA), and both will own the finished product.
+- Ideas taken from either side are credited in `references/COLLABORATOR-IDEAS.md`.
+
+### D-009 · The relationship map: a fabric without the hairball
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted (design), mockup in progress
+- We build a graph of how data connects to value, inspired by the Use-Case Graph's fabric. It differs in three ways:
+  1. **Never render all connections.** By default, only the user's own three threads are drawn.
+  2. **Expand one hop on request.** Selecting a brick shows what else connects to it, **bundled as a count** (for example "+79 more use cases"), not as 79 lines.
+  3. **Simple by default.** Regular users see four columns: You run → It sends → Use case → You get. A "Detailed" toggle shows all seven: Source → Add-on → Sourcetype → Data model → Use case → Measure → Outcome.
+- Full spec: `design/FABRIC.md`.
+
+### D-010 · Show gaps honestly
+- **Date:** 2026-11-02 · **By:** Claude (recommendation), confirmed by Fredrik (D-013) · **Status:** Accepted
+- Products with no use cases, and spine hops the catalog can't fill (KPI, outcome, CIM), are **shown** as dashed amber "data gap" bricks, not hidden.
+- **Why:** a filter that silently removes things is worse than no filter (a principle from the Use-Case Graph). Visible gaps also make the case for catalog work.
+
+### D-011 · Visual system: adopt the Use-Case Graph's sampled Cloud Control tokens
+- **Date:** 2026-11-02 · **By:** Claude (recommendation) · **Status:** Accepted in the mockup, pending review
+- Colors were sampled from public Cloud Control captures by the Use-Case Graph project. These rules apply:
+  - **blue means clickable, and nothing else;**
+  - **cyan means state**, including data in motion;
+  - **there is no green.** Healthy is teal-cyan.
+- This replaces Claude's earlier hand-approximated palette, which wrongly used green for "Crawl" and "Live".
+
+### D-012 · Spec and Cursor prompt come after UI sign-off
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- The build spec and the Cursor kickoff prompt are written only once the UI is signed off.
+- The early drafts are kept in `docs/drafts/`, marked as partly superseded.
+- Code is written in Cursor (Opus 5.5), from a handover document produced here.
+
+### D-013 · Outcomes and KPIs: AI drafts, humans review, then upstream
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- Outcome and KPI fields (gaps G-1, G-2) are drafted by AI, reviewed by Fredrik and Simon, and only then proposed to the open catalog.
+- Unreviewed drafts never ship, in the catalog or in Project FOCUS.
+- Process, schema, writing rules and kill switch: `data/AUTHORING-OUTCOMES.md`.
+- The 20-record pilot found **5 Cisco-tagged use cases whose SPL targets another vendor or platform** (G-10). Tag fixes come before outcomes at scale.
+
+### D-014 · Fix Cisco tagging before outcomes at scale; the owners rewrite the wrong use cases
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted. Variant structure: **Open**.
+- A full audit of 1,146 Cisco use cases (`data/CISCO-TAG-AUDIT.md`) finds two causes:
+  1. Multi-vendor use cases whose single SPL is the other vendor's (38). This was Fredrik's hypothesis, and it's confirmed: 12 of 62 Secure Firewall use cases are Palo Alto or Fortinet only.
+  2. Keyword-driven auto-tagging that attached Cisco to unrelated use cases (86). For example, 40 music-practice and 12 Power BI / Microsoft Fabric use cases are tagged ACI.
+- Fredrik and Simon rewrite the affected use cases upstream. Prompt: `cisco-tag-audit/CURSOR-PROMPT-cisco-tag-fix.md`, kept with the CSV.
+- **Open:** Cisco versions as `splVariants[]` inside the same use case (recommended, keeps permanent IDs), or as separate use cases.
+- Outcome drafting (D-013) resumes after the tags are fixed.
+
+### D-015 · Build in small iterations; the handover is v1
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- Building starts. Work is split into small, shippable iterations ("100 iterations ahead"). Each is specified in `docs/iterations/ITERATION-NN.md`, with a Cursor prompt and a result section.
+- `docs/HANDOVER.md` (v1) is the single source of truth. `docs/drafts/` is history only.
+- This supersedes the part of D-012 that waited for full UI sign-off: the UI is refined iteration by iteration in real code.
+
+### D-016 · Recommender prefers Cisco-specific searches (`vendorFocus`)
+- **Date:** 2026-11-02 · **By:** Claude (recommendation, from simulation on live data) · **Status:** Accepted pending review
+- Use cases whose sourcetypes include a competing vendor's get −40.
+- **Why:** the sourcetype safeguard alone let UC-5.2.3 (Palo Alto SPL, one Cisco sourcetype indexed) into the demo's next three.
+- Penalize on sourcetypes only. Penalizing on `equipmentModels` wrongly demoted UC-17.2.3, which is tagged multi-vendor but has a pure Cisco ASA search.
+
+### D-017 · Iteration 01 built in a Claude session; DOMPurify added
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- Fredrik chose to have Claude build iteration 01 directly instead of Cursor. The iteration file's Cursor prompt stays as the template for later iterations.
+- Catalog markdown is third-party content. It's sanitized with DOMPurify before rendering (ADR-0001).
+- Result and measurements: `iterations/ITERATION-01.md`.
+
+### D-018 · The fabric is the core of Project FOCUS; pulled forward to iteration 02
+- **Date:** 2026-11-02 · **By:** Fredrik · **Status:** Accepted
+- "The fabric will be the fabric of this project." The map moves from backlog items 3–4 (iterations 4–5) to iteration 02, and speed and memory moves to iteration 03.
+- The map is a second view of the same plan (List / Map), not a separate screen. It reuses the plan's three recommendations and never queries more threads.
+- Hard limits are enforced in code (`src/core/map/fabric.ts`): at most 3 threads, at most 1 bundle. A unit test covers both.
+- The "+N more" count comes from the Worker (`neighbors` message). The full index never reaches the main thread.
+- Gaps (outcome G-1, KPI G-2, CIM G-3, add-on G-4) are drawn as dashed amber bricks with the gap id in the side panel. Nothing is filled in.
+- Result: `iterations/ITERATION-02.md`.
+
+### D-019 · Roles: UCL is the data, FOCUS is the guided layer; built as a website first
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- The Use Case Library (UCL, the open catalog, 16k+ use cases) is the data foundation. It stays open source and lives its own life.
+- Project FOCUS reads from UCL and is the visualization and guidance layer: it helps people find the right use cases. UCL works for technical users; FOCUS is for everyone else.
+- Primary users: sellers, SEs and others **at their own PC**. Not a meeting tool. No meeting mode for now.
+- `graph.html` in UCL was an early exploration and will probably be removed. It is not a model for FOCUS.
+- FOCUS may become an app in Cisco Cloud Control later. Until then it runs as a website. (D-008 still holds: no Cloud Control branding or dependencies today.)
+- Starts with Cisco because Cisco pays; other vendors' use cases come later.
+
+### D-020 · Content quality is logged, not debated; UX and UI come first
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- Data problems found while building go to `data/DATA-FIXES.md` as one line each. They don't block an iteration and aren't raised again in conversation.
+- A manual quality pass on content happens once structure and workflow settle. Until then iterations focus on UX and UI.
+
+### D-021 · Outcomes on every use case, best effort now; supersedes D-013's "unreviewed drafts never ship"
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- Every use case gets an outcome. Fredrik has asked Cisco's Business Value team for help; until they deliver, AI researches and writes **best-effort placeholders**.
+- Placeholders are marked as such in the data (`source: "ai-best-effort"`) and in the UI, so the Business Value team's versions can replace them later without guessing what was a draft.
+- Supersedes the D-013 rule that unreviewed drafts never ship. The rest of D-013 (process, schema) still applies.
+
+### D-022 · Legibility, not a number: the map fills the screen
+- **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
+- Fredrik's requirement was "never push so many that it becomes a hairball" (the counter-example had over a thousand threads). "Three" was Claude's translation of that, not his rule.
+- The map now shows as many ranked use cases as fit the screen legibly: at least 3, at most 12 in Simple, 8 in Detailed (`threadsThatFit`, `MAX_THREADS` in `src/core/map/fabric.ts`). It re-measures when the window changes size.
+- Rows are grouped by product, then feed, so lines run mostly straight and shared bricks gather the threads they serve. Labels keep the recommendation rank (#1 = start here; steps 1–3 match the list).
+- The recommender ranks up to 12 (`RANKED_MAX`); `top` and `next` are unchanged, `more` is new.
+- The list view keeps three plus three up next for now. Whether it should grow too is open. → Resolved in iteration 03: same ranked set in both views.
+- Updates AGENTS.md rules 3 and 8 and FABRIC.md's "3 threads" limit.
