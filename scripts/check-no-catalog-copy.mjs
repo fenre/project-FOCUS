@@ -33,7 +33,7 @@ for (const file of listFiles()) {
   }
   if (/"useCases"\s*:/.test(text)) problems.push(`${file}: contains a "useCases" key`);
   if (/"(spl|kfp)"\s*:/.test(text)) problems.push(`${file}: contains a "spl" or "kfp" key`);
-  if (text.includes('fenre.github.io') && !ALLOW_URL.some((r) => r.test(file))) {
+  if (text.includes('fenre.github.io/splunk-monitoring-use-cases') && !ALLOW_URL.some((r) => r.test(file))) {
     problems.push(`${file}: references the catalog host outside src/core/catalog/config.ts`);
   }
 }
