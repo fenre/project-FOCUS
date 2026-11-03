@@ -44,3 +44,6 @@
 **Open questions for the owners**
 1. The chooser opens above three pages of use cases. Is that the right threshold, or should it always open for a product?
 2. Should the list view get the same facet strip?
+
+## Fix v0.4.1 (2026-11-03)
+- Keyboard handling reads the latest state through a ref, so quick repeated keys (`Esc` `Esc`) step back correctly. Found while verifying v0.4.0 on the live site.
