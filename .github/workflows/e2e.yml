@@ -1,0 +1,26 @@
+# End-to-end checks against the LIVE catalog: scenarios, accessibility (axe) and timing budgets (iteration 08).
+# Runs on every pull request and on main. It does not block the Pages deploy: a catalog outage
+# should not stop a release, but it shows up here.
+name: E2E
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run size
+      - run: npm run test:e2e

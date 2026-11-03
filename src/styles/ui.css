@@ -104,7 +104,7 @@
 .pill--critical {
   background: var(--critical-tint);
   border-color: transparent;
-  color: var(--critical);
+  color: var(--critical-ink);
   font-weight: 600;
 }
 .pill--critical::before {
