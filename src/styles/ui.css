@@ -310,6 +310,10 @@
   border-color: var(--critical);
   background: var(--critical-tint);
 }
+.banner--info {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
 
 /* ---------- Skeleton ---------- */
 .skeleton {

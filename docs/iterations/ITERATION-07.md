@@ -22,3 +22,11 @@
 ## Result
 **Shipped 2026-11-03 as v0.7.0.** About 120 lines of code: `core/advise/link.ts` (encode and decode), `state/progress.ts` (done per step), and small changes to the router, store and Advice view.
 Found: the Meraki taxonomy still pulls Systems Manager (MDM) into phase 1 (BACKLOG 25).
+
+## Follow-up · CSV out and back in (v0.7.1)
+Fredrik: "what matters is not who it's taken to, but that it can be taken along", and "CSV export, but then we also need CSV import" (D-035).
+- [x] Download CSV with UCL column names, one row per step, status as `implemented` / `not_started` (e2e).
+- [x] Import on the start screen opens the plan with the file's statuses (e2e, with a file edited between export and import).
+- [x] Semicolon files and lenient done values (unit).
+- [x] Version note when a link or file is older than the catalog; lost done steps are named.
+Prior art checked first: UCL exports use case lists as CSV and the inventory as JSON, and its Splunk app exports `uc_id,…,status`. None of them import CSV.

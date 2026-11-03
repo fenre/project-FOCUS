@@ -27,3 +27,23 @@ export function toggleDone(id: string): void {
     // storage blocked: progress lives for this visit only
   }
 }
+
+/** Writes progress for a plan before it is opened (CSV import). The file's statuses win; others stay. */
+export function mergeProgress(planKey: string, status: Record<string, boolean>): void {
+  let cur: Record<string, boolean> = {};
+  try {
+    cur = JSON.parse(localStorage.getItem(PREFIX + planKey) ?? '{}') as Record<string, boolean>;
+  } catch {
+    // blocked or corrupt: start empty
+  }
+  for (const [id, d] of Object.entries(status)) {
+    if (d) cur[id] = true;
+    else delete cur[id];
+  }
+  if (PREFIX + planKey === key) done.value = cur;
+  try {
+    localStorage.setItem(PREFIX + planKey, JSON.stringify(cur));
+  } catch {
+    // storage blocked: the import still applies for this visit if the plan is open
+  }
+}

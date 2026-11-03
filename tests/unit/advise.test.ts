@@ -90,3 +90,35 @@ describe('plan link (iteration 07)', () => {
     expect(decodeInputs('p=<script>&g=run&m=new')).toBeNull();
   });
 });
+
+describe('plan CSV (D-035)', () => {
+  it('writes and reads back a plan file, in UCL column names', async () => {
+    const { toCsv, readPlanFile } = await import('../../src/core/advise/csv');
+    const csv = toCsv([
+      ['uc_id', 'title', 'status', 'plan_link'],
+      [
+        'UC-5.1.1',
+        'Interface "down", alerts; fast',
+        'implemented',
+        'https://x/plan?p=meraki&g=run&m=new&v=8.26.0',
+      ],
+      ['UC-5.1.2', 'Uplink', 'not_started', ''],
+    ]);
+    const r = readPlanFile('﻿' + csv);
+    expect(r).toEqual({
+      inputs: { productIds: ['meraki'], goal: 'run', maturity: 'new' },
+      catalog: '8.26.0',
+      status: { '5.1.1': true, '5.1.2': false },
+    });
+  });
+  it('reads a file Excel saved with semicolons, and lenient done values', async () => {
+    const { readPlanFile } = await import('../../src/core/advise/csv');
+    const r = readPlanFile('Title;UC_ID;Status\r\n"A; b";5.1.1;Ja\r\nC;UC-5.1.2;\r\n');
+    expect(r).toEqual({ inputs: null, catalog: undefined, status: { '5.1.1': true, '5.1.2': false } });
+  });
+  it('explains a file it cannot use', async () => {
+    const { readPlanFile } = await import('../../src/core/advise/csv');
+    expect(readPlanFile('id,done\n1,yes')).toHaveProperty('error');
+    expect(readPlanFile('uc_id,status\nhello,yes')).toHaveProperty('error');
+  });
+});

@@ -246,3 +246,14 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - "Done" per step is saved in `localStorage`, keyed by the plan link, and only there. No accounts, no server. If storage is blocked, the plan still works; progress just isn't remembered.
 - "Ready to start?" at the end of the plan is placeholder hand-off copy (no partner link) until the owners decide who the customer goes to next.
 - Not in the URL: which view (Plan, Map, Details) is open. KISS: the link is for the plan, not the screen.
+
+### D-035 · The plan travels as CSV, out and back in
+- **Date:** 2026-11-03 · **By:** Fredrik ("CSV export, but then we also need CSV import"; "what matters is that it can be taken along") · **Status:** Accepted
+- **One format.** One row per step. Column names and status values follow UCL (`uc_id` as `UC-x.y.z`, `status` as `not_started` or `implemented`, like the UCL Splunk app), so a FOCUS file joins with UCL's exports. UCL has three exports in three shapes (catalog CSV, inventory JSON, app CSV); FOCUS keeps one.
+- **Every row carries `plan_link`,** so the file alone can reopen its plan. No metadata rows: they break Excel sorting and task-tool imports.
+- **Import** is lenient where people edit: comma, semicolon (Norwegian Excel) or tab, any column order, and done as `implemented`, done, yes, x, ja, true or 1.
+  - A FOCUS file opens its plan with its statuses.
+  - A file with only `uc_id` and `status` (e.g. a UCL export) applies its statuses to the open plan.
+  - Done steps that are no longer in the plan are named, never dropped silently.
+- **The link carries the catalog version** (`&v=8.26.0`). When the catalog has moved on, the plan says so in one line. Progress is keyed without the version, so a catalog update keeps what's done.
+- "Ready to start?" becomes "Take it with you": about carrying the plan, not about who receives it.
