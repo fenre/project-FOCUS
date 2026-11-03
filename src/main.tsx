@@ -8,7 +8,7 @@ import { GuidedStart } from './features/guided-start/GuidedStart';
 import { Plan } from './features/plan/Plan';
 import { DevGallery } from './features/dev/DevGallery';
 import { route } from './state/router';
-import { startCatalog } from './state/store';
+import { restorePlanFromUrl, startCatalog } from './state/store';
 
 function App() {
   const r = route.value;
@@ -25,6 +25,7 @@ function App() {
   );
 }
 
+restorePlanFromUrl();
 render(<App />, document.getElementById('app')!);
 
 // The shell renders first; the catalog loads in the Worker without blocking it.

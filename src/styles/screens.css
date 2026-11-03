@@ -1837,3 +1837,54 @@ details.phase:not([open]) {
 details.phase > .steps {
   margin-top: var(--s-4);
 }
+
+/* Iteration 07: take the plan away */
+.advice__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.step__top {
+  position: relative;
+  padding-right: 72px;
+}
+.step__done {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-13);
+  color: var(--muted);
+  cursor: pointer;
+}
+.step__done input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.step--done {
+  border-color: var(--line);
+  background: var(--deep);
+}
+.step--done .step__title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.nextstep {
+  margin-top: 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-panel);
+  background: var(--panel);
+}
+.nextstep h2 {
+  margin: 0 0 8px;
+  font-size: var(--fs-16);
+}
+.nextstep__note {
+  margin-bottom: 0;
+  font-size: var(--fs-13);
+  color: var(--muted);
+}

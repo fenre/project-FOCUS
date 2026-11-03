@@ -22,8 +22,8 @@ export function href(r: Route): string {
   return `${BASE}${PATHS[r]}`;
 }
 
-export function navigate(r: Route, opts: { replace?: boolean } = {}): void {
-  const url = href(r);
+export function navigate(r: Route, opts: { replace?: boolean; query?: string } = {}): void {
+  const url = href(r) + (opts.query ? `?${opts.query}` : '');
   if (opts.replace) history.replaceState(null, '', url);
   else history.pushState(null, '', url);
   route.value = r;

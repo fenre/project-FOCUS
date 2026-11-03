@@ -51,7 +51,10 @@ try {
   });
   const page = await ctx.newPage();
   const catalogRequests = [];
+  // Counted for the first tab only: the plan-link check pauses counting while its second tab loads its own catalog.
+  let counting = true;
   ctx.on('request', (req) => {
+    if (!counting) return;
     const u = req.url();
     if (u.includes('/api/v1/') || u.includes('/uc/UC-')) catalogRequests.push({ url: u });
   });
@@ -139,6 +142,34 @@ try {
   );
   assert(!/Palo Alto|Fortinet/i.test(customerText), 'no other-vendor add-on named in the customer view');
   if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-05-plan.png', fullPage: true });
+  // Iteration 07: the plan has a link, and progress is remembered in this browser
+  assert(/\/plan\?p=.+&g=threats&m=new$/.test(page.url()), `the plan has a link (${page.url()})`);
+  await page.getByRole('button', { name: 'Copy link to this plan' }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  assert(link === page.url(), 'Copy link puts the plan link on the clipboard');
+  const p1Ids = await p1.locator('.step').evaluateAll((els) => els.map((e) => e.dataset.uc));
+  await p1.locator('.step').first().getByLabel('Done').check();
+  assert(
+    /^1 of \d+ done/.test(await p1.locator('.phase__count').innerText()),
+    'phase header counts done steps',
+  );
+  counting = false;
+  const page2 = await ctx.newPage();
+  await page2.goto(link);
+  await page2.locator('.phase .step').first().waitFor({ timeout: 60_000 });
+  const p1Ids2 = await page2
+    .locator('.phase')
+    .first()
+    .locator('.step')
+    .evaluateAll((els) => els.map((e) => e.dataset.uc));
+  assert(p1Ids2.join() === p1Ids.join(), 'opening the link restores the same plan');
+  assert(
+    await page2.locator('.phase').first().locator('.step').first().getByLabel('Done').isChecked(),
+    'a step marked done stays done when the plan is opened again',
+  );
+  if (SCREENS) await page2.screenshot({ path: 'docs/iterations/screens/iter-07-plan.png', fullPage: true });
+  await page2.close();
+  counting = true;
   // See why → map focused on that step
   const firstStep = await page.locator('.step').first().getAttribute('data-uc');
   await page.locator('.step').first().getByRole('button', { name: 'See why' }).click();

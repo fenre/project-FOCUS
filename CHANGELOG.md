@@ -6,6 +6,33 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
+## v0.7.0 · Iteration 07 · A plan he can take with him (2026-11-03)
+
+The plan now has a link. Send it, bookmark it or reload it: it opens the same plan. Steps can be ticked off, and the plan ends with what to do next (D-034).
+
+### Added
+- **Plan link.** Making a plan puts the inputs in the address bar: `/plan?p=meraki,ise&g=threats&m=new`. Opening or reloading it makes the same plan. Before, a reload sent you back to the start.
+- **"Copy link to this plan"** next to "Print or save as PDF".
+- **"Done" on every step.** Ticked steps fold to a muted card, and the phase header says "2 of 6 done". Saved in this browser only, per plan link. Not printed.
+- **"Ready to start?"** at the end of the plan: take it to your Cisco partner or Splunk team. Placeholder copy until the owners decide the hand-off (D-033).
+
+### Code
+- `src/core/advise/link.ts`: encode and decode plan inputs; anything incomplete or unknown is ignored.
+- `src/state/progress.ts`: done per step in `localStorage`, wrapped in try/catch.
+- `restorePlanFromUrl()` in the store runs before the first render; `navigate()` takes a query.
+
+### Tests
+- Unit: link round-trip and rejection of bad links (39 tests).
+- E2E: the URL carries the plan, Copy link fills the clipboard, a new tab with the link shows the same phase 1, and a done step stays done there. Network counts are scoped to the first tab.
+
+### Decisions
+- **D-034:** a plan has a link; progress stays in the browser; the open view is not part of the link.
+
+### Docs
+- `docs/iterations/ITERATION-07.md`, LEARNINGS 16–17, iteration log (08 next).
+
+---
+
 ## v0.6.0 · Iteration 06 · Why it's worth it (2026-11-03)
 
 Every step now says why it's worth doing, for the business and for operations. Where the open catalog doesn't have the value yet, a clearly marked placeholder stands in (D-033), so the plan reads complete and the gap stays visible.
