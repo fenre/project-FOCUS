@@ -262,3 +262,10 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - **Date:** 2026-11-03 · **By:** Fredrik · **Status:** Accepted
 - "CSV stands for comma-separated values, so we stick to that." Exports use comma in FOCUS and, when UCL's exports are unified, in UCL too.
 - Known cost: double-clicking the file in Norwegian Excel puts everything in one column. The BOM keeps UTF-8 right, and the import still reads semicolon files that Excel saves.
+
+### D-037 · No Service Worker or IndexedDB cache; no visual snapshots (for now)
+- **Date:** 2026-11-03 · **By:** Claude (iteration 08, under D-006 and D-033's KISS) · **Status:** Accepted
+- **Measured first.** The live catalog is sent with `Cache-Control: max-age=600`. A repeat visit is ready in about 0.9 s against about 2.0 s cold; what remains is parsing in the Worker, not the network.
+- A Service Worker or IndexedDB copy would save under a second at the cost of a second copy of the catalog that can go stale, against "live, never copied" (D-006). Not now. Revisit if a real user on a slow line says start-up hurts (BACKLOG 27).
+- **Visual snapshots** compare pixels against a stored picture. With live data the pictures change whenever the catalog does, so they would fail for the wrong reasons. The screenshots in `docs/iterations/screens/` stay as review material; axe and the e2e scenarios guard behaviour (BACKLOG 28).
+- **Budgets** are measured inside the page (click to element in the DOM): plan 400 ms, map 400 ms, shell 2 s, initial JS 60 KB gzipped. Measured on 2026-11-03: plan about 80 ms and map about 30 ms, so the PLAN-05-08 target of under 100 ms is met. The 180 ms reported in earlier iterations was mostly the test runner's own round trips.

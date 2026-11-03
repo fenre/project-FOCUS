@@ -6,7 +6,34 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
-## v0.7.1 · Iteration 07 follow-up · CSV out and back in (2026-11-03)
+## v0.8.0 · Iteration 08 · The quality bar (2026-11-03)
+
+Harder to break, and we know when it is slow or inaccessible. Two real accessibility problems found and fixed.
+
+### Fixed
+- **SPL boxes are reachable with the keyboard.** They scroll sideways, but couldn't be focused (axe: serious). They are now focusable regions named "Search (SPL)", in the plan and in Details.
+- **"Critical" pills meet AA contrast:** 4.0:1 → 5.1:1, with a new token `--critical-ink`.
+
+### Tests
+- **E2E split into six scenarios** in `tests/e2e/scenarios/`: start, plan, takeaway, details, map, a11y.
+  - Each runs in its own browser context and fails on console errors.
+  - Scenarios open the plan through its link instead of clicking through the start screen.
+  - `--only map,a11y` runs some of them.
+  - The old single 440-line file is gone; the largest scenario is 145 lines.
+- **Accessibility:** axe-core, WCAG 2.1 A and AA, on the start screen, the plan with everything open, Details, map Simple and map Detailed. Serious and critical issues fail; the rest are listed. Today there are none.
+- **Budgets measured inside the page** (click to element in the DOM): shell 2 s, plan 400 ms, map 400 ms. Measured: plan about 80 ms, map about 30 ms. The under 100 ms target from PLAN-05-08 is met; earlier "180 ms" figures were the test runner's round trips.
+- 79 e2e checks, 42 unit tests.
+
+### CI
+- New **E2E** workflow on every pull request and on `main`: build, size budget, all scenarios against the live catalog. It does not block the Pages deploy.
+- **Pages** now also fails if the initial JS goes over 60 KB gzipped (today 31.7 KB).
+
+### Decisions
+- **D-037:** no Service Worker or IndexedDB cache and no visual snapshots for now. Repeat visits are already about 0.9 s through the HTTP cache, and live data makes snapshots fail for the wrong reasons. BACKLOG 27–28.
+
+### Docs
+- `docs/iterations/ITERATION-08.md` with measurements, LEARNINGS 21–24, iteration log (09: owners decide).
+ · Iteration 07 follow-up · CSV out and back in (2026-11-03)
 
 The plan can now leave FOCUS as a file and come back. Download it as CSV, track it in Excel or a task tool, and import it again: the plan and what's done come back (D-035).
 

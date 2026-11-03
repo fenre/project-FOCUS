@@ -435,7 +435,7 @@ function Detail({ rec }: { rec: Recommendation }) {
               {copied ? 'Copied' : 'Copy'}
             </Button>
           </div>
-          <pre class="spl">
+          <pre class="spl" tabIndex={0} role="region" aria-label="Search (SPL)">
             <code>{spl}</code>
           </pre>
         </div>

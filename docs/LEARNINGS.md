@@ -29,3 +29,9 @@ Short notes on what went wrong or surprised us, and what we do differently now. 
 18. **Look at prior art in our own repos before building.** UCL already had CSV export (three formats, no CSV import). Reusing its column names and status values took one look and makes the files join. *Now:* grep UCL before adding a feature it might have.
 19. **A link that rebuilds is not a record.** A plan link reproduces the plan from today's catalog, so it can change under the customer. *Now:* the file is the record (CSV), and the link carries the catalog version so a change is visible.
 20. **Clever code fails lint for good reasons.** The first CSV parser used comma expressions to save lines; ESLint rejected it, and the plain version is easier to read. *Now:* write the boring version first.
+
+## Iteration 08
+21. **Measure inside the page, not from the test runner.** "Plan painted in 180 ms" was mostly Playwright round trips; in the page it is about 80 ms. *Now:* time from the click event to the element in the DOM with a MutationObserver (`timeToSelector` in `tests/e2e/harness.mjs`).
+22. **Measure before you build a cache.** The HTTP cache already made repeat visits twice as fast; a Service Worker would have added a stale copy for under a second. *Now:* write down the number that would justify the feature.
+23. **Shareable state pays off in tests.** Plan links turned each scenario's setup into one `goto`, so scenarios became independent and the old 440-line test became six files of 45–145 lines.
+24. **Automated accessibility checks find real things on the first run.** Unfocusable scrolling SPL and a 4.0:1 "Critical" pill had been there since iteration 01. *Now:* axe on every screen, in CI.
