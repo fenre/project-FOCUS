@@ -38,3 +38,4 @@ Ideas and work not in the current iteration. Rough order, top first.
       - a coverage matrix;
       - perspectives;
       - upstream/downstream direction.
+24. **Plan for iterations 05–08:** `PLAN-05-08.md`. It supersedes the order of items 1, 2 and 22–23 here. Speed and caching are split between 05 (under 100 ms) and 08 (IndexedDB and Service Worker).
