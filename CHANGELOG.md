@@ -6,6 +6,16 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
+## v0.4.1 · Iteration 04 fix · Keys never act on stale state (2026-11-03)
+
+### Fixed
+- **Pressing `Esc` twice quickly could skip a level or do nothing.** The keyboard listener was re-registered after each render, so a second key press could reach the old one. Now one listener reads the latest state through a ref. Found while verifying v0.4.0 on the live site.
+
+### Tests
+- E2E presses `Esc` twice in a row (slice → chooser → your threads) and expects your threads back.
+
+---
+
 ## v0.4.0 · Iteration 04 · Explore without overload (2026-11-03)
 
 Built from the graph UX research (`docs/references/GRAPH-UX-RESEARCH.md`): the patterns other graph tools use to show big neighbourhoods without a hairball, applied to the fabric map.
