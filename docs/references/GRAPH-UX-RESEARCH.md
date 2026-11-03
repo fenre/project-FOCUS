@@ -1,6 +1,6 @@
 # How other tools show connected data: what Project FOCUS can borrow
 
-**Researched:** 2026-11-03, at Fredrik's request: "we're reinventing the wheel; let's borrow and steal other people's ideas."
+**Researched:** 2026-11-03, at Fredrik's request: "we're reinventing the wheel; let's borrow and steal other people's ideas." The aim is to **learn from** these tools' UX patterns, not to adopt the tools.
 **Scope:**
 - **Graph tools:** Neo4j Bloom, Graphistry, Linkurious, Cambridge Intelligence (KeyLines/ReGraph), yFiles, Kumu, Obsidian.
 - **Topology and lineage views:** Splunk ITSI Service Analyzer, Dynatrace Smartscape, DataHub, Microsoft Purview, Backstage.
@@ -72,12 +72,11 @@ The core shape is right. What's missing is how to handle **big neighborhoods**, 
 - **Bloom:** "perspectives" are named business views that decide which categories, properties and relationships a user sees.
 - **For FOCUS:** later, role presets (Network ops, SOC analyst, Executive) that choose columns and wording. Simple/Detailed is the first step.
 
-## 3. What not to copy
+## 3. Patterns that don't fit FOCUS
 
-| Idea | Why not for FOCUS |
+| Pattern | Why it doesn't fit FOCUS |
 |---|---|
 | Global force-directed graph (Obsidian global graph, Graphistry at scale) | Built for analysts hunting patterns in 100k+ nodes. FOCUS users want an answer, not a constellation. It's also the hairball D-002 rules out. |
-| Neo4j or Graphistry as the runtime | FOCUS reads the open catalog's static API (D-006). A graph database adds hosting, auth and a sync job for ~16k nodes the browser already handles. |
 | Free-form drag-and-arrange canvases (Bloom scenes, Kumu editor) | Authoring tools. FOCUS is guidance; a stable layout is a feature. |
 | Column-level / field-level lineage | Purview's own users find it overwhelming. Fields stay in the detail pane. |
 
