@@ -1,0 +1,168 @@
+# Changelog
+
+Every finished iteration is a release: one commit on `main`, tagged `iter-NN` and `vX.Y.Z`, with a GitHub release whose notes are the matching section below. Process: `docs/iterations/README.md`.
+
+Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
+
+---
+
+## v0.3.0 · Iteration 03 · One ranked set for List and Map (2026-11-03)
+
+The list and the map now show the same use cases. Before this, the map showed up to 12 while the list showed 3 plus 3 locked rows.
+
+### Added
+- **"Also relevant" in the list.** Ranks #4 to #12 appear as compact, clickable rows under the three cards, showing rank, title, a Critical pill when critical, and the product. Clicking a row opens its detail in the right-hand pane.
+- **Map → list:** "Open details" works on every thread on the map, not only the top three, and selects that use case in the list.
+- **List → map:** "See it on the map" in the detail pane opens the map with that use case's thread selected (`mapFocusRequest` in `src/state/store.ts`).
+- **"Showing N of M. A taller window shows more"** on the map when not all ranked use cases fit.
+- `data-uc` attributes on list rows and the detail pane, used by the e2e tests.
+
+### Changed
+- List and map read from one array: `top + next + more`.
+- The map's rank labels (#4…) match the list.
+
+### Removed
+- **The "Up next" lock** ("Unlocks when step 1 is live"). Nothing tracks progress yet, so it promised something the app couldn't do. It returns with real plan state (backlog 19).
+
+### Tests
+- E2E now covers row #4 → detail, map → list for the last thread, and list → map focus. 32 checks on the live catalog.
+- E2E finds the List/Map switch by its `tab` role. A `button` named "Map" also matched "See it on the map".
+
+### Docs
+- `docs/iterations/ITERATION-03.md` (scope, definition of done, result).
+- AGENTS.md rule 3: both views show the same ranked set.
+- Speed and memory moves to iteration 04, plan state to 05.
+
+---
+
+## v0.2.0 · Iteration 02 · The fabric (2026-11-02 to 11-03)
+
+The relationship map, "the fabric", is now part of the app on live data. Follow-ups on 11-03 added outcome support and the screen-filling map.
+
+### Added
+- **List / Map switch** on the plan screen.
+- **The fabric map** (`src/features/map/Map.tsx`), with each use case drawn as a thread:
+  - **Simple view**, four columns: You run → It sends → Use case → You get.
+  - **Detailed view**, seven columns: Source → Add-on → Sourcetype → Data model (CIM) → Use case → Measure (KPI) → Outcome.
+  - **Shared bricks:** a product, add-on or feed used by more than one thread is drawn once, with a cyan outline and a "Shared" chip.
+  - **Select to trace:** selecting a brick lights its threads and dims the rest. `Esc` or clicking empty space clears it.
+  - **One bundled hop:** selecting a product, feed or add-on adds a single "+N more" brick, counted in the Worker.
+  - **Side panel per brick type:**
+    - how many catalog use cases run through the brick, which use cases on the map use it, and the next three it unlocks (critical first, then crawl first);
+    - for gap bricks, which data is missing and its gap id;
+    - for outcome bricks, the statement, who cares, the value type and draft status.
+  - **Gap bricks:** dashed amber for data the open catalog doesn't have yet: outcome (G-1), KPI (G-2), CIM (G-3), add-on (G-4). There's a "Show data gaps" toggle.
+  - Cyan flow animation on edges, off under `prefers-reduced-motion`.
+  - A legend.
+- **The map fills the screen (D-022).** It shows as many ranked use cases as fit legibly: 3–12 in Simple, 3–8 in Detailed. It re-measures on resize.
+  - Rows are grouped by product, then feed, so lines run mostly straight and shared bricks gather their threads.
+  - Rank labels (#1, #4…) keep the recommendation order.
+- **Outcome support (D-021).** FOCUS reads the proposed `oc` field from the catalog detail record (`mapOutcome` in `src/core/catalog/detail.ts`).
+  - When present, the outcome brick fills in and the detail pane shows "You get …".
+  - AI best-effort placeholders are labelled "AI draft".
+  - Nothing changes on screen until the open catalog ships the field.
+- **Pure core modules:**
+  - `src/core/map/fabric.ts`: `buildFabric`, `litNodes`, `threadsThatFit`, `layoutOrder`.
+  - `src/core/map/neighbors.ts`: neighbor counts per product, sourcetype or add-on.
+- **Worker message** `neighbors`, with `requestNeighbors` on the main thread. The full index never leaves the Worker.
+- **Recommender** ranks up to 12 (`RANKED_MAX`). It returns `more` after `top` and `next`, and `Recommendation` gains `cimModels`.
+- Icons: `fabric`, `list`, `close`.
+
+### Fixed
+- **E2E preview server leak.** The server is spawned detached and its whole process group is stopped, so repeated runs no longer fail with "preview server did not start".
+
+### Tests
+- Unit, from 14 to 25. New coverage:
+  - fabric limits;
+  - shared-brick merge;
+  - no overlap within a column;
+  - one bundle and the gaps toggle;
+  - focus lighting;
+  - neighbor ranking;
+  - the product safeguard;
+  - outcome bricks and drafts;
+  - `mapOutcome`;
+  - `threadsThatFit`;
+  - `layoutOrder`.
+- E2E covers the map on live data:
+  - thread count;
+  - gap bricks;
+  - exactly one bundle with a "+N more" label;
+  - the panel's catalog count;
+  - dimming;
+  - Detailed with seven columns;
+  - map → list.
+
+### Decisions
+- **D-018:** the fabric is the core of Project FOCUS, pulled forward to iteration 02.
+- **D-019:**
+  - The Use Case Library (UCL, the open catalog) is the data. FOCUS is the guided layer, for sellers and SEs at their own PC.
+  - No meeting mode for now.
+  - `graph.html` in UCL was an early experiment.
+  - FOCUS runs as a website until a Cloud Control app becomes relevant.
+- **D-020:** data problems are logged in `docs/data/DATA-FIXES.md`, one line each. UX and UI come first.
+- **D-021:** every use case gets an outcome. AI best-effort placeholders ship, marked `ai-best-effort`, until the Business Value team delivers. This supersedes D-013's "unreviewed drafts never ship".
+- **D-022:** the rule is legibility, not a number. "Three" was a misreading of "never so many that it becomes a hairball".
+
+### Docs
+- `docs/iterations/ITERATION-02.md`, including the follow-ups.
+- `docs/data/DATA-FIXES.md` (new): it starts with UC-17.2.3 listing the Palo Alto add-on, empty CIM on the demo picks, and UC-5.2.39's weak DLP proxy.
+- `docs/data/CURSOR-PROMPT-outcomes.md` (new): the Cursor run that adds best-effort outcomes to about 1,150 Cisco use cases in UCL.
+- `docs/data/AUTHORING-OUTCOMES.md`: schema with `source`, `confidence` and `refs`.
+- `docs/design/FABRIC.md`, `docs/HANDOVER.md` (the `oc` key), AGENTS.md and `.cursor/rules` updated.
+
+### Found on live data
+- **UC-17.2.3** is a Secure Firewall use case with a pure Cisco ASA search, but it names the **Palo Alto Networks Add-on** (Splunkbase 2757) as its collector. Logged in DATA-FIXES.
+- `cimModels` is empty for all three demo top picks.
+
+### Size
+- Main JS grew from 18.6 to about 23 KB gzipped. Lazy-loading the map is in the backlog.
+
+---
+
+## v0.1.0 · Iteration 01 · Live data to your first three (2026-11-02)
+
+The first working version, end to end on live catalog 8.26.0.
+
+### Added
+- **Stack:**
+  - Vite 7, Preact 10 with signals, TypeScript (strict);
+  - a Web Worker that fetches and parses `uc-thin.json`;
+  - lazy-loaded marked and DOMPurify;
+  - self-hosted Inter and JetBrains Mono.
+- **Catalog client:** reads the open catalog's public API live. Nothing is copied into the repo (D-006). Abbreviated detail keys are mapped in one place (`src/core/catalog/detail.ts`).
+- **Cisco product taxonomy:** about 30 products grouped by domain, with models and sourcetype prefixes (`src/core/taxonomy/products.ts`).
+- **Recommender** (`src/core/recommend/`):
+  - **Safeguard:** a use case counts for a product only if it is tagged with one of the product's models *and* its search uses one of the product's sourcetypes.
+  - **Scoring:** goal match, criticality, maturity fit, difficulty fit, what it unlocks, and `vendorFocus`, a penalty for searches that use a competing vendor's sourcetypes (D-016).
+  - **Ordering:** product diversity, ties broken by shared sourcetype then id, and prerequisites pulled forward.
+- **Guided start:**
+  - domain tabs, product search, and product tiles with live counts;
+  - goal and maturity choices, and a sticky action bar.
+- **Plan screen:**
+  - three cards with plain-language text and three "Up next" rows;
+  - a note on how many tagged use cases the safeguard skipped.
+- **Detail pane:**
+  - "Why this first" (reasons and feed);
+  - "Data you need" (add-on, sourcetype, fields);
+  - SPL and accelerated SPL tabs with copy;
+  - "How to implement";
+  - folds for false positives, visualization, detailed implementation and references.
+- **App shell:** top bar, History API router that respects a sub-path, and a `/dev` gallery of UI primitives.
+- **Guard script** that fails the commit if catalog content is committed. Bundle-size report.
+
+### Tests
+- 14 unit tests on synthetic data, and 6 contract tests against the live API.
+- E2E (Node + Playwright library):
+  - Meraki + ISE + Secure Firewall → three cards → SPL → copy;
+  - no Palo Alto or Fortinet sourcetypes in the top three;
+  - each catalog file fetched once, and by the Worker;
+  - main-thread heap under 60 MB, no console errors, no overflow at 390 px.
+
+### Measurements
+- Initial JS 18.6 KB gzipped.
+- Shell visible in about 150–250 ms.
+- Results painted 68–129 ms after click.
+
+### Decisions
+- D-001 to D-017. See `docs/decisions/DECISIONS.md`.

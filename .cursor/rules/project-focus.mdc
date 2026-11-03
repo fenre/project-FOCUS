@@ -1,0 +1,16 @@
+---
+description: Project FOCUS rules for every agent session
+alwaysApply: true
+---
+Read `AGENTS.md`, `docs/HANDOVER.md` and the current `docs/iterations/ITERATION-NN.md` before changing code.
+
+- Never commit catalog data: no fixtures, snapshots or build-time downloads of use case content. Fetch at runtime from https://fenre.github.io/splunk-monitoring-use-cases/. Run `scripts/check-no-catalog-copy.mjs`.
+- Never invent use cases, counts or add-on names. Outcomes: best-effort placeholders allowed, marked `ai-best-effort` (D-021).
+- Log data problems in docs/data/DATA-FIXES.md, one line each (D-020).
+- Three visible, three locked on the guided flow.
+- Standalone: no Cloud Control branding, Assistant or AI Canvas.
+- Dark only. Colors, radii, spacing and type come from `src/styles/tokens.css` only.
+- `src/core/` imports no Preact and no DOM.
+- Parse `uc-thin.json` only in the Worker.
+- Update `docs/` in the same commit as the change. Append decisions to `docs/decisions/DECISIONS.md`.
+- Out-of-scope ideas go to `docs/iterations/BACKLOG.md`.

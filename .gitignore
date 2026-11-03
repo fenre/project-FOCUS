@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-subpath/
+coverage/
+test-results/
+*.log
+.DS_Store
