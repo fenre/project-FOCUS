@@ -5,3 +5,7 @@ coverage/
 test-results/
 *.log
 .DS_Store
+
+# Session logs are private and stay local (D-026)
+docs/sessions/*
+!docs/sessions/README.md
