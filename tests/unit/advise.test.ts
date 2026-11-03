@@ -79,3 +79,14 @@ describe('valueFor (D-033)', () => {
     ).toBe('draft');
   });
 });
+
+describe('plan link (iteration 07)', () => {
+  it('round-trips inputs and rejects anything incomplete or unknown', async () => {
+    const { encodeInputs, decodeInputs } = await import('../../src/core/advise/link');
+    const i = { productIds: ['catalyst_sw', 'meraki'], goal: 'run' as const, maturity: 'new' as const };
+    expect(decodeInputs(encodeInputs(i))).toEqual(i);
+    expect(decodeInputs('p=meraki&g=nope&m=new')).toBeNull();
+    expect(decodeInputs('g=run&m=new')).toBeNull();
+    expect(decodeInputs('p=<script>&g=run&m=new')).toBeNull();
+  });
+});

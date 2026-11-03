@@ -238,3 +238,11 @@ Don't rewrite old entries. Add a new one that supersedes them.
   - **replaced, not extended,** when real data arrives.
 - They describe the *type* of value (e.g. Availability → "Fewer outages that stop people working"), never a specific claim or a number.
 - Updates AGENTS.md rule 2.
+
+### D-034 · A plan has a link; progress stays in the browser
+- **Date:** 2026-11-03 · **By:** Claude (iteration 07, under D-031 and D-033) · **Status:** Accepted
+- The plan's inputs live in the URL: `/plan?p=<products>&g=<goal>&m=<maturity>`. Opening or reloading that link makes the same plan. Unknown or malformed values are ignored, never guessed.
+- "Copy link to this plan" puts that URL on the clipboard.
+- "Done" per step is saved in `localStorage`, keyed by the plan link, and only there. No accounts, no server. If storage is blocked, the plan still works; progress just isn't remembered.
+- "Ready to start?" at the end of the plan is placeholder hand-off copy (no partner link) until the owners decide who the customer goes to next.
+- Not in the URL: which view (Plan, Map, Details) is open. KISS: the link is for the plan, not the screen.
