@@ -1,0 +1,224 @@
+#!/usr/bin/env node
+// End-to-end check against the LIVE catalog (ITERATION-01 definition of done #2, #3, #6, #7, #9).
+// Usage: npm run build && npm run test:e2e   (or: node tests/e2e/run.mjs --dist dist-subpath --base /focus/)
+// Writes screenshots to docs/iterations/screens/ when --screens is passed.
+
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright';
+
+const args = process.argv.slice(2);
+const opt = (name, def) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : def;
+};
+const DIST = opt('--dist', 'dist');
+const BASE = opt('--base', '/');
+const PORT = Number(opt('--port', '4317'));
+const SCREENS = args.includes('--screens');
+const origin = `http://localhost:${PORT}`;
+const appUrl = origin + BASE;
+
+function assert(cond, msg) {
+  if (!cond) throw new Error('ASSERTION FAILED: ' + msg);
+  console.log('  ok  ' + msg);
+}
+
+const server = spawn(
+  'npx',
+  ['vite', 'preview', '--outDir', DIST, '--base', BASE, '--port', String(PORT), '--strictPort'],
+  {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    detached: true, // own process group, so the whole npx → vite tree can be stopped
+  },
+);
+await new Promise((resolve, reject) => {
+  const t = setTimeout(() => reject(new Error('preview server did not start')), 20_000);
+  server.stdout.on('data', (d) => {
+    if (String(d).includes('localhost')) {
+      clearTimeout(t);
+      resolve();
+    }
+  });
+});
+
+const browser = await chromium.launch();
+let failed = false;
+try {
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  const page = await ctx.newPage();
+  const catalogRequests = [];
+  ctx.on('request', (req) => {
+    const u = req.url();
+    if (u.includes('/api/v1/') || u.includes('/uc/UC-')) catalogRequests.push({ url: u });
+  });
+  const consoleErrors = [];
+  page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
+  page.on('pageerror', (e) => consoleErrors.push(String(e)));
+
+  console.log(`\nE2E against ${appUrl}`);
+  const t0 = Date.now();
+  await page.goto(appUrl);
+  await page.getByRole('heading', { name: 'Where should you start?' }).waitFor();
+  const shellMs = Date.now() - t0;
+  const countsVisibleEarly = await page.locator('.tile__count--pending').count();
+  assert(countsVisibleEarly > 0 || shellMs < 5000, `shell rendered in ${shellMs} ms before catalog data`);
+
+  await page.getByText(/Catalog \d+\.\d+/).waitFor({ timeout: 60_000 });
+  await page.locator('.tile__count:not(.tile__count--pending)').first().waitFor({ timeout: 60_000 });
+  const tReady = Date.now() - t0;
+  console.log(`  ..  catalog ready in the UI after ${tReady} ms`);
+
+  // Select Meraki (Networking), ISE and Secure Firewall (Security)
+  await page.getByRole('button', { name: /^Meraki/ }).click();
+  await page.getByRole('tab', { name: /^Security/ }).click();
+  await page.getByRole('button', { name: /^Identity Services Engine/ }).click();
+  await page.getByRole('button', { name: /^Secure Firewall/ }).click();
+  await page.getByRole('button', { name: /Catch threats/ }).click();
+  await page.getByRole('button', { name: /New to Splunk/ }).click();
+  const cta = page.getByRole('button', { name: /Show my first three/ });
+  assert(await cta.isEnabled(), 'CTA enabled after picking products and a goal');
+  if (SCREENS) {
+    mkdirSync('docs/iterations/screens', { recursive: true });
+    await page.screenshot({ path: 'docs/iterations/screens/iter-01-guided-start.png', fullPage: true });
+  }
+  const tClick = Date.now();
+  await cta.click();
+  await page.locator('.reccard').first().waitFor({ timeout: 30_000 });
+  const resultsMs = Date.now() - tClick;
+  console.log(`  ..  results painted ${resultsMs} ms after click`);
+
+  const ids = await page.locator('.reccard__id').allTextContents();
+  assert(ids.length === 3, `three recommendations shown (${ids.join(', ')})`);
+  await page.locator('.datatable').waitFor({ timeout: 30_000 });
+  assert(
+    (await page.locator('.datatable').innerText()).includes('Sourcetype'),
+    '"Data you need" shows the sourcetype',
+  );
+  const alsoRows = await page.locator('.upnext__row').count();
+  assert(alsoRows >= 3 && alsoRows <= 9, `"Also relevant" lists ranks 4+ (${alsoRows} rows)`);
+  const row4 = await page.locator('.upnext__row').first().getAttribute('data-uc');
+  await page.locator('.upnext__row').first().click();
+  await page.locator(`article.detail[data-uc="${row4}"]`).waitFor();
+  assert(true, `clicking #4 opens its detail (UC-${row4})`);
+  if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-03-list.png', fullPage: true });
+  await page.locator('.reccard').first().click();
+
+  // Detail with SPL
+  await page.locator('pre.spl').waitFor({ timeout: 30_000 });
+  const spl = await page.locator('pre.spl').innerText();
+  assert(/sourcetype/i.test(spl), 'first detail shows SPL from the catalog');
+  assert(!/pan:|fgt/.test(spl), 'first recommendation SPL is not Palo Alto or Fortinet');
+  await page.getByRole('button', { name: /^Copy$/ }).click();
+  await page.getByRole('button', { name: /^Copied$/ }).waitFor({ timeout: 3000 });
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  assert(clip.trim() === spl.trim(), 'copy puts the SPL on the clipboard');
+
+  // Check every top-3 SPL for competing vendors
+  for (let i = 0; i < 3; i++) {
+    await page.locator('.reccard').nth(i).click();
+    await page.locator('pre.spl').waitFor();
+    const s = await page.locator('pre.spl').innerText();
+    assert(!/sourcetype="?(pan:|fgt)/.test(s), `recommendation ${i + 1} SPL has no pan:/fgt sourcetype`);
+  }
+  await page.locator('.reccard').first().click();
+  await page.locator('details.fold').first().locator('summary').click();
+  await page.waitForTimeout(400);
+  if (SCREENS) await page.screenshot({ path: 'docs/iterations/screens/iter-01-plan.png', fullPage: true });
+
+  // The fabric: three threads, one bundled hop, side panel
+  await page.getByRole('tab', { name: 'Map' }).click();
+  await page.locator('.fabric').waitFor();
+  const ucBricks = await page.locator('.brick--uc').count();
+  assert(ucBricks >= 3 && ucBricks <= 12, `map fills the screen with ${ucBricks} use case threads (3–12)`);
+  const gapBricks = await page.locator('.brick--gap').count();
+  assert(gapBricks >= 3, `gap bricks shown for data the catalog lacks (${gapBricks})`);
+  if (SCREENS)
+    await page.screenshot({ path: 'docs/iterations/screens/iter-02-map-simple.png', fullPage: true });
+  await page.locator('.brick--st').first().click();
+  await page.locator('.brick--bundle').waitFor({ timeout: 5000 });
+  const bundles = await page.locator('.brick--bundle').count();
+  assert(bundles === 1, 'selecting a feed adds exactly one bundled "+N more" brick');
+  const bundleText = await page.locator('.brick--bundle .brick__label').innerText();
+  assert(/^\+\d+ more/.test(bundleText), `bundle reads "${bundleText}"`);
+  const panelStat = await page.locator('.mpanel__stat').innerText();
+  assert(
+    /\d+ use cases in the catalog run on it/.test(panelStat),
+    `side panel: ${panelStat.replace(/\s+/g, ' ')}`,
+  );
+  const dimmed = await page.locator('.brick--dim').count();
+  assert(dimmed > 0, 'bricks off the selected thread are dimmed');
+  if (SCREENS)
+    await page.screenshot({ path: 'docs/iterations/screens/iter-02-map-focus.png', fullPage: true });
+  await page.getByRole('button', { name: 'Detailed' }).click();
+  const cols = await page.locator('.fabric__col').count();
+  assert(cols === 7, 'detailed view has seven columns');
+  const ucDetailed = await page.locator('.brick--uc').count();
+  assert(ucDetailed >= 3 && ucDetailed <= 8, `detailed view draws ${ucDetailed} threads (3–8)`);
+  if (SCREENS)
+    await page.screenshot({ path: 'docs/iterations/screens/iter-02-map-detailed.png', fullPage: true });
+  await page.keyboard.press('Escape');
+  const lastUc = page.locator('.brick--uc').last();
+  const lastId = (await lastUc.getAttribute('data-node')).replace('uc:', '');
+  await lastUc.click();
+  await page.getByRole('button', { name: 'Open details' }).click();
+  await page.locator(`article.detail[data-uc="${lastId}"]`).waitFor();
+  assert(true, '"Open details" on any thread returns to the list with that use case selected');
+  await page.getByRole('button', { name: 'See it on the map' }).click();
+  await page.locator('.brick--focus').waitFor();
+  assert(
+    (await page.locator('.brick--focus.brick--uc').count()) === 1,
+    '"See it on the map" opens the map with that thread selected',
+  );
+  await page.getByRole('tab', { name: 'List' }).click();
+  await page.getByRole('tab', { name: 'Map' }).click();
+  await page.locator('.fabric').waitFor();
+  await page.getByRole('tab', { name: 'Map' }).click();
+  await page.locator('.fabric').waitFor();
+
+  // Network: each big catalog file fetched once, from the Worker
+  const count = (frag) => catalogRequests.filter((r) => r.url.includes(frag)).length;
+  assert(count('uc-thin.json') === 1, 'uc-thin.json fetched exactly once');
+  // Worker fetches do not show up in the main document's resource timing; main-thread fetches do.
+  const mainThreadThin = await page.evaluate(
+    () => performance.getEntriesByType('resource').filter((e) => e.name.includes('uc-thin.json')).length,
+  );
+  assert(mainThreadThin === 0, 'uc-thin.json was not fetched on the main thread (fetched by the Worker)');
+  assert(count('sourcetype-index.json') === 1, 'sourcetype-index.json fetched exactly once');
+  assert(count('manifest.json') === 1, 'manifest.json fetched exactly once');
+
+  // Main thread never parsed the big file: the page's JS heap stays small
+  const heapMb = await page.evaluate(() =>
+    performance.memory ? performance.memory.usedJSHeapSize / 1048576 : -1,
+  );
+  if (heapMb > 0)
+    assert(heapMb < 60, `main-thread JS heap ${heapMb.toFixed(1)} MB (uc-thin not parsed here)`);
+
+  assert(
+    consoleErrors.length === 0,
+    `no console errors${consoleErrors.length ? ': ' + consoleErrors.join(' | ') : ''}`,
+  );
+
+  // Narrow screen sanity
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  assert(!overflow, 'no horizontal scroll at phone width');
+
+  console.log(
+    `\nRESULT ${ids.join(', ')} | shell ${shellMs} ms | catalog ready ${tReady} ms | results ${resultsMs} ms\n`,
+  );
+} catch (e) {
+  failed = true;
+  console.error(e);
+} finally {
+  await browser.close();
+  try {
+    process.kill(-server.pid, 'SIGTERM');
+  } catch {
+    server.kill();
+  }
+}
+process.exit(failed ? 1 : 0);

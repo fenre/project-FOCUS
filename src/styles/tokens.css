@@ -1,0 +1,80 @@
+/* Design tokens: the ONLY file with raw color values (AGENTS.md rule 5, D-011).
+   Source: Cloud Control colors sampled by the Use-Case Graph project. See docs/design/VISUAL-SYSTEM.md.
+   Replace values with Cisco Magnetic tokens if they become available; keep the names. */
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #0a1017;
+  --panel: #131a24;
+  --nested: #172029;
+  --row: #1a232c;
+  --deep: #0f1521;
+  --code: #04070c;
+  --line: #1f2630;
+  --line-strong: #2a3340;
+  --line-stronger: #3a4351;
+
+  /* text */
+  --ink: #ecf0f5;
+  --body: #d3d8df;
+  --muted: #a3abb5;
+  --dim: #858c96; /* 12 px and up only */
+  --faint: #6e7784; /* decorative only, never body text */
+
+  /* meaning: blue = clickable, cyan = state, no green, amber = gaps */
+  --accent: #649ef5;
+  --accent-soft: #8fbcff;
+  --accent-tint: rgba(100, 158, 245, 0.1);
+  --accent-tint-strong: rgba(100, 158, 245, 0.18);
+  --on-accent: #04070c;
+  --signal: #07b6fe;
+  --healthy: #01c0d3;
+  --critical: #fa5762;
+  --critical-tint: #482a2d;
+  --warning: #f0c243;
+  --warning-tint: #35301c;
+
+  /* page glow, the Cloud Control background feel */
+  --glow: radial-gradient(
+    120% 70% at 55% 115%,
+    rgba(96, 62, 176, 0.3) 0%,
+    rgba(40, 30, 80, 0.14) 45%,
+    rgba(10, 16, 23, 0) 72%
+  );
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.55);
+
+  /* shape */
+  --r-ctl: 8px;
+  --r-card: 10px;
+  --r-panel: 12px;
+  --r-pill: 999px;
+
+  /* type */
+  --font-ui: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-17: 17px;
+  --fs-20: 20px;
+  --fs-28: 28px;
+  --fs-44: 44px;
+
+  /* spacing, 4-point grid */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 28px;
+  --s-9: 36px;
+
+  /* layout */
+  --topbar-h: 56px;
+  --content-narrow: 920px;
+}

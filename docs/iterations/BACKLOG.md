@@ -1,0 +1,23 @@
+# Backlog
+
+Ideas and work not in the current iteration. Rough order, top first.
+
+1. **Iteration 4: speed and memory.** (Moved from 2 by D-018, then from 3 by iteration 03.) Service Worker and IndexedDB cache by catalog version, prefetch detail on hover, View Transitions, keyboard shortcuts (`/`, `j`/`k`, `Esc`, `?`), and URL state for shareable plans.
+2. **Iteration 5: plan state.** "Mark as started" and "Mark as live" (localStorage), unlocking the next one, the My plan screen, "Copy plan link" and "Copy as AI prompt".
+3. ~~The map, Simple and Detailed views~~: shipped in iteration 02 (D-018).
+4. **Map follow-ups:** open the "+N more" bundle as a filtered list; pan and zoom on phones; a URL for a focused brick; lazy-load the map chunk (main bundle grew from 18.6 to ~23 KB gzipped).
+5. Catalog view: a searchable table styled like the Cloud Control Inventory table.
+6. Empty state for zero-coverage products, with "Request coverage" links.
+7. Trust grade on use cases, once the catalog exposes `status` in the thin index (G-6).
+8. A "Start from an outcome" entry point, once outcomes exist (G-1).
+9. Use `splVariants[]` when the open catalog ships it (D-014). Pick the variant for the selected product.
+10. Remove the sourcetype safeguard once the catalog's Cisco tag audit passes in CI.
+11. Lighthouse CI with the budgets from `HANDOVER.md` section 8.
+12. **Catalog quality in the top three:** UC-5.2.39 (Meraki "DLP") ranks #1 in the demo scenario but describes itself as a weak proxy. Either fix the record upstream (lower criticality, or rewrite it), or let trust grades (G-6) demote it. Collect more examples like this during review.
+13. **Results under 100 ms cold:** one cold run took 116–129 ms from click to cards. Pre-computing the recommendation while the user is still choosing (debounced) would make it instant. Iteration 2.
+14. **Move e2e to `@playwright/test`** if the team prefers its runner and report (ADR-0001).
+15. **Add-on sanity in the fabric:** the Detailed map shows UC-17.2.3 (Secure Firewall, Cisco ASA search) collected with the *Palo Alto Networks Add-on* (Splunkbase 2757). Same root cause as G-10: the record's primary add-on is the other vendor's. Fix upstream with the tag rewrite (D-014).
+16. **Second CIM model:** the fabric shows only a use case's first `cimModels` entry. Show "+1" when there are more.
+17. ~~**Should the list grow like the map?**~~ Done in iteration 03: same ranked set in both. The map shows up to 12 ranked use cases (D-022); the list still shows 3 + 3. Decide whether the list follows, or stays the short "start here" view.
+18. **Row order vs. rank:** the map groups rows by product and feed, so #1 isn't always on top. Consider a subtle rank marker or "sort by rank" toggle if users miss it.
+19. **Plan state replaces "locked":** iteration 03 removed the fake "Unlocks when step 1 is live" lock, since progress isn't tracked yet. Bring the idea back with real plan state (iteration 5).
