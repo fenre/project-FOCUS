@@ -23,3 +23,9 @@ Ideas and work not in the current iteration. Rough order, top first.
 19. **Plan state replaces "locked":** iteration 03 removed the fake "Unlocks when step 1 is live" lock, since progress isn't tracked yet. Bring the idea back with real plan state (iteration 5).
 20. **Paged use case → detail inside FOCUS.** Paged use cases (D-027) outside your ranked set link out to the open catalog. Better: open their detail (SPL, data you need) in FOCUS, with "Add to my map".
 21. **Paging by add-on in Simple view:** Simple view has no add-on column, so an add-on bundle has no brick to hang "+N more" on. Previous/Next in the bar still work.
+22. **From the graph UX research** (`references/GRAPH-UX-RESEARCH.md`), in order:
+    - supernode chooser and facet strip;
+    - combos by subcategory, with a stable layout;
+    - hover preview, `+`/`-` depth and a breadcrumb;
+    - search as an entry point;
+    - a coverage matrix overview, then perspectives.
