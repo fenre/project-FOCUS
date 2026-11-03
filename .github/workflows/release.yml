@@ -1,0 +1,65 @@
+# One release per iteration (docs/iterations/README.md).
+# When a commit on main carries a package.json version that has no tag yet, this workflow
+# tags it (vX.Y.Z and iter-NN) and publishes a GitHub release whose notes are the matching
+# CHANGELOG.md section, with that iteration's screenshots attached.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [package.json, CHANGELOG.md]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: v
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          ITER=$(printf "%02d" "$(echo "$VERSION" | cut -d. -f2)")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "iter=$ITER" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tag and publish release
+        if: steps.v.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          ITER: ${{ steps.v.outputs.iter }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # First release ever: include every earlier CHANGELOG section and all screenshots.
+          if [ -z "$(git tag -l 'v*')" ]; then FIRST=--all; else FIRST=; fi
+
+          TITLE=$(node scripts/release-notes.mjs "$VERSION" title)
+          node scripts/release-notes.mjs "$VERSION" notes $FIRST > notes.md
+
+          git tag -a "iter-$ITER" -m "Iteration $ITER" 2>/dev/null || true
+          git push origin "iter-$ITER" || true
+
+          if [ -n "$FIRST" ]; then
+            SHOTS=$(ls docs/iterations/screens/iter-*.png 2>/dev/null || true)
+          else
+            SHOTS=$(ls docs/iterations/screens/iter-$ITER-*.png 2>/dev/null || true)
+          fi
+
+          gh release create "v$VERSION" $SHOTS \
+            --target "$GITHUB_SHA" \
+            --title "$TITLE" \
+            --notes-file notes.md
