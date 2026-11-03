@@ -1,9 +1,7 @@
-# Sessions
+# Sessions (local only)
 
-Exported transcripts of the Claude sessions that designed and built Project FOCUS. Read these for the *why* behind decisions when DECISIONS.md is too terse.
+Session logs are **private and stay on the owner's machine** (D-026). Everything in this folder except this README is git-ignored.
 
-| File | Covers |
-|---|---|
-| `2026-11-03-claude-session-01.md` | Naming, design, mockup, iterations 01–03, release v0.3.0, release automation, GitHub Pages. Part 1 is the compaction summary (every user message verbatim); part 2 is verbatim. |
-
-New sessions are added as `YYYY-MM-DD-<tool>-session-NN.md` (rule: AGENTS.md, "Session log"). Export script for Claude sessions: `scripts/export-claude-session.py`.
+- One file per session: `YYYY-MM-DD-<tool>-session-NN.md`, written during the session.
+- Claude cloud sessions: `python3 scripts/export-claude-session.py <session.jsonl> <out.md> --session-url <url>`. Write the file here; don't commit it.
+- Claude Code and Cursor read them from this folder on the local machine.

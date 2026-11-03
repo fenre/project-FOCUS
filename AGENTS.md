@@ -6,7 +6,7 @@ You are working on **Project FOCUS**: a standalone, dark-mode web app that recom
 1. `docs/HANDOVER.md`: what to build, the data contract, the recommender, stack and layout.
 2. `docs/decisions/DECISIONS.md`: why things are the way they are.
 3. The current iteration file in `docs/iterations/`.
-4. For history and the reasoning behind decisions: `docs/sessions/` (exported Claude session transcripts).
+4. For history and the reasoning behind decisions: `docs/sessions/` (session logs; local only, not in git).
 
 ## Hard rules
 1. **Never commit catalog data.** Use case content is fetched at runtime from `https://fenre.github.io/splunk-monitoring-use-cases/`. No fixtures, snapshots or build-time downloads of catalog content. Tests use the live API or obviously synthetic data. `scripts/check-no-catalog-copy.mjs` must pass.
@@ -27,4 +27,4 @@ Fredrik's standing rule: **everything done in a session is written to `docs/sess
 - One file per session: `docs/sessions/YYYY-MM-DD-<tool>-session-NN.md`. Keep it updated during the session, not only at the end.
 - Claude cloud sessions: `python3 scripts/export-claude-session.py <session.jsonl> <out.md> --session-url <url>`.
 - Other tools (Cursor, Claude Code): write a short log by hand: what was asked, what was decided, what changed (files, commits, PRs), what is open.
-- Add the file to the table in `docs/sessions/README.md` and commit it with the work.
+- **Never commit session logs.** They are private and stay local: `docs/sessions/*` is git-ignored (D-026).
