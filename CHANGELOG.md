@@ -6,6 +6,41 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
+## v0.3.3 · Iteration 03 fix · "+N more" pages through the map (2026-11-03)
+
+Fredrik's call: the bundled use cases belong on the map, not in a side list. Clicking "+N more" now folds your threads away and draws the next use cases through the same brick, as many as fit, and so on.
+
+### Changed
+- **"+N more" pages the map (D-027).** This replaces v0.3.2's side-panel list:
+  - Your threads fold into one line at the top: "Your N use cases are folded · show them".
+  - The map draws the next use cases that run through the selected brick (product, feed or add-on) as full threads: product → feed → use case → outcome.
+  - As many as fit. One row is kept for the next "+N more".
+  - "+N more" at the bottom goes to the next page. Previous/Next in the paging bar do the same.
+  - The bar says where you are, e.g. "Running on meraki: 7–12 of 32".
+  - "show them", or `Esc`, unfolds your own threads and keeps the source brick selected.
+- **In the side panel,** a paged use case that isn't in your ranked set offers "Open in catalog" instead of "Open details".
+- The bundle brick reads "use cases · click to show", and "use cases · next page" while paging.
+
+### Added
+- **Worker `neighbors` returns full thread data per use case** (product, busiest feed for that product, CIM models, difficulty):
+  - It prefers the products you selected.
+  - It asks for up to 500.
+- `src/core/map/paging.ts` (`pageOf`), with a unit test. `ThreadInput.tag` overrides the use case brick's second line ("UC-5.2.19 · 2 of 32").
+
+### Removed
+- The v0.3.2 side-panel list for "+N more" (`BundlePanel`).
+
+### Tests
+- Unit: 26.
+- E2E covers paging on catalog 8.26.0:
+  - the paging bar reads "1–6 of 32";
+  - your threads are folded;
+  - the source stays selected;
+  - "+N more" goes to page 2 ("7–12 of 32");
+  - unfolding brings your threads back.
+
+---
+
 ## v0.3.2 · Iteration 03 fix · "+N more" lists its use cases (2026-11-03)
 
 Clicking the "+N more" brick used to clear the selection: the map snapped back to no selection, as if it had jumped to another product. Fredrik reported it from the live site. Now it does what it says.

@@ -2,7 +2,7 @@
 // The map never draws these as edges: it shows a count and the top few (design/FABRIC.md).
 
 import type { CatalogIndex } from '../catalog/index';
-import type { Criticality, ThinUseCase, Wave } from '../catalog/types';
+import type { Criticality, Difficulty, ThinUseCase, Wave } from '../catalog/types';
 import { candidatesForProduct, compareIds } from '../recommend/engine';
 import { EXCLUDED_CATEGORY_PREFIXES } from '../recommend/weights';
 import type { Product } from '../taxonomy/products';
@@ -17,6 +17,12 @@ export interface NeighborItem {
   title: string;
   criticality: Criticality;
   wave: Wave;
+  difficulty: Difficulty;
+  /** The Cisco product this use case belongs to, preferring the user's selection. */
+  productId?: string;
+  /** The feed to draw it through: the queried sourcetype, or the busiest one for its product. */
+  feed?: { sourcetype: string; count: number };
+  cimModels: string[];
 }
 
 export interface NeighborResult {
@@ -39,6 +45,7 @@ export function neighbors(
   products: ReadonlyMap<string, Product>,
   exclude: string[] = [],
   limit = 3,
+  preferProducts: string[] = [],
 ): NeighborResult {
   let ids: string[] = [];
   if (q.kind === 'product') {
@@ -68,10 +75,41 @@ export function neighbors(
         (WAVE_ORDER[a.wave] ?? 3) - (WAVE_ORDER[b.wave] ?? 3) ||
         compareIds(a.id, b.id),
     );
+  const prefer = [...preferProducts, ...products.keys()];
+  const productFor = (uc: ThinUseCase): Product | undefined => {
+    if (q.kind === 'product') return products.get(q.productId);
+    for (const pid of prefer) {
+      const p = products.get(pid);
+      if (p && p.models.some((m) => uc.equipmentModels.includes(m))) return p;
+    }
+    return undefined;
+  };
+  const feedFor = (uc: ThinUseCase, prod?: Product) => {
+    const count = (st: string) => index.ucsBySourcetype.get(st.toLowerCase())?.length ?? 0;
+    if (q.kind === 'sourcetype') return { sourcetype: q.sourcetype, count: count(q.sourcetype) };
+    const sts = index.sourcetypesByUc.get(uc.id) ?? [];
+    const own = prod
+      ? sts.filter((st) => prod.sourcetypePrefixes.some((pre) => st.toLowerCase().startsWith(pre)))
+      : [];
+    const pick = (own.length ? own : sts)
+      .slice()
+      .sort((a, b) => count(b) - count(a) || a.localeCompare(b))[0];
+    return pick ? { sourcetype: pick, count: count(pick) } : undefined;
+  };
   return {
     total: ids.length,
-    top: items
-      .slice(0, limit)
-      .map((uc) => ({ id: uc.id, title: uc.title, criticality: uc.criticality, wave: uc.wave })),
+    top: items.slice(0, limit).map((uc) => {
+      const prod = productFor(uc);
+      return {
+        id: uc.id,
+        title: uc.title,
+        criticality: uc.criticality,
+        wave: uc.wave,
+        difficulty: uc.difficulty,
+        productId: prod?.id,
+        feed: feedFor(uc, prod),
+        cimModels: uc.cimModels ?? [],
+      };
+    }),
   };
 }
