@@ -17,6 +17,8 @@ export interface ThreadInput {
   cimModels: string[];
   /** Rank in the recommendation (0 = best). Rows may be grouped differently; labels use this. */
   rank?: number;
+  /** Overrides the use case brick's second line (used when paging a bundle). */
+  tag?: string;
   /** From the detail record's `oc` field. `draft` = AI best effort, not yet from the Business Value team. */
   outcome?: { statement: string; draft: boolean };
 }
@@ -108,7 +110,7 @@ const MIN_GAP_ROWS = 0.8;
 
 export function buildFabric(
   threadsIn: ThreadInput[],
-  opts: { depth: Depth; showGaps: boolean; bundle?: { from: string; count: number } },
+  opts: { depth: Depth; showGaps: boolean; bundle?: { from: string; count: number; sub?: string } },
 ): Fabric {
   const threads = threadsIn.slice(0, MAX_THREADS);
   const cols = COLUMNS[opts.depth];
@@ -184,9 +186,10 @@ export function buildFabric(
         'uc',
         'uc',
         th.ucTitle,
-        (th.rank ?? t) < 3
-          ? `UC-${th.ucId} · step ${(th.rank ?? t) + 1}`
-          : `UC-${th.ucId} · #${(th.rank ?? t) + 1}`,
+        th.tag ??
+          ((th.rank ?? t) < 3
+            ? `UC-${th.ucId} · step ${(th.rank ?? t) + 1}`
+            : `UC-${th.ucId} · #${(th.rank ?? t) + 1}`),
         false,
         t,
       ),
@@ -239,7 +242,7 @@ export function buildFabric(
       kind: 'bundle',
       col: 'uc',
       label: `+${opts.bundle.count} more`,
-      sub: 'use cases · click to list',
+      sub: opts.bundle.sub ?? 'use cases · click to show',
       gap: false,
       shared: false,
       threads: [],

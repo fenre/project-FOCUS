@@ -179,13 +179,14 @@ export const mapFocusRequest = signal<string | null>(null);
 export async function requestNeighbors(
   query: NeighborQuery,
   exclude: string[],
-  limit = 50,
+  limit = 500,
+  preferProducts: string[] = [],
 ): Promise<NeighborResult | null> {
   await whenCatalogReady();
   const requestId = nextRequest++;
   const msg = await new Promise<FromWorker>((resolve) => {
     pending.set(requestId, resolve);
-    post({ type: 'neighbors', requestId, query, exclude, limit });
+    post({ type: 'neighbors', requestId, query, exclude, limit, preferProducts });
   });
   return msg.type === 'neighbors' ? msg.result : null;
 }
