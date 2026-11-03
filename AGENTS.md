@@ -21,3 +21,10 @@ You are working on **Project FOCUS**: a standalone, dark-mode web app that recom
 9. **Docs are part of the work.** Update `docs/` in the same commit as the change. New decisions are appended to `DECISIONS.md`, never rewritten.
 10. **Stay in scope.** Out-of-scope ideas go to `docs/iterations/BACKLOG.md`.
 11. When the spec is wrong or impossible: log it, pick the least surprising option, continue, and report it.
+
+## Session log (every session, every tool)
+Fredrik's standing rule: **everything done in a session is written to `docs/sessions/`**, so Claude Code and Cursor can read it later.
+- One file per session: `docs/sessions/YYYY-MM-DD-<tool>-session-NN.md`. Keep it updated during the session, not only at the end.
+- Claude cloud sessions: `python3 scripts/export-claude-session.py <session.jsonl> <out.md> --session-url <url>`.
+- Other tools (Cursor, Claude Code): write a short log by hand: what was asked, what was decided, what changed (files, commits, PRs), what is open.
+- Add the file to the table in `docs/sessions/README.md` and commit it with the work.
