@@ -12,10 +12,10 @@ Project FOCUS is built in small, shippable steps. Each one ends with something y
 
 ### How a release ships
 1. Bump `package.json` to `0.NN.0` and write the `## v0.NN.0 · Iteration NN · <goal>` section in `CHANGELOG.md`.
-2. Commit on a branch `release/v0.NN.0`, open a pull request, and merge it to `main` once the `check` job is green (and, when branch protection asks for it, an owner has approved; D-042). (Claude sessions can't push to `main` or create tags and releases directly; the PR path works.)
+2. Commit on a branch `release/v0.NN.0`, open a pull request, and merge it to `main` once the `check` job is green (D-042). (Claude sessions can't push to `main` or create tags and releases directly; the PR path works.)
 3. `.github/workflows/release.yml` sees the new version on `main`, creates the tags `v0.NN.0` and `iter-NN`, and publishes the release from `scripts/release-notes.mjs`.
 4. Locally: `git fetch && git reset origin/main` to line your folder up with GitHub (no files change).
-- **The owners review** before the next iteration starts.
+- **Fredrik reviews in chat** before the next iteration starts (single developer, no PR approvals; D-042).
 
 ## Log
 

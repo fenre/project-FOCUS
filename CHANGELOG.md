@@ -11,7 +11,7 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 ### CI
 - **Merge gate:** a new **CI** workflow runs on every pull request to `main`. Its job `check` runs the guard, lint, typecheck and unit tests (`npm run check`), the build and the size budget, before the merge instead of after it in Pages (D-042).
 - **Nightly:** a new **Nightly** workflow (job `live-catalog`) runs the contract tests and the e2e scenarios against the live catalog every day and on demand. A failure opens one issue, or comments on the open one; the next green run closes it.
-- Recommended branch protection for `main` (`check` required, 1 approval) is in `docs/HANDOVER.md` section 10b, for Fredrik to apply.
+- Single developer: Fredrik reviews in chat, no PR approvals. One optional setting, requiring `check` on `main`, is in `docs/HANDOVER.md` section 10b.
 
 ### Decisions
 - **D-042:** a merge gate on pull requests and a nightly run against the live catalog.
