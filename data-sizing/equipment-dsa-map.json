@@ -1,0 +1,342 @@
+{
+  "$comment": "Equipment slug -> data-sizing source ids, as published in data/equipment-app-map.json of fenre/splunk-monitoring-use-cases at commit 3293edf29333cdde681c67cea2fbec244cd1d8d7 (generated from mapping.js plus the generator's fallback table).",
+  "entries": {
+    "activemq": [
+      "dsa_it_middleware"
+    ],
+    "alibaba": [
+      "dsa_it_cloud_iaas"
+    ],
+    "ansible": [
+      "dsa_it_config_mgmt"
+    ],
+    "apache": [
+      "dsa_it_webserver"
+    ],
+    "apc_dc": [
+      "proto_snmp"
+    ],
+    "aranet": [
+      "ot_iot_sensor",
+      "ot_env_sensor"
+    ],
+    "argocd": [
+      "dsa_it_cicd"
+    ],
+    "asterisk": [
+      "dsa_it_telephone",
+      "dsa_it_voip"
+    ],
+    "aws": [
+      "dsa_it_cloud_iaas",
+      "dsa_it_cloud_paas"
+    ],
+    "azure": [
+      "dsa_it_cloud_iaas",
+      "dsa_it_cloud_paas"
+    ],
+    "beyondtrust": [
+      "dsa_it_pam"
+    ],
+    "broadcom_symantec": [
+      "it_proxy",
+      "dsa_sec_dlp"
+    ],
+    "cassandra": [
+      "dsa_it_database"
+    ],
+    "cctv": [
+      "sec_physical"
+    ],
+    "ceph": [
+      "dsa_it_storage"
+    ],
+    "checkpoint": [
+      "sec_ngfw_paloalto"
+    ],
+    "citrix": [
+      "dsa_net_loadbalancer"
+    ],
+    "claroty": [
+      "sec_ids_claroty",
+      "dsa_ot_firewall",
+      "dsa_ot_asset_mgmt"
+    ],
+    "clickhouse": [
+      "dsa_it_database"
+    ],
+    "cloudflare": [
+      "dsa_net_ddos",
+      "dsa_it_webserver"
+    ],
+    "commvault": [
+      "it_backup"
+    ],
+    "controlm": [
+      "dsa_biz_batch",
+      "dsa_biz_transaction"
+    ],
+    "crowdstrike": [
+      "sec_edr"
+    ],
+    "cyberark": [
+      "dsa_it_pam"
+    ],
+    "defender": [
+      "sec_edr"
+    ],
+    "dell_emc": [
+      "dsa_it_storage"
+    ],
+    "docker": [
+      "dsa_it_cloud_iaas"
+    ],
+    "dragos": [
+      "sec_ids_dragos",
+      "dsa_ot_firewall"
+    ],
+    "elasticsearch": [
+      "dsa_it_database"
+    ],
+    "envoy": [
+      "dsa_it_webserver"
+    ],
+    "exchange": [
+      "it_email"
+    ],
+    "f5": [
+      "dsa_sec_waf",
+      "dsa_net_loadbalancer"
+    ],
+    "forcepoint": [
+      "it_proxy",
+      "dsa_sec_dlp"
+    ],
+    "fortinet": [
+      "sec_ngfw_fortinet"
+    ],
+    "gcp": [
+      "dsa_it_cloud_iaas",
+      "dsa_it_cloud_paas"
+    ],
+    "github": [
+      "dsa_it_cicd"
+    ],
+    "gitlab": [
+      "dsa_it_cicd"
+    ],
+    "grafana": [
+      "dsa_it_apm"
+    ],
+    "guardicore": [
+      "dsa_sec_ndr"
+    ],
+    "haproxy": [
+      "dsa_net_loadbalancer"
+    ],
+    "hardware_bmc": [
+      "proto_snmp"
+    ],
+    "hashicorp": [
+      "dsa_it_config_mgmt"
+    ],
+    "hyperv": [
+      "it_vmware"
+    ],
+    "iis": [
+      "dsa_it_webserver"
+    ],
+    "infoblox": [
+      "it_dns",
+      "it_dhcp",
+      "dsa_net_ldap"
+    ],
+    "jboss": [
+      "dsa_it_appserver"
+    ],
+    "jenkins": [
+      "dsa_it_cicd"
+    ],
+    "jira": [
+      "dsa_it_cicd"
+    ],
+    "kafka": [
+      "dsa_it_middleware"
+    ],
+    "kubernetes": [
+      "dsa_it_cloud_iaas"
+    ],
+    "linux": [
+      "it_linux"
+    ],
+    "log_pipeline": [
+      "dsa_it_splunk_internal"
+    ],
+    "m365": [
+      "dsa_it_office365",
+      "dsa_it_cloud_saas"
+    ],
+    "macos": [
+      "it_linux"
+    ],
+    "memcached": [
+      "dsa_it_appserver"
+    ],
+    "modbus": [
+      "ot_plc_modbus",
+      "proto_modbus"
+    ],
+    "mongodb": [
+      "dsa_it_database"
+    ],
+    "mqtt": [
+      "ot_mqtt",
+      "proto_mqtt",
+      "proto_sparkplug"
+    ],
+    "mssql": [
+      "dsa_it_database"
+    ],
+    "mysql": [
+      "dsa_it_database"
+    ],
+    "netapp": [
+      "dsa_it_storage"
+    ],
+    "netflow": [
+      "net_netflow"
+    ],
+    "netskope": [
+      "it_proxy"
+    ],
+    "nginx": [
+      "dsa_it_webserver"
+    ],
+    "nozomi": [
+      "sec_ids_nozomi",
+      "dsa_ot_firewall"
+    ],
+    "nsx": [
+      "net_switch"
+    ],
+    "nutanix": [
+      "it_vmware"
+    ],
+    "okta": [
+      "dsa_it_sso"
+    ],
+    "opcua": [
+      "ot_plc_opcua",
+      "proto_opcua"
+    ],
+    "openshift": [
+      "dsa_it_cloud_iaas"
+    ],
+    "openstack": [
+      "dsa_it_cloud_iaas"
+    ],
+    "opentelemetry": [
+      "dsa_it_apm",
+      "dsa_biz_apm"
+    ],
+    "oracle": [
+      "dsa_it_database"
+    ],
+    "ovirt": [
+      "it_linux"
+    ],
+    "pagerduty": [
+      "dsa_sec_soar"
+    ],
+    "paloalto": [
+      "sec_ngfw_paloalto"
+    ],
+    "phpfpm": [
+      "dsa_it_appserver"
+    ],
+    "postgresql": [
+      "dsa_it_database"
+    ],
+    "prometheus": [
+      "dsa_it_apm"
+    ],
+    "proofpoint": [
+      "it_email"
+    ],
+    "proxmox": [
+      "it_linux"
+    ],
+    "pure_storage": [
+      "dsa_it_storage"
+    ],
+    "qualys": [
+      "dsa_sec_vuln_mgmt"
+    ],
+    "rabbitmq": [
+      "dsa_it_middleware",
+      "proto_amqp"
+    ],
+    "redis": [
+      "dsa_it_database"
+    ],
+    "servicenow": [
+      "dsa_sec_asset_identity"
+    ],
+    "sharepoint": [
+      "dsa_it_office365"
+    ],
+    "snmp": [
+      "proto_snmp"
+    ],
+    "snowflake": [
+      "dsa_it_database"
+    ],
+    "sonicwall": [
+      "sec_ngfw_fortinet"
+    ],
+    "squid": [
+      "it_proxy"
+    ],
+    "suricata": [
+      "dsa_sec_ips_ids"
+    ],
+    "syslog": [
+      "it_linux",
+      "it_windows"
+    ],
+    "tenable": [
+      "dsa_sec_vuln_mgmt"
+    ],
+    "tomcat": [
+      "dsa_it_appserver"
+    ],
+    "traefik": [
+      "dsa_it_webserver"
+    ],
+    "truenas": [
+      "dsa_it_storage"
+    ],
+    "varnish": [
+      "dsa_it_webserver"
+    ],
+    "veeam": [
+      "it_backup"
+    ],
+    "vmware": [
+      "it_vmware"
+    ],
+    "vxrail": [
+      "it_vmware"
+    ],
+    "windows": [
+      "it_windows",
+      "it_windows_dc"
+    ],
+    "zookeeper": [
+      "dsa_it_middleware"
+    ],
+    "zscaler": [
+      "it_proxy"
+    ]
+  }
+}
