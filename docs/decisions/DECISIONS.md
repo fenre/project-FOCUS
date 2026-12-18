@@ -303,3 +303,12 @@ Don't rewrite old entries. Add a new one that supersedes them.
   - Graphistry details if it is ever used: whose account, hosted or self-hosted, and whether catalog data may go to that service.
 - **Not decided or changed here:** the export format and file list. The proposal is in the Project store's `internal/focus-navigation-plan.md` and becomes an ADR or HANDOVER section when the catalog side lands.
 - **Rules that still hold:** D-006 (no copy), D-039 (no dependence on loading the whole catalog in the browser), the 60 KB initial JS budget, dark only, tokens only, and `src/core/` pure.
+
+### D-042 · A merge gate on pull requests, and a nightly run against the live catalog
+- **Date:** 2026-12-18 · **By:** Cursor agent, from the project review (section 3, item 2) · **Status:** Accepted
+- **Why:** nothing stopped a bad merge. `npm run check` ran only in Pages, after the merge, and broke `main` three times on 3 November (LEARNINGS 9). Contract tests never ran in CI.
+- **The gate:** a new `CI` workflow (`.github/workflows/ci.yml`) runs on every pull request to `main`. Its one job, named **`check`**, runs `npm run check` (guard, lint, typecheck, unit tests), `npm run build` and `npm run size`. It does not touch the live catalog, so a catalog outage never blocks a merge. The job name is stable so it can be required: rename it only together with that setting.
+- **The nightly run:** `.github/workflows/nightly.yml`, job **`live-catalog`**, runs `test:contract` and the e2e scenarios against the live catalog every day at 04:00 UTC, and by hand (`workflow_dispatch`). On failure it opens one issue, "Nightly live-catalog check failed", or comments on it while it is open; the next green run closes it. It also runs on pull requests that change the workflow file, without touching issues.
+- **E2E stays as it is** (every PR and `main`, not required): it uses the live catalog, and an outage should not block merges (D-037's reasoning for Pages).
+- **Single developer** (Fredrik: "There will be no other developers or reviewers. This is a single developer project. Make it simple."): Fredrik reviews in chat, and pull requests need no approvals. The gate is CI, not a second person.
+- **One optional setting:** require the status check `check` on `main` (HANDOVER section 10b). It needs GitHub Pro on a private repo; without it, `check` still runs on every PR but doesn't block the merge.
