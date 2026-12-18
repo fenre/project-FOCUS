@@ -20,7 +20,7 @@ export interface CatalogState {
   version?: string;
   generatedAt?: string;
   apiVersion?: string;
-  counts?: Record<string, { count: number; excluded: number }>;
+  counts?: Record<string, { count: number }>;
   error?: string;
   timings?: { fetchMs: number; parseAndIndexMs: number };
 }

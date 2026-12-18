@@ -149,7 +149,7 @@ export function Plan() {
             {p.status === 'loading' || !result ? (
               <ListSkeleton />
             ) : top3.length === 0 ? (
-              <EmptyResult excluded={result.excludedCount} />
+              <EmptyResult />
             ) : (
               <>
                 <ol class="cards">
@@ -189,11 +189,6 @@ export function Plan() {
                       );
                     })}
                   </div>
-                )}
-                {result.excludedCount > 0 && (
-                  <p class="plan__excluded">
-                    {result.excludedCount} tagged use cases skipped: search not written for this product.
-                  </p>
                 )}
               </>
             )}
@@ -513,14 +508,11 @@ function DetailSkeleton({ title }: { title?: string }) {
   );
 }
 
-function EmptyResult({ excluded }: { excluded: number }) {
+function EmptyResult() {
   return (
     <div class="card empty">
       <h2>No use cases for this selection yet</h2>
-      <p>
-        The open FOCUS catalog has no use cases with searches written for these products
-        {excluded > 0 ? ` (${excluded} are tagged, but their searches target other products)` : ''}.
-      </p>
+      <p>The open FOCUS catalog has no use cases with searches written for these products.</p>
       <Button variant="outlined" onClick={() => navigate('start')}>
         Pick other products
       </Button>

@@ -4,7 +4,7 @@ import type { CatalogIndex } from '../catalog/index';
 import type { Criticality, Difficulty, ThinUseCase, Wave } from '../catalog/types';
 import type { Product } from '../taxonomy/products';
 import {
-  COMPETING_SOURCETYPE_PREFIXES,
+  OTHER_VENDOR_SOURCETYPE_PREFIXES,
   CRITICALITY,
   DIFFICULTY_FIT,
   ENABLES_MAX,
@@ -58,8 +58,6 @@ export interface Recommendation {
 export interface RecommendResult {
   catalogVersion: string;
   candidateCount: number;
-  /** Tagged for a selected product, but no search written for it (tag safeguard, D-014). */
-  excludedCount: number;
   top: Recommendation[];
   next: Recommendation[];
   /** Ranked after `next`, for views with room for more (the map). Up to RANKED_MAX in total. */
@@ -79,33 +77,21 @@ function matchingSourcetypes(index: CatalogIndex, ucId: string, product: Product
   return sts.filter((s) => product.sourcetypePrefixes.some((pre) => s.startsWith(pre)));
 }
 
-/** Use cases tagged for a product, split by the tag safeguard (HANDOVER.md section 6.2). */
-export function candidatesForProduct(
-  index: CatalogIndex,
-  product: Product,
-): { included: string[]; excluded: string[] } {
+/** Eligible use cases tagged with one of the product's models (HANDOVER.md section 6.2). */
+export function candidatesForProduct(index: CatalogIndex, product: Product): string[] {
   const tagged = new Set<string>();
   for (const m of product.models) for (const id of index.ucsByModel.get(m) ?? []) tagged.add(id);
-  const included: string[] = [];
-  const excluded: string[] = [];
-  for (const id of tagged) {
-    const uc = index.byId.get(id);
-    if (!uc || !isEligible(uc)) continue;
-    if (matchingSourcetypes(index, id, product).length > 0) included.push(id);
-    else excluded.push(id);
-  }
-  return { included: included.sort(compareIds), excluded: excluded.sort(compareIds) };
+  return [...tagged]
+    .filter((id) => {
+      const uc = index.byId.get(id);
+      return !!uc && isEligible(uc);
+    })
+    .sort(compareIds);
 }
 
-export function productCounts(
-  index: CatalogIndex,
-  products: Product[],
-): Record<string, { count: number; excluded: number }> {
-  const out: Record<string, { count: number; excluded: number }> = {};
-  for (const prod of products) {
-    const c = candidatesForProduct(index, prod);
-    out[prod.id] = { count: c.included.length, excluded: c.excluded.length };
-  }
+export function productCounts(index: CatalogIndex, products: Product[]): Record<string, { count: number }> {
+  const out: Record<string, { count: number }> = {};
+  for (const prod of products) out[prod.id] = { count: candidatesForProduct(index, prod).length };
   return out;
 }
 
@@ -121,9 +107,9 @@ export function compareIds(a: string, b: string): number {
   return 0;
 }
 
-function hasCompetingSourcetype(index: CatalogIndex, ucId: string): boolean {
+function readsOtherVendor(index: CatalogIndex, ucId: string): boolean {
   return (index.sourcetypesByUc.get(ucId) ?? []).some((s) =>
-    COMPETING_SOURCETYPE_PREFIXES.some((pre) => s.startsWith(pre)),
+    OTHER_VENDOR_SOURCETYPE_PREFIXES.some((pre) => s.startsWith(pre)),
   );
 }
 
@@ -158,7 +144,7 @@ function scoreOne(
     (WAVE_FIT[maturity][wave] ?? 0) +
     (DIFFICULTY_FIT[maturity][uc.difficulty] ?? 0) +
     Math.min(ENABLES_MAX, ENABLES_PER_UC * enablesCount) +
-    (hasCompetingSourcetype(index, uc.id) ? VENDOR_FOCUS_PENALTY : 0);
+    (readsOtherVendor(index, uc.id) ? VENDOR_FOCUS_PENALTY : 0);
 
   let feed: { sourcetype: string; count: number } | undefined;
   for (const s of matchingSourcetypes(index, uc.id, product)) {
@@ -181,13 +167,9 @@ function scoreOne(
 export function recommend(index: CatalogIndex, input: RecommendInput): RecommendResult {
   const progress = input.progress ?? {};
   const candidates = new Map<string, Product>();
-  const excluded = new Set<string>();
   for (const prod of input.products) {
-    const c = candidatesForProduct(index, prod);
-    for (const id of c.included) if (!candidates.has(id)) candidates.set(id, prod);
-    for (const id of c.excluded) excluded.add(id);
+    for (const id of candidatesForProduct(index, prod)) if (!candidates.has(id)) candidates.set(id, prod);
   }
-  for (const id of candidates.keys()) excluded.delete(id);
 
   // Reverse prerequisites within the candidate set.
   const enabledBy = new Map<string, number>();
@@ -297,7 +279,6 @@ export function recommend(index: CatalogIndex, input: RecommendInput): Recommend
   return {
     catalogVersion: index.version,
     candidateCount: candidates.size,
-    excludedCount: excluded.size,
     top: ordered.slice(0, VISIBLE).map(toRec),
     next: ordered.slice(VISIBLE, VISIBLE + LOCKED).map(toRec),
     more: ordered.slice(VISIBLE + LOCKED, want).map(toRec),
@@ -319,8 +300,7 @@ export function scoredCandidates(index: CatalogIndex, input: RecommendInput): Sc
   const progress = input.progress ?? {};
   const candidates = new Map<string, Product>();
   for (const prod of input.products) {
-    for (const id of candidatesForProduct(index, prod).included)
-      if (!candidates.has(id)) candidates.set(id, prod);
+    for (const id of candidatesForProduct(index, prod)) if (!candidates.has(id)) candidates.set(id, prod);
   }
   const enabledBy = new Map<string, number>();
   for (const id of candidates.keys()) {

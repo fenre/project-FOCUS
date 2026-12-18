@@ -29,6 +29,6 @@ Project FOCUS is built in small, shippable steps. Each one ends with something y
 | 06 | Why it's worth it: business and operational value per step (placeholders until UCL fills them), folded phases, Map split | ✅ Done 2026-11-03 |
 | 07 | A plan he can take with him: plan link, copy link, done per step, next-step box | ✅ Done 2026-11-03 |
 | 08 | Quality bar: e2e scenarios, axe, budgets in the page, E2E in CI (caching and snapshots out, D-037) | ✅ Done 2026-11-03 |
-| 09 | To be decided by the owners | |
+| 09 | Catalog 9.0.0 catch-up: every Cisco tag mapped, catalog tags trusted (safeguard removed, D-043) | In review 2026-12-18 |
 
 Plan and reasoning: `PLAN-05-08.md`.

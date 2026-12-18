@@ -2,33 +2,31 @@ import { describe, expect, it } from 'vitest';
 import { candidatesForProduct, recommend } from '../../src/core/recommend/engine';
 import { FW, NAC, WIFI, makeIndex, uc } from './fixtures';
 
-describe('tag safeguard (HANDOVER 6.2, D-014)', () => {
-  it('excludes a use case tagged for the product whose only sourcetype is another vendor', () => {
+describe('candidates (HANDOVER 6.2, D-043)', () => {
+  it('trusts the catalog tag: a tagged use case is a candidate whatever sourcetype it reads', () => {
     const index = makeIndex(
       [
         uc('1.1.1', { equipmentModels: ['cisco_firepower'] }),
         uc('1.1.2', { equipmentModels: ['cisco_firepower'] }),
+        uc('1.1.3', { equipmentModels: ['paloalto_pan_firewall'] }),
       ],
-      { 'pan:threat': ['1.1.1'], 'cisco:asa': ['1.1.2'] },
+      { 'cisco:sfw:estreamer': ['1.1.1'], 'cisco:asa': ['1.1.2'], 'pan:threat': ['1.1.3'] },
     );
-    const c = candidatesForProduct(index, FW);
-    expect(c.included).toEqual(['1.1.2']);
-    expect(c.excluded).toEqual(['1.1.1']);
+    expect(candidatesForProduct(index, FW)).toEqual(['1.1.1', '1.1.2']);
     const r = recommend(index, { products: [FW], goal: 'threats', maturity: 'new' });
-    expect(r.top.map((x) => x.id)).toEqual(['1.1.2']);
-    expect(r.excludedCount).toBe(1);
+    expect(r.candidateCount).toBe(2);
   });
 
   it('excludes use cases with an empty wave', () => {
     const index = makeIndex([uc('2.1.1', { equipmentModels: ['cisco_asa'], wave: '' })], {
       'cisco:asa': ['2.1.1'],
     });
-    expect(candidatesForProduct(index, FW).included).toEqual([]);
+    expect(candidatesForProduct(index, FW)).toEqual([]);
   });
 
   it('excludes category 25 (personal and hobby)', () => {
     const index = makeIndex([uc('25.1.1', { equipmentModels: ['cisco_asa'] })], { 'cisco:asa': ['25.1.1'] });
-    expect(candidatesForProduct(index, FW).included).toEqual([]);
+    expect(candidatesForProduct(index, FW)).toEqual([]);
   });
 });
 

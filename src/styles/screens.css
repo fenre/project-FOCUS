@@ -325,10 +325,6 @@
   border-left: 1px solid var(--line);
   padding-left: var(--s-7);
 }
-.plan__excluded {
-  font-size: var(--fs-12);
-  color: var(--dim);
-}
 .cards {
   list-style: none;
   margin: 0;

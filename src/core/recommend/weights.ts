@@ -39,9 +39,10 @@ export const DIFFICULTY_FIT: Record<Maturity, Record<Difficulty, number>> = {
 export const ENABLES_PER_UC = 2;
 export const ENABLES_MAX = 10;
 
-// D-016: Cisco-specific searches first. Applied on sourcetypes only, never on equipmentModels.
+// D-016: searches written for the product the customer chose rank first. These are other vendors' sourcetypes,
+// right for their own customers but not in a plan for Cisco equipment. Applied on sourcetypes only, never on equipmentModels.
 export const VENDOR_FOCUS_PENALTY = -40;
-export const COMPETING_SOURCETYPE_PREFIXES: readonly string[] = [
+export const OTHER_VENDOR_SOURCETYPE_PREFIXES: readonly string[] = [
   'pan:',
   'fgt',
   'fortigate',

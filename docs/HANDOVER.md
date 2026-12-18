@@ -36,7 +36,9 @@ An **open-source (MIT), standalone, dark-mode web app** (D-044). A user picks th
 | Tests | Vitest (unit), Playwright (e2e), contract tests against the live API |
 | Lint | ESLint + Prettier, with a boundary rule: `src/core/**` imports no Preact or DOM |
 
-## 4. Data contract (verified against catalog 8.26.0, 2026-11-02)
+## 4. Data contract (verified against catalog 8.26.0, 2026-11-02; re-checked against 9.0.0, 2026-12-18)
+
+9.0.0 adds fields FOCUS doesn't read yet: `variantModels[]` and `gf[]` in `uc-thin.json`, and `qv` (SPL variants) in detail records. The assessment is in BACKLOG 30.
 
 Base: `https://fenre.github.io/splunk-monitoring-use-cases`. It sends a CORS header allowing any origin, `cache-control: max-age=600`, ETags, and supports gzip. Define the base once, in `src/core/catalog/config.ts`, overridable by `VITE_CATALOG_BASE`.
 
@@ -44,7 +46,7 @@ Base: `https://fenre.github.io/splunk-monitoring-use-cases`. It sends a CORS hea
 |---|---|---|
 | `/api/v1/manifest.json` | 1 KB | Version (`catalogueVersion`), counts, `status`, endpoint paths. Fetch on every start. |
 | `/api/v1/recommender/uc-thin.json` | 1.0 MB (15 MB raw) | All use cases, compact. **Parse in the Worker.** |
-| `/api/v1/recommender/sourcetype-index.json` | 94 KB | `sourcetypes: { "<sourcetype>": ["<uc id>", …] }`. Used for the tag safeguard and the map. |
+| `/api/v1/recommender/sourcetype-index.json` | 94 KB | `sourcetypes: { "<sourcetype>": ["<uc id>", …] }`. Used for the feed column, `vendorFocus` and the map. |
 | `/uc/UC-{id}/index.json` | ~4 KB each | Full detail for one use case. Fetch on demand and prefetch on hover. |
 | `/uc/UC-{id}/` | HTML | "Open in catalog" link |
 | `/schemas/uc.schema.json` | | Schema. Detail records declare `/schemas/v2/…`, which returns 404 (gap G-8). |
@@ -80,44 +82,50 @@ A missing field means the section is hidden. Never crash on a missing field.
 
 ## 5. Cisco product taxonomy (`src/core/taxonomy/products.ts`)
 
-This is configuration, not catalog content, so it's allowed in the repo. Each product has `id`, `label`, `sublabel`, `domain`, `group`, `models[]` (catalog `equipmentModels` tags) and `sourcetypePrefixes[]` (for the safeguard in section 6.2).
+This is configuration, not catalog content, so it's allowed in the repo. Each product has `id`, `label`, `sublabel`, `domain`, `group`, `models[]` (catalog `equipmentModels` tags) and `sourcetypePrefixes[]` (which of a use case's sourcetypes is the product's feed, for the map and the "feed powers N" reason).
 
 | Domain | Group | id | Label | models | sourcetypePrefixes |
 |---|---|---|---|---|---|
-| networking | Campus and branch | `catalyst_sw` | Catalyst switches | `cisco_ios` | `cisco:ios`, `cisco:iosxe` |
-| | | `catalyst_wl` | Catalyst wireless | `cisco_wlc` | `cisco:wlc`, `cisco:ewc` |
-| | | `catalyst_center` | Catalyst Center | `cisco_catalyst_center` | `cisco:dnac`, `cisco:catalyst` |
-| | | `meraki` | Meraki | `cisco_meraki` | `meraki` |
-| | | `sdwan` | Catalyst SD-WAN | `cisco_sdwan` | `cisco:sdwan`, `cisco:vmanage` |
-| | | `routers` | Routers | `cisco_ios` | `cisco:ios`, `cisco:iosxe`, `cisco:xr` |
-| | Data center | `nexus` | Nexus and ACI | `cisco_nexus`, `cisco_aci` | `cisco:nxos`, `cisco:nexus`, `cisco:mds`, `nxos:`, `cisco:aci`, `cisco:apic`, `cisco:ndfc`, `cisco:ndi` |
-| | | `nexus_dashboard` | Nexus Dashboard | — | — |
-| | | `hyperfabric` | Nexus Hyperfabric | — | — |
-| | Industrial and IoT | `industrial` | Industrial Ethernet | — | — |
-| | | `spaces` | Cisco Spaces | `cisco_spaces` | `cisco:spaces` |
-| security | Network security | `firewall` | Secure Firewall | `cisco_firepower`, `cisco_asa` | `cisco:ftd`, `cisco:firepower`, `cisco:asa`, `cisco:sfw`, `cisco:estreamer` |
-| | | `secure_workload` | Secure Workload | — | — |
-| | | `hypershield` | Hypershield | — | — |
-| | Identity and access | `ise` | Identity Services Engine | `cisco_ise` | `cisco:ise` |
-| | | `duo` | Duo | — | `duo:` |
-| | | `secure_access` | Secure Access | — | — |
-| | | `umbrella` | Umbrella | — | `cisco:umbrella` |
-| | Detection and response | `xdr` | XDR | — | — |
-| | | `secure_endpoint` | Secure Endpoint | — | — |
-| | | `secure_email` | Secure Email | — | — |
-| | | `sna` | Secure Network Analytics | — | — |
-| | | `ai_defense` | AI Defense | — | — |
-| | OT security | `cyber_vision` | Cyber Vision | `cisco_cyber_vision` | `cisco:cybervision` |
+| networking | Campus and branch | `catalyst_sw` | Catalyst switches | `cisco_ios` | `cisco:ios`, `cisco:iosxe`, `cisco:xe`, `cisco:telemetry`, `switch_cisco` |
+|  |  | `catalyst_wl` | Catalyst wireless | `cisco_wlc` | `cisco:wlc`, `cisco:ewc` |
+|  |  | `catalyst_center` | Catalyst Center | `cisco_catalyst_center` | `cisco:dnac`, `cisco:catalyst`, `cisco:catc` |
+|  |  | `meraki` | Meraki | `cisco_meraki` | `meraki`, `cisco:meraki` |
+|  |  | `sdwan` | Catalyst SD-WAN | `cisco_sdwan` | `cisco:sdwan`, `cisco:vmanage`, `cisco:viptela` |
+|  |  | `routers` | Routers | `cisco_ios` | `cisco:ios`, `cisco:iosxe`, `cisco:xe`, `cisco:xr`, `cisco:telemetry` |
+|  | Data center | `nexus` | Nexus and ACI | `cisco_nexus`, `cisco_aci` | `cisco:nxos`, `cisco:nx-os`, `cisco:nexus`, `cisco:mds`, `nxos:`, `cisco:aci`, `cisco:apic`, `cisco:dc:aci:`, `cisco:dc:nexus9k`, `cisco:dcnm`, `cisco:ndfc`, `cisco:ndi` |
+|  |  | `nexus_dashboard` | Nexus Dashboard | `cisco_ndo` | `cisco:ndo`, `cisco:mso`, `cisco:dc:mso:` |
+|  |  | `hyperfabric` | Nexus Hyperfabric | — | — |
+|  | Industrial and IoT | `industrial` | Industrial Ethernet | — | — |
+|  |  | `spaces` | Cisco Spaces | `cisco_spaces` | `cisco:spaces` |
+| security | Network security | `firewall` | Secure Firewall | `cisco_firepower`, `cisco_asa` | `cisco:ftd`, `cisco:firepower`, `cisco:fmc`, `cisco:asa`, `cisco:sfw`, `cisco:secure_firewall`, `cisco:estreamer`, `cisco:pix`, `cisco:fwsm` |
+|  |  | `secure_workload` | Secure Workload | `cisco_secure_workload` | `cisco:secure:workload` |
+|  |  | `multicloud_defense` | Multicloud Defense | `cisco_multicloud_defense` | `cisco:multicloud:defense` |
+|  |  | `isovalent` | Isovalent | `cisco_isovalent` | `cisco:isovalent` |
+|  |  | `hypershield` | Hypershield | — | — |
+|  | Identity and access | `ise` | Identity Services Engine | `cisco_ise` | `cisco:ise` |
+|  |  | `duo` | Duo | `cisco_duo`, `cisco_identity_intelligence` | `cisco:duo`, `duo:`, `cisco:cii` |
+|  |  | `secure_access` | Secure Access | `cisco_umbrella` | `cisco:secure_access:`, `cisco:cloud_security:` |
+|  |  | `umbrella` | Umbrella | `cisco_umbrella` | `cisco:umbrella:`, `cisco:cloud_security:`, `opendns:` |
+|  |  | `secure_client` | Secure Client | `cisco_secure_client` | `cisco:nvm:`, `cisco_anyconnect:` |
+|  | Detection and response | `xdr` | XDR | `cisco_xdr` | `cisco:xdr:` |
+|  |  | `secure_endpoint` | Secure Endpoint | `cisco_secure_endpoint`, `cisco_secure_malware_analytics` | `cisco:se`, `cisco:sma:` |
+|  |  | `secure_email` | Secure Email | `cisco_secure_email`, `cisco_email_threat_defense` | `cisco:esa`, `cisco:etd` |
+|  |  | `sna` | Secure Network Analytics | `cisco_secure_network_analytics` | `cisco:sna`, `stealthwatch:` |
+|  |  | `ai_defense` | AI Defense | `cisco_ai_defense` | `cisco:ai:defense` |
+|  | OT security | `cyber_vision` | Cyber Vision | `cisco_cyber_vision` | `cisco:cybervision`, `cisco:cyber_vision`, `cisco:cyber-vision` |
 | compute | Servers | `intersight` | Intersight | `cisco_intersight` | `cisco:intersight` |
-| | | `ucs` | UCS | `cisco_ucs` | `cisco:ucs`, `cisco:intersight` |
-| observability | Experience and applications | `thousandeyes` | ThousandEyes | `cisco_thousandeyes` | `cisco:thousandeyes`, `thousandeyes` |
-| | | `appdynamics` | AppDynamics | — | — |
+|  |  | `ucs` | UCS | `cisco_ucs` | `cisco:ucs`, `ucsm:`, `cisco:infraops`, `ta_cisco_ucs`, `cisco:intersight` |
+|  |  | `hyperflex` | HyperFlex | `cisco_hyperflex` | `cisco:hyperflex`, `hyperflex:` |
+| observability | Experience and applications | `thousandeyes` | ThousandEyes | `cisco_thousandeyes` | `cisco:thousandeyes`, `ciscothousandeyes:`, `thousandeyes` |
+|  |  | `appdynamics` | AppDynamics | — | — |
 | collaboration | Meetings and calling | `webex` | Webex | `cisco_webex` | `webex`, `wxcc`, `cisco:webex` |
-| | | `webex_cc` | Webex Contact Center | — | `wxcc` |
-| | | `ucm` | Unified CM | `cisco_ucm` | `cisco:ucm`, `cisco:cucm` |
-| | Devices | `webex_devices` | Webex devices | — | — |
+|  |  | `webex_cc` | Webex Contact Center | — | `wxcc` |
+|  |  | `ucm` | Unified CM | `cisco_ucm`, `cisco_unity`, `cisco_imp` | `cisco:ucm`, `cisco:cucm`, `cisco:cdr`, `cisco_cdr`, `cisco:voip:`, `ciscoucm:`, `cucm_cdr`, `cucm_cmr`, `cisco:unity`, `cisco:cuc`, `cisco:imp`, `cisco:cup` |
+|  | Devices | `webex_devices` | Webex devices | — | — |
 
 `—` means no catalog tag yet: the product shows "No use cases yet" (D-010). When the open catalog adds tags (G-5), only this table changes.
+
+**Rules for the table (D-043):** every `cisco_*` tag in the live catalog maps to a product, and a contract test fails otherwise. Prefixes copy the open catalog's evidence globs for each model (`tools/build/enrichment.py` in UCL). A product never takes a broad tag it only shares: Catalyst wireless with `cisco_ios` would list every IOS use case as wireless (BACKLOG 31). Checked against 9.0.0: 35 tags.
 
 ## 6. Recommendation engine (`src/core/recommend/`)
 
@@ -126,12 +134,10 @@ It's pure, deterministic and explainable. The same inputs always give the same t
 ### 6.1 Inputs
 `{ productIds[], goal: 'run'|'threats'|'audit', maturity: 'new'|'some'|'mature', progress: { [ucId]: 'started'|'live' } }`
 
-### 6.2 Candidates, with the tag safeguard (D-014)
-A use case is a candidate for a selected product only if **both** hold:
-1. `equipmentModels ∩ product.models ≠ ∅`;
-2. at least one of its sourcetypes (from `sourcetype-index`) starts with one of `product.sourcetypePrefixes`.
+### 6.2 Candidates (D-043)
+A use case is a candidate for a selected product when `equipmentModels ∩ product.models ≠ ∅`. FOCUS trusts the open catalog's tag: since UCL #156 and #171 a model tag needs evidence in the search, and an audit enforces it in CI.
 
-**Why:** the catalog currently has Cisco tags on use cases whose SPL targets other vendors (see `data/CISCO-TAG-AUDIT.md`). Count the excluded use cases and expose the number: "N tagged use cases skipped: search not written for this product". **Remove rule 2 only when the open catalog's tag audit passes in CI.**
+*History:* until iteration 09 a second rule (the tag safeguard, D-014) also required a sourcetype matching `product.sourcetypePrefixes`, and the plan said "N tagged use cases skipped". Fredrik removed it on 2026-12-18 (D-043). The measurements are in `data/SAFEGUARD-REVIEW.md`. `sourcetypePrefixes` still pick the feed shown for a use case.
 
 Also exclude: an empty `wave`, and category 25 (personal and hobby).
 
@@ -145,7 +151,7 @@ difficultyFit = new:{beginner:10,intermediate:5,advanced:-5,expert:-15}
                 some:{beginner:5,intermediate:10,advanced:0,expert:-5}
                 mature:{beginner:0,intermediate:5,advanced:10,expert:5}
 enables       = min(10, 2 × number of candidates listing this UC in prerequisiteUseCases)
-vendorFocus   = -40 if any of the UC's sourcetypes starts with a competing vendor prefix
+vendorFocus   = -40 if any of the UC's sourcetypes starts with another vendor's prefix (SPL for a different product than the one chosen)
                 (pan:, fgt, fortigate, juniper, junos, arista, checkpoint, cp_log, nozomi, claroty, aruba, f5:, zscaler, netskope)
 score = sum
 GOAL_TYPES: run = Availability, Performance, Fault, Capacity, Reliability, Operations, Resilience
@@ -153,9 +159,9 @@ GOAL_TYPES: run = Availability, Performance, Fault, Capacity, Reliability, Opera
             audit = Compliance, Audit, Configuration, Change, Governance, Inventory
 ```
 
-**Why `vendorFocus`:** many multi-vendor use cases pass the safeguard on one Cisco sourcetype while their main search targets another vendor. UC-5.2.3, for example, has `cisco:firepower:alert` indexed, but its SPL searches `pan:threat`. The penalty keeps Cisco-specific searches first (D-016). Penalize only on sourcetypes, never on `equipmentModels`: UC-17.2.3 is tagged Palo Alto and Fortinet too, but its SPL is pure `cisco:asa`.
+**Why `vendorFocus`:** a multi-vendor use case can be tagged for the chosen product while its main search reads another vendor's data. UC-5.2.3, for example, has `cisco:firepower:alert` indexed, but its SPL searches `pan:threat`. That SPL is right for a Palo Alto customer and wrong in a plan for a Cisco firewall, so the penalty ranks searches for the chosen product first (D-016). Penalize only on sourcetypes, never on `equipmentModels`: UC-17.2.3 is tagged Palo Alto and Fortinet too, but its SPL is pure `cisco:asa`.
 
-**Verified 2026-11-02 against 8.26.0.** Meraki + ISE + Secure Firewall, Catch threats, New to Splunk gives top 3 = **5.2.39, 17.2.3, 5.4.8**, and next 3 = 5.8.15, 5.1.39, 5.2.21. No `pan:` or `fgt` sourcetype appears.
+**Verified 2026-12-18 against 9.0.0.** Meraki + ISE + Secure Firewall, Catch threats, New to Splunk gives top 3 = **5.8.15, 17.2.3, 5.4.8**, and next 3 = 5.1.39, 5.2.21, 5.2.22. No `pan:` or `fgt` sourcetype appears. 331 candidates (255 while the safeguard ran; the top three didn't change when it was removed, D-043). *(8.26.0, 2026-11-02: 5.2.39, 17.2.3, 5.4.8. UC-5.2.39 left when upstream lowered it to medium, DATA-FIXES #3.)*
 
 ### 6.4 Ordering
 1. **Product diversity:** with 2 or more products, pick the best of each product round-robin, then fill by score.

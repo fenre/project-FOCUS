@@ -24,6 +24,36 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 - **D-042:** a merge gate on pull requests and a nightly run against the live catalog.
 - **D-044:** Project FOCUS is open source (MIT) and public. Supersedes the Cisco-ownership and private-repo parts of D-001, D-004, D-011, D-019, D-021 and D-023.
 
+### Iteration 09 · Catalog 9.0.0 catch-up (2026-12-18)
+The plan matches the open catalog again. Duo and Umbrella said "no checks written yet" when the catalog had 23 and 15.
+
+#### Fixed
+- **Every Cisco tag in catalog 9.0.0 maps to a product** (D-043): 18 new tags. Duo (24), Umbrella and Secure Access (15 each), XDR, Secure Endpoint, Secure Email, Secure Network Analytics, AI Defense, Secure Workload and Nexus Dashboard now have use cases.
+- **New products:** Secure Client, Isovalent, Multicloud Defense and HyperFlex.
+- **Unified CM: 5 → 20 use cases**, now including Unity Connection and IM and Presence. The catalog moved CUCM searches to `cucm_cdr` and `cucm_cmr`.
+- **Prefixes follow the catalog's evidence lists.** Duo's `duo:` and Umbrella's `cisco:umbrella` never matched real data.
+
+#### Changed
+- **FOCUS trusts the catalog's tags** (D-043, Fredrik's call). The sourcetype safeguard and the "N tagged use cases skipped" line are gone, because the catalog now tags from search evidence and checks it in CI.
+  - Secure Firewall goes from 47 to 120 use cases, Secure Client from 2 to 31, and Isovalent from 3 to 16.
+  - The demo top three is unchanged.
+  - `vendorFocus` still ranks searches for another vendor's product down.
+
+#### Known gap
+- **Five Secure Firewall use cases now reach plans with Palo Alto or Fortinet SPL** (5.2.2, 5.2.13, 5.2.14, 5.2.17, 5.20.83). Their Cisco version is a draft variant FOCUS doesn't show yet. UC-5.2.2 is in phase 1 of every `audit`-goal plan with Secure Firewall. See `docs/data/SAFEGUARD-REVIEW.md` and BACKLOG 30a.
+
+#### Not changed
+- **Catalyst wireless shows 1 use case** (22.51.12, tagged `cisco_wlc` upstream). The C9800 searches are tagged Cisco IOS upstream, and taking that tag would list all 178 IOS use cases as wireless. The fix is upstream (DATA-FIXES #6).
+
+#### Tests
+- Contract: fails when the catalog has a Cisco tag that no product maps. The demo top three is pinned to 9.0.0 (5.8.15, 17.2.3, 5.4.8).
+- E2E (79 checks) and contract tests are green against 9.0.0.
+
+#### Docs
+- `docs/iterations/ITERATION-09.md`, `docs/data/SAFEGUARD-REVIEW.md`.
+- `DATA-FIXES.md` has a "Fixed upstream" column, and the `CISCO-TAG-AUDIT.md` status is updated.
+- BACKLOG 9, 10 (closed), 30 (`variantModels`, `qv`, `gf`) and 31; HANDOVER §4–6.
+
 ---
 
 ## v0.8.0 · Iteration 08 · The quality bar (2026-11-03)
