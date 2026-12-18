@@ -215,9 +215,26 @@ tests/  unit/  e2e/  contract/
 scripts/check-no-catalog-copy.mjs
 ```
 
-## 10b. Hosting
+## 10b. Hosting and CI
 
 Public GitHub Pages: https://fenre.github.io/project-FOCUS/ (D-023). Workflow: `.github/workflows/pages.yml`. Releases: `.github/workflows/release.yml`.
+
+CI (D-041):
+
+| Workflow | Job (check name) | When | What | Required |
+|---|---|---|---|---|
+| `ci.yml` (CI) | `check` | every pull request to `main` | `npm run check` (guard, lint, typecheck, unit), `npm run build`, `npm run size` | **yes** |
+| `e2e.yml` (E2E) | `e2e` | every pull request, `main` | build, size, e2e scenarios against the live catalog | no (catalog outage must not block merges) |
+| `nightly.yml` (Nightly) | `live-catalog` | daily 04:00 UTC, by hand, PRs that change it | `test:contract` and e2e against the live catalog; opens or updates the issue "Nightly live-catalog check failed", closes it when green | no |
+| `pages.yml` (Pages) | `build`, `deploy` | push to `main` | `npm run check` again, build, size, deploy | — |
+
+**Branch protection for `main`** (recommended; Fredrik applies it in Settings → Branches → Add classic branch protection rule, pattern `main`):
+- Require a pull request before merging: **on**, required approvals: **1**, dismiss stale approvals when new commits are pushed: **on**.
+- Require status checks to pass before merging: **on**, require branches to be up to date: **on**, required check: **`check`** (GitHub Actions). Not `e2e` or `live-catalog`.
+- Do not allow bypassing the above settings: **on**. All PRs are opened as `fenre`, the admin, so a bypass would skip the gate for every PR.
+- Allow force pushes: **off**. Allow deletions: **off**.
+- Before turning on approvals, give Simon Write access: an author can't approve their own PR. If one approval is too slow, set approvals to 0, keep `check` required, and record in a new decision that review happens in chat.
+- The repo is private on a personal account: branch protection there needs GitHub Pro (or an organization on Team).
 
 ## 11. Iterations
 
