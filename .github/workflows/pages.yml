@@ -1,5 +1,5 @@
 # Builds the app and publishes it to GitHub Pages on every push to main.
-# Site: https://fenre.github.io/project-FOCUS/  (public, even though the repo is private).
+# Site: https://fenre.github.io/project-FOCUS/  (public).
 # One-time setup: Settings → Pages → Source: "GitHub Actions".
 name: Pages
 

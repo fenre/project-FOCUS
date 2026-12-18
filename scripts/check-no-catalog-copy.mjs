@@ -5,7 +5,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 
 const ALLOW_URL = [/^src\/core\/catalog\/config\.ts$/, /^docs\//, /^tests\/contract\//, /^tests\/e2e\//, /^README\.md$/, /^AGENTS\.md$/, /^\.cursor\//];
-const EXEMPT = [/^design\/mockup\//, /^docs\//, /^scripts\/check-no-catalog-copy\.mjs$/, /^package-lock\.json$/];
+const EXEMPT = [/^docs\//, /^scripts\/check-no-catalog-copy\.mjs$/, /^package-lock\.json$/];
 const MAX_JSON = 50 * 1024;
 
 function listFiles() {

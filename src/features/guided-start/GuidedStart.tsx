@@ -102,7 +102,7 @@ export function GuidedStart() {
           <h2 id="s1">What equipment do you have?</h2>
           <label class="searchfield">
             <Icon name="search" size={16} />
-            <span class="visually-hidden">Search Cisco products</span>
+            <span class="visually-hidden">Search products</span>
             <input
               type="search"
               placeholder="Search all products"
@@ -138,7 +138,7 @@ export function GuidedStart() {
               </div>
             </div>
           ))}
-          {q && groups.length === 0 && <p class="muted">No Cisco product matches that search.</p>}
+          {q && groups.length === 0 && <p class="muted">No product matches that search.</p>}
         </div>
       </section>
 

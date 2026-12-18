@@ -287,20 +287,20 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - **For UCL this means** the build must scale with the number of use cases. GitHub Pages documents a 1 GB limit per published site and a 10-minute deploy timeout; the local `dist/` for 16,717 use cases is already 1.6 GB, and one build takes about 161 s. That is tracked as Todoist tasks in UCL, not here.
 
 ### D-040 · Explore: seller navigation of the catalog, a second mode in FOCUS
-- **Date:** 2026-12-18 · **By:** Fredrik · **Status:** Accepted (decision only; no feature code, no iteration scheduled). Refines D-019 and D-031 (who the user is); amends HANDOVER section 1 ("not a catalog browser").
+- **Date:** 2026-12-18 · **By:** Fredrik · **Status:** Accepted (decision only; no feature code, no iteration scheduled). Refines D-019 and D-031 (who the user is); amends HANDOVER section 1 ("not a catalog browser"). Written before D-044 and reconciled with it.
 - **Context:** Splunk and Cisco sales people need a fast way to navigate the whole catalog (16.7k use cases) by business value, business area, user group, sourcetype, vendor product and relationships. That navigation tool belongs in FOCUS. The catalog repo stays the data source and the data pipeline.
 - **Decided:**
   1. **Scope:** sellers and SEs navigating the catalog become a second audience. It is a new **Explore** mode in the same app (a separate lazy route), not a separate app. The customer's plan stays the default product and keeps customer language (D-031, D-032); catalog terms are allowed in Explore.
   2. **Delivery:** runtime fetch of an export the catalog builds and publishes (a `nav` namespace under its `api/v1/`). D-006 stands: no copy, no snapshot, no build-time download. The catalog repo owns the registries, enrichment, validators and exports (including a graph export); FOCUS owns the UI, the query engine and the ranking.
   3. **Timing:** wait for enrichment. The Explore UI is not built until the catalog's controlled registries and a reviewed enrichment pilot exist and the export is published. Until then FOCUS only records requirements.
-  4. **Breadth:** Cisco and enterprise first (D-019). Personal and hobby use cases (category 25) are hidden by default in Explore and can be shown on request. They stay in the catalog (D-039).
+  4. **Breadth:** Cisco and enterprise first, as Fredrik chose. D-044 dropped "starts with Cisco because Cisco pays" from D-019, so this is a default order for Explore, not a vendor tie; widening it is later product work. Personal and hobby use cases (category 25) are hidden by default in Explore and can be shown on request. They stay in the catalog (D-039).
   5. **Graph:** an in-app graph first, built on the map's rules (never everything, one bundled hop, a legibility cap: D-009, D-022). Graphistry is optional and later, and only through the catalog's graph export.
 - **Still open** (to be decided before the Explore iteration starts):
   - Whether the catalog's vendor-product registry becomes the source of truth for FOCUS's Cisco product list (`src/core/taxonomy/products.ts`).
   - Whether AI-inferred facet values are shown, marked as drafts, or only authored values (D-021 allows best-effort markers for outcomes only).
-  - Who signs off the business-outcome and persona lists (Cisco Business Value team, Simon).
-  - Hosting: whether public GitHub Pages (D-023) is still right for a seller tool.
+  - Who signs off the business-outcome and persona lists (Cisco's Business Value team is no longer involved, D-044; Fredrik, Simon or contributors).
   - Graphistry details if it is ever used: whose account, hosted or self-hosted, and whether catalog data may go to that service.
+- **Hosting** is settled by D-044: public repo and public Pages.
 - **Not decided or changed here:** the export format and file list. The proposal is in the Project store's `internal/focus-navigation-plan.md` and becomes an ADR or HANDOVER section when the catalog side lands.
 - **Rules that still hold:** D-006 (no copy), D-039 (no dependence on loading the whole catalog in the browser), the 60 KB initial JS budget, dark only, tokens only, and `src/core/` pure.
 
@@ -312,3 +312,18 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - **E2E stays as it is** (every PR and `main`, not required): it uses the live catalog, and an outage should not block merges (D-037's reasoning for Pages).
 - **Single developer** (Fredrik: "There will be no other developers or reviewers. This is a single developer project. Make it simple."): Fredrik reviews in chat, and pull requests need no approvals. The gate is CI, not a second person.
 - **One optional setting:** require the status check `check` on `main` (HANDOVER section 10b). It needs GitHub Pro on a private repo; without it, `check` still runs on every PR but doesn't block the merge.
+
+### D-044 · Project FOCUS is open source (MIT) and public
+- **Date:** 2026-12-18 · **By:** Fredrik (open source, MIT, public repo, clean history); wording by a Cursor agent · **Status:** Accepted. Supersedes the parts of D-001, D-004, D-011, D-019, D-021 and D-023 that assume Cisco ownership, a Cisco context or a private repo. The rest of those entries still holds.
+- **Why:** Fredrik has left Cisco and takes Project FOCUS with him as an open-source project. Its purpose: help anyone on their monitoring, security, observability and data journey with Splunk find where to start and how to progress, on any equipment or platform the open catalog covers.
+- **Licence:** MIT, copyright Fredrik Lima Sudmann (`LICENSE`), like the open catalog. `package.json` keeps `"private": true`; it only stops an accidental npm publish.
+- **Repo:** made public once its history is cleaned: the session 01 transcript (D-026), `docs/drafts/` ("Cisco property" and Cisco-internal hosting), `design/mockup/` (real catalog records) and `docs/references/COLLABORATOR-IDEAS.md` (notes on collaborators' prototypes) are removed from every commit, and Claude session links are removed from commit messages. This change also deletes those three from `main`.
+- **What changes in each superseded entry:**
+  - **D-001:** Project FOCUS is not closed, so "don't expand the acronym because Free and Open contradicts a closed product" no longer applies. The final name is still open; keep "Project FOCUS" until a later decision names it.
+  - **D-004:** Cloud Control is no longer a style reference. What stays, as FOCUS's own rules: no branding of any vendor's product, no embedded AI assistant or canvas, and "Copy as AI prompt" works with any assistant.
+  - **D-011:** the token values and their rules (blue means clickable, cyan means state, no green, amber marks gaps) stay as FOCUS's palette, with no visual change. Where the values came from is kept as history in `design/VISUAL-SYSTEM.md`. A new visual identity, if wanted, is new visual work and needs Fredrik's mockup approval first.
+  - **D-019:** "starts with Cisco because Cisco pays" and "may become an app in Cisco Cloud Control" are dropped. FOCUS is for anyone using Splunk (D-031's customer, widened). The product picker still lists Cisco products today; widening it is product work for later iterations, not part of this decision.
+  - **D-021:** Cisco's Business Value team is no longer involved. Outcomes stay `ai-best-effort` placeholders, marked in data and UI, until Fredrik or contributors review them.
+  - **D-023:** the repo is public as well as the site. No paid GitHub plan is needed, and the "Cisco-internal host" revisit point is dropped. Public source maps are fine (PR #31, closed). Requiring `check` on `main` (D-042) needs no paid plan either.
+- **`references/COLLABORATOR-IDEAS.md` is removed** (Fredrik, 2026-12-18), from `main` and from history, so D-008's pointer to it no longer resolves. The co-ownership part of D-008 is for Fredrik and Simon Ric-Hansen to settle and is not changed here. D-026 still holds: session logs stay local and are never committed.
+- **Updated in the same change:** `LICENSE` (new), `README.md`, `package.json`, `index.html`, plain UI copy ("Cisco product" → "product" in the map and the product search), `tokens.css` comments, `AGENTS.md` (intro and rule 4), `.cursor/rules/project-focus.mdc`, `HANDOVER.md` (sections 1, 2, 7, 9, 10 and 10b), `docs/README.md`, `design/VISUAL-SYSTEM.md`, `design/SCREENS.md`, `data/AUTHORING-OUTCOMES.md`, `data/CURSOR-PROMPT-outcomes.md`, `data/CATALOG-DATA-GAPS.md` (G-5), `CHANGELOG.md`, comments in `pages.yml` and the dev gallery, and the no-copy guard, which no longer exempts `design/mockup/`.

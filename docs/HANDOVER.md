@@ -1,16 +1,16 @@
 # Project FOCUS: handover (v1)
 
 **Read this first.** It's the single source of truth for building Project FOCUS. Decisions and their reasons are in `decisions/DECISIONS.md`. When you change a decision, update both in the same commit.
-**Supersedes:** `drafts/HANDOVER.md` (kept for history).
+**Supersedes:** the early drafts, removed when the repo went open source (D-044).
 **Owners:** Fredrik Lima Sudmann and Simon Ric-Hansen. **Code is written by AI** (Claude Opus 5.5 in Cursor). Single developer: Fredrik reviews in chat, and pull requests need no approvals (D-042).
 
 ---
 
 ## 1. What we're building
 
-A **standalone, dark-mode web app** that looks and feels like Cisco Cloud Control. A user picks the Cisco products they run, what matters most, and their Splunk maturity. It recommends **exactly three** Splunk use cases to build first, in order, with the data, SPL and steps for each. The next three are locked until step 1 is live. A **map** shows how the three connect from product to outcome.
+An **open-source (MIT), standalone, dark-mode web app** (D-044). A user picks the products they run (today: Cisco products), what matters most, and their Splunk maturity. It recommends **exactly three** Splunk use cases to build first, in order, with the data, SPL and steps for each. The next three are locked until step 1 is live. A **map** shows how the three connect from product to outcome.
 
-**Not:** a Cloud Control app, an AI assistant, a catalog browser for technical experts (that's the open catalog's UI), or a backend service.
+**Not:** a vendor's app, an AI assistant, a catalog browser for technical experts (that's the open catalog's UI), or a backend service.
 
 **Planned second mode (D-040):** *Explore*, a seller and SE view for navigating the whole catalog by facets, ranked search and a graph. It is a separate lazy route, fetches a catalog-published export at runtime, and is not built until the catalog's enrichment lands. The guided flow above stays the default and keeps customer language.
 
@@ -18,7 +18,7 @@ A **standalone, dark-mode web app** that looks and feels like Cisco Cloud Contro
 
 1. **No copy of catalog data (D-006).** All use case content is fetched **at runtime in the browser** from the public API. No catalog JSON, SPL or text in the repo: no fixtures, no snapshots, no build-time downloads. Tests use the live API (contract tests) or hand-written, obviously synthetic fixtures. A CI guard enforces this (section 9).
 2. **Three visible, three locked (D-002).** Nothing else on the guided flow.
-3. **Standalone (D-004).** No Cloud Control branding, tenant switcher, app launcher, Assistant or AI Canvas.
+3. **Standalone (D-004, D-044).** No vendor's product branding, and no embedded AI assistant or canvas.
 4. **Dark only (D-005).**
 5. **No invented content.** Everything shown comes from the API or the product taxonomy. Missing data is shown as missing.
 6. **The map never draws everything (D-009).** Only the user's threads, plus one bundled hop on request.
@@ -172,7 +172,7 @@ GOAL_TYPES: run = Availability, Performance, Fault, Capacity, Reliability, Opera
   - Blue means clickable, cyan means state, there is no green, amber marks gaps.
 - Screens: `design/SCREENS.md`.
 - Map: `design/FABRIC.md`.
-- **Visual reference:** `../design/mockup/Main.dc.html`. Match its layout, spacing and states. Don't copy its code; it targets a different runtime.
+- **Visual reference:** the app itself and `design/SCREENS.md`. The original claude.ai canvas mockup is no longer in the repo (D-044). New visual work needs Fredrik's mockup approval first.
 - Font: Inter, self-hosted, latin subset. No runtime Google Fonts.
 
 ## 8. Performance targets
@@ -197,14 +197,13 @@ Fail if any committed file:
 - contains `fenre.github.io` outside `src/core/catalog/config.ts`, `docs/` and `tests/contract/`;
 - or is a `.json` file over 50 KB other than the lockfile.
 
-`design/mockup/` is exempt. It holds a hand-picked demo, and is excluded from the build.
+`docs/` is exempt; it describes the catalog but holds no copy of it.
 
 ## 10. Repo layout
 
 ```
 AGENTS.md  .cursor/rules/project-focus.mdc
 docs/  (this file, decisions/, design/, data/, iterations/, adr/)
-design/mockup/            visual reference only
 src/
   main.tsx  router.ts
   styles/tokens.css  styles/base.css  fonts/
@@ -219,7 +218,7 @@ scripts/check-no-catalog-copy.mjs
 
 ## 10b. Hosting and CI
 
-Public GitHub Pages: https://fenre.github.io/project-FOCUS/ (D-023). Workflow: `.github/workflows/pages.yml`. Releases: `.github/workflows/release.yml`.
+Public repo and public GitHub Pages: https://fenre.github.io/project-FOCUS/ (D-023, D-044). Licence: MIT (`LICENSE`). Workflow: `.github/workflows/pages.yml`. Releases: `.github/workflows/release.yml`.
 
 CI (D-042):
 
@@ -232,7 +231,7 @@ CI (D-042):
 
 **Review:** single developer. Fredrik reviews in chat; pull requests need no approvals (D-042).
 
-**Optional setting** (Fredrik, Settings → Branches → rule for `main`): require the status check **`check`** before merging. Nothing else. It needs GitHub Pro on a private repo; without it, `check` still runs on every PR, it just doesn't block the merge button.
+**Optional setting** (Fredrik, Settings → Branches → rule for `main`): require the status check **`check`** before merging. Nothing else. On the public repo this needs no paid plan (D-044).
 
 ## 11. Iterations
 

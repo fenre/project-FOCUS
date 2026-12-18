@@ -30,7 +30,7 @@ export function DevGallery() {
   return (
     <div class="gallery">
       <h1>Primitives</h1>
-      <p class="muted">Every primitive in every state. Compare with design/mockup.</p>
+      <p class="muted">Every primitive in every state. Compare with docs/design/SCREENS.md.</p>
 
       <section>
         <h2>Buttons</h2>
