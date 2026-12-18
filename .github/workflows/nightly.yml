@@ -1,4 +1,4 @@
-# Nightly run against the LIVE catalog (D-041): contract tests and the e2e scenarios.
+# Nightly run against the LIVE catalog (D-042): contract tests and the e2e scenarios.
 # Catches catalog changes that break FOCUS even when nobody pushes.
 # On failure it opens one issue titled "Nightly live-catalog check failed", or comments on it while it
 # is open, so failures don't pile up. A later green run comments and closes it.

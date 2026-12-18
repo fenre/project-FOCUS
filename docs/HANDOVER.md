@@ -219,7 +219,7 @@ scripts/check-no-catalog-copy.mjs
 
 Public GitHub Pages: https://fenre.github.io/project-FOCUS/ (D-023). Workflow: `.github/workflows/pages.yml`. Releases: `.github/workflows/release.yml`.
 
-CI (D-041):
+CI (D-042):
 
 | Workflow | Job (check name) | When | What | Required |
 |---|---|---|---|---|
