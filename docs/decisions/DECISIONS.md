@@ -285,3 +285,21 @@ Don't rewrite old entries. Add a new one that supersedes them.
   - Trust signals (status, review, generated vs. written; G-6) become more important as the catalog grows, so FOCUS can prefer reviewed content.
   - FOCUS must not depend on loading the whole catalog in the browser. At 100,000 use cases `uc-thin.json` would be about six times today's size (BACKLOG 29).
 - **For UCL this means** the build must scale with the number of use cases. GitHub Pages documents a 1 GB limit per published site and a 10-minute deploy timeout; the local `dist/` for 16,717 use cases is already 1.6 GB, and one build takes about 161 s. That is tracked as Todoist tasks in UCL, not here.
+
+### D-040 · Explore: seller navigation of the catalog, a second mode in FOCUS
+- **Date:** 2026-12-18 · **By:** Fredrik · **Status:** Accepted (decision only; no feature code, no iteration scheduled). Refines D-019 and D-031 (who the user is); amends HANDOVER section 1 ("not a catalog browser").
+- **Context:** Splunk and Cisco sales people need a fast way to navigate the whole catalog (16.7k use cases) by business value, business area, user group, sourcetype, vendor product and relationships. That navigation tool belongs in FOCUS. The catalog repo stays the data source and the data pipeline.
+- **Decided:**
+  1. **Scope:** sellers and SEs navigating the catalog become a second audience. It is a new **Explore** mode in the same app (a separate lazy route), not a separate app. The customer's plan stays the default product and keeps customer language (D-031, D-032); catalog terms are allowed in Explore.
+  2. **Delivery:** runtime fetch of an export the catalog builds and publishes (a `nav` namespace under its `api/v1/`). D-006 stands: no copy, no snapshot, no build-time download. The catalog repo owns the registries, enrichment, validators and exports (including a graph export); FOCUS owns the UI, the query engine and the ranking.
+  3. **Timing:** wait for enrichment. The Explore UI is not built until the catalog's controlled registries and a reviewed enrichment pilot exist and the export is published. Until then FOCUS only records requirements.
+  4. **Breadth:** Cisco and enterprise first (D-019). Personal and hobby use cases (category 25) are hidden by default in Explore and can be shown on request. They stay in the catalog (D-039).
+  5. **Graph:** an in-app graph first, built on the map's rules (never everything, one bundled hop, a legibility cap: D-009, D-022). Graphistry is optional and later, and only through the catalog's graph export.
+- **Still open** (to be decided before the Explore iteration starts):
+  - Whether the catalog's vendor-product registry becomes the source of truth for FOCUS's Cisco product list (`src/core/taxonomy/products.ts`).
+  - Whether AI-inferred facet values are shown, marked as drafts, or only authored values (D-021 allows best-effort markers for outcomes only).
+  - Who signs off the business-outcome and persona lists (Cisco Business Value team, Simon).
+  - Hosting: whether public GitHub Pages (D-023) is still right for a seller tool.
+  - Graphistry details if it is ever used: whose account, hosted or self-hosted, and whether catalog data may go to that service.
+- **Not decided or changed here:** the export format and file list. The proposal is in the Project store's `internal/focus-navigation-plan.md` and becomes an ADR or HANDOVER section when the catalog side lands.
+- **Rules that still hold:** D-006 (no copy), D-039 (no dependence on loading the whole catalog in the browser), the 60 KB initial JS budget, dark only, tokens only, and `src/core/` pure.

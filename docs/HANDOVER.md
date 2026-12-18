@@ -10,7 +10,9 @@
 
 A **standalone, dark-mode web app** that looks and feels like Cisco Cloud Control. A user picks the Cisco products they run, what matters most, and their Splunk maturity. It recommends **exactly three** Splunk use cases to build first, in order, with the data, SPL and steps for each. The next three are locked until step 1 is live. A **map** shows how the three connect from product to outcome.
 
-**Not:** a Cloud Control app, an AI assistant, a catalog browser for experts (that's the open catalog's UI), or a backend service.
+**Not:** a Cloud Control app, an AI assistant, a catalog browser for technical experts (that's the open catalog's UI), or a backend service.
+
+**Planned second mode (D-040):** *Explore*, a seller and SE view for navigating the whole catalog by facets, ranked search and a graph. It is a separate lazy route, fetches a catalog-published export at runtime, and is not built until the catalog's enrichment lands. The guided flow above stays the default and keeps customer language.
 
 ## 2. Hard rules
 

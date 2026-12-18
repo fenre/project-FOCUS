@@ -1,6 +1,6 @@
 # AGENTS.md: Project FOCUS
 
-You are working on **Project FOCUS**: a standalone, dark-mode web app that advises a customer, in plain language, on a phased Splunk monitoring plan for the Cisco equipment they run (D-031). All code is written by AI. The owners (Fredrik Lima Sudmann and Simon Ric-Hansen) review.
+You are working on **Project FOCUS**: a standalone, dark-mode web app that advises a customer, in plain language, on a phased Splunk monitoring plan for the Cisco equipment they run (D-031). A seller *Explore* mode for navigating the catalog is decided but not scheduled (D-040). All code is written by AI. The owners (Fredrik Lima Sudmann and Simon Ric-Hansen) review.
 
 ## Read first
 1. `docs/HANDOVER.md`: what to build, the data contract, the recommender, stack and layout.
