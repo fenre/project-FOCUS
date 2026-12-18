@@ -25,3 +25,13 @@ const initCss = rows.filter((r) => r.initial && r.f.endsWith('.css')).reduce((s,
 console.log(`\nInitial JS (gz): ${kb(initJs)}  (budget 60 KB)`);
 console.log(`Initial CSS (gz): ${kb(initCss)}`);
 if (initJs > 60 * 1024) process.exit(1);
+
+// D-041: the site is public and the repo private, so `dist/` must not carry source maps.
+const leaks = readdirSync(dist, { recursive: true }).filter((f) => {
+  if (String(f).endsWith('.map')) return true;
+  return /\.(js|css)$/.test(f) && readFileSync(join(dist, f), 'utf8').includes('sourceMappingURL=');
+});
+if (leaks.length) {
+  console.error(`\nSource maps in ${dist}/ (D-041): ${leaks.join(', ')}`);
+  process.exit(1);
+}

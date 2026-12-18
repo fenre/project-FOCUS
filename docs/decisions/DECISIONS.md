@@ -285,3 +285,10 @@ Don't rewrite old entries. Add a new one that supersedes them.
   - Trust signals (status, review, generated vs. written; G-6) become more important as the catalog grows, so FOCUS can prefer reviewed content.
   - FOCUS must not depend on loading the whole catalog in the browser. At 100,000 use cases `uc-thin.json` would be about six times today's size (BACKLOG 29).
 - **For UCL this means** the build must scale with the number of use cases. GitHub Pages documents a 1 GB limit per published site and a 10-minute deploy timeout; the local `dist/` for 16,717 use cases is already 1.6 GB, and one build takes about 161 s. That is tracked as Todoist tasks in UCL, not here.
+
+### D-041 · No source maps in the public build
+- **Date:** 2026-12-18 · **By:** Claude (from the project review, under D-023) · **Status:** Accepted. Makes D-023's "only minified JS and CSS" true.
+- `vite.config.ts` had `build.sourcemap: true`, so Pages served `assets/*.js.map` with `sourcesContent`: the full TypeScript of the private repo, comments included, for anyone who opened DevTools.
+- **Now:** `build.sourcemap: false`. `npm run dev` still serves the source with its own maps, so local debugging is unchanged. Production errors are debugged by reproducing locally.
+- **Guard:** `npm run size` fails if `dist/` holds a `.map` file or a `sourceMappingURL` comment. The Pages workflow already runs it before upload, so a map can't be deployed again without a red build.
+- Rejected: `sourcemap: 'hidden'`. It drops the comment but still writes the `.map` files into `dist/`, which Pages publishes.
