@@ -229,7 +229,7 @@ CI (D-042):
 
 **Review:** single developer. Fredrik reviews in chat; pull requests need no approvals (D-042).
 
-**Optional setting** (Fredrik, Settings → Branches → rule for `main`): require the status check **`check`** before merging. Nothing else. It needs GitHub Pro on a private repo; without it, `check` still runs on every PR, it just doesn't block the merge button.
+**Optional setting** (Fredrik, Settings → Branches → rule for `main`): require the status check **`check`** before merging. Nothing else. On the public repo this needs no paid plan (D-044).
 
 ## 11. Iterations
 
