@@ -1,6 +1,6 @@
 // Whose data a sourcetype is (D-043). Products bring their own prefixes (products.ts); this list covers vendors
-// FOCUS does not offer as products yet. It says only whose data a search reads, never that a vendor is unwanted:
-// the plan rule compares it with the customer's selection.
+// FOCUS does not offer as products yet. It only labels a search ("Not written yet" for your product); nothing is
+// excluded or ranked by it.
 
 import { PRODUCTS, type Product } from './products';
 

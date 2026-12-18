@@ -10,11 +10,12 @@
 - docs.
 
 **Changed during the iteration:**
-- After the review, Fredrik decided to remove the safeguard entirely and trust the upstream tags (D-043). Docs and code also use vendor-neutral wording now. Another vendor's SPL is wrong for this customer's product, not a "competitor's".
-- Fredrik then added a selection-relative vendor rule (D-043): a use case enters the plan only if its shown search reads data from a vendor the customer selected. It replaces the fixed other-vendor penalty (D-016), with a guard for every product, goal and maturity. No visual change.
+- After the review, Fredrik decided to remove the safeguard entirely and trust the upstream tags (D-043).
+- He then set the principle "No vendors are more preferred than others. Don't hide useful stuff. Every use case is a potential first-class citizen." The `vendorFocus` penalty (D-016) went, and a selection-relative exclusion rule was built and dropped the same day.
+- He approved a mockup of the draft search (`qv`) for the chosen product, with changes: the catalog's default search is shown in full, and "Not written yet" steps stay in the plan. It was built in this iteration (BACKLOG 30a). The vendor list and `vendor` field stay, for labels only; the plan-search contract became a labelling guard.
 
 **Out:**
-- showing per-product variant SPL (`qv`) and using `gf`. Both change what the plan shows, so they need a mockup first (BACKLOG 9, 30);
+- using `gf` (BACKLOG 30c; needs a before and after for the owners);
 - products that share a broad tag (BACKLOG 31);
 - other vendors' products (planned separately).
 
@@ -23,8 +24,8 @@
 - [x] Sourcetype prefixes follow upstream's evidence lists, so Duo (`cisco:duo`, not `duo:`) and Umbrella (`cisco:cloud_security:`, not `cisco:umbrella`) match real data.
 - [x] Safeguard reviewed with measurements (`../data/SAFEGUARD-REVIEW.md`), then removed with its "skipped" line, as Fredrik decided.
 - [x] Demo re-run: top three 5.8.15, 17.2.3, 5.4.8, the same with and without the safeguard (HANDOVER §6.3). Contract test pinned to 9.0.0.
-- [x] `npm run check` (guard, lint, types, 39 unit tests), 9 contract tests and 79 e2e checks green against 9.0.0.
-- [x] Selection-relative vendor rule in the engine; no Palo Alto, Fortinet or Nozomi search reaches any single-product plan. The guard (`tests/contract/plan-search.contract.test.ts`) checks the live SPL of all 443 plan use cases and runs before e2e in CI.
+- [x] `npm run check` (guard, lint, types, 42 unit tests), 9 contract tests and 88 e2e checks green against 9.0.0.
+- [x] No vendor-based exclusion or penalty; the draft search for the chosen product shown as mocked, with the default search beside it (D-043). Screens: `variant-spl-built-*` in the project store, not committed.
 - [x] `CISCO-TAG-AUDIT.md` status, a "Fixed upstream" column in `DATA-FIXES.md`, BACKLOG 9, 10 (closed), 30 and 31, and HANDOVER §4–6 updated.
 
 ## Tags mapped (live API, 9.0.0, 2026-12-18)
@@ -52,11 +53,11 @@
 | `cisco_secure_workload` | 1 | Secure Workload | 1 |
 
 **Existing products whose count changed on 9.0.0, from the old mapping with the safeguard to the new mapping without it:**
-- Secure Firewall 47 → 120, then 105 with the vendor rule;
+- Secure Firewall 47 → 120;
 - Catalyst switches and Routers 162 → 178;
 - ThousandEyes 57 → 64;
-- Nexus and ACI 45 → 51 (50 with the vendor rule);
-- Cyber Vision 10 → 15 (14 with the vendor rule);
+- Nexus and ACI 45 → 51;
+- Cyber Vision 10 → 15;
 - Unified CM 5 → 20, because upstream moved CUCM searches to `cucm_cdr` and `cucm_cmr`;
 - UCS 23 → 24, Meraki 113 → 114, ISE 95 → 97, SD-WAN 23 → 25.
 
@@ -71,8 +72,8 @@ The C9800 use cases (5.4.38–5.4.40, 17.1.73) read `cisco:ios`, because the 980
 - Two of the old prefixes never matched real data: `duo:` and `cisco:umbrella`. Upstream renamed `duo:*` to `cisco:duo:*` in #156, and Umbrella data arrives as `cisco:cloud_security:*`. They were dormant only because neither product had a tag.
 - Upstream lowered UC-5.2.39 from critical to medium, so it left the demo top three. That closes DATA-FIXES #3 and BACKLOG 12's example.
 - `gf` (machine-templated narrative fields) flags exactly the templated `ge` text in DATA-FIXES #5 (UC-9.6.1–9.6.3).
-- **Without the safeguard, five Secure Firewall use cases reach plans with Palo Alto or Fortinet SPL:** 5.2.2, 5.2.13, 5.2.14, 5.2.17 and 5.20.83. The Cisco version exists only as a draft `qv` variant. UC-5.2.2 is in phase 1 of every `audit`-goal plan with Secure Firewall. The e2e guards stay as they are and pass, because they cover the demo plan ("Catch threats") and the top three. Details: `../data/SAFEGUARD-REVIEW.md`, Outcome. **Fixed by the vendor rule:** they are left out until the draft display ships (BACKLOG 30a).
-- **The sourcetype index mixes draft searches in.** UC-14.9.1 lists `cisco:cybervision:devices` (from its Cisco draft) next to `nozomi:nn_asset`, but its shown search reads only Nozomi; UC-5.2.3 is the same with `cisco:firepower:alert`. A rule on the index alone would let them through, so the guard reads the SPL itself, and use cases with a draft for the chosen product wait (DATA-FIXES #7).
+- **Without the safeguard, five Secure Firewall use cases reach plans with Palo Alto or Fortinet SPL:** 5.2.2, 5.2.13, 5.2.14, 5.2.17 and 5.20.83. The Cisco version exists only as a draft `qv` variant. UC-5.2.2 is in phase 1 of every `audit`-goal plan with Secure Firewall. The e2e guards stay as they are and pass, because they cover the demo plan ("Catch threats") and the top three. Details: `../data/SAFEGUARD-REVIEW.md`, Outcome. **Resolved by showing the draft:** these steps now show the Secure Firewall draft first and the default search beside it.
+- **The sourcetype index mixes draft searches in.** UC-14.9.1 lists `cisco:cybervision:devices` (from its Cisco draft) next to `nozomi:nn_asset`, but its default search reads only Nozomi. FOCUS reads the detail record to choose the search, never the index (DATA-FIXES #7).
 
 ## Result
 Ready for review on 2026-12-18. No version bump yet: the entry is under "Unreleased" in `CHANGELOG.md`, because several pull requests are open at once. The owners bump to `0.9.0` when they accept the iteration.

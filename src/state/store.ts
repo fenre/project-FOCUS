@@ -1,7 +1,8 @@
 // App state (signals) and the bridge to the catalog Worker.
 
 import { computed, signal } from '@preact/signals';
-import { fetchDetail } from '../core/catalog/client';
+import { fetchDetail, fetchJson } from '../core/catalog/client';
+import { ENDPOINTS } from '../core/catalog/config';
 import type { UseCaseDetail } from '../core/catalog/detail';
 import type { Advice } from '../core/advise/advise';
 import { readPlanFile } from '../core/advise/csv';
@@ -71,12 +72,31 @@ export function loadDetail(shortId: string): void {
   fetchDetail(shortId)
     .then((data) => {
       details.value = { ...details.value, [shortId]: { status: 'ready', data } };
+      if (data.variants.some((v) => v.splunkbaseAppId)) loadAppNames();
     })
     .catch((e: unknown) => {
       details.value = {
         ...details.value,
         [shortId]: { status: 'error', error: e instanceof Error ? e.message : String(e) },
       };
+    });
+}
+
+/** Splunkbase app names from the catalog's index, loaded once, when a draft search first names an app id. */
+export const appNames = signal<Record<number, string>>({});
+let appNamesLoading = false;
+
+function loadAppNames(): void {
+  if (appNamesLoading) return;
+  appNamesLoading = true;
+  fetchJson<{ apps?: Record<string, { displayName?: string }> }>(ENDPOINTS.splunkbaseIndex)
+    .then((f) => {
+      const out: Record<number, string> = {};
+      for (const [id, a] of Object.entries(f.apps ?? {})) if (a.displayName) out[Number(id)] = a.displayName;
+      appNames.value = out;
+    })
+    .catch(() => {
+      appNamesLoading = false;
     });
 }
 

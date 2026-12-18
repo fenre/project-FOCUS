@@ -19,7 +19,7 @@ const appUrl = `http://localhost:${PORT}${BASE}`;
 // One fixed plan every scenario can open directly: the plan link makes setup a single goto (D-034).
 const planUrl = `${appUrl}plan?p=meraki,ise,firewall&g=threats&m=new`;
 
-const ALL = ['start', 'plan', 'takeaway', 'details', 'map', 'a11y'];
+const ALL = ['start', 'plan', 'takeaway', 'details', 'variant', 'map', 'a11y'];
 const only = opt('--only', '');
 const names = only ? only.split(',') : ALL;
 

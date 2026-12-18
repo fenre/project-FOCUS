@@ -35,19 +35,28 @@ The plan matches the open catalog again. Duo and Umbrella said "no checks writte
 
 #### Changed
 - **FOCUS trusts the catalog's tags** (D-043, Fredrik's call). The sourcetype safeguard and the "N tagged use cases skipped" line are gone, because the catalog now tags from search evidence and checks it in CI.
-  - Secure Firewall goes from 47 to 105 use cases, Secure Client from 2 to 31, and Isovalent from 3 to 16.
+  - Secure Firewall goes from 47 to 120 use cases, Secure Client from 2 to 31, and Isovalent from 3 to 16.
   - The demo top three is unchanged.
-- **A use case enters the plan only if its shown search reads data from a vendor the customer selected** (D-043, Fredrik's call). This replaces the fixed other-vendor penalty (`vendorFocus`, D-016). The rule is relative to the selection, so Palo Alto data is right for a Palo Alto customer and is never ranked down for them. A use case with a draft search for the chosen product waits until FOCUS shows that draft (BACKLOG 30a).
-  - On 9.0.0 it leaves out 17 tagged use cases: 15 for Secure Firewall (5.2.2, 5.2.3, 5.2.8, 5.2.9, 5.2.10, 5.2.13–5.2.18, 5.20.83, 10.1.1, 10.2.1, 10.16.6), 18.3.5 for Nexus and 14.9.1 for Cyber Vision. No Palo Alto, Fortinet or Nozomi search reaches a plan now.
+- **No vendor preference** (D-043, Fredrik: "No vendors are more preferred than others. Don't hide useful stuff."). The `vendorFocus` penalty (D-016) is removed; use cases rank on their merits, whatever data their search reads.
+
+#### Added
+
+- **Draft search for your product** (D-043, look approved by Fredrik). When the catalog has a draft (`qv`) for the chosen product, the plan shows it:
+  - the plan card says "First draft: written for your …, a specialist hasn't checked it yet";
+  - "For your Splunk team" and Details show the draft first, with its sourcetype and add-on (named from the catalog's Splunkbase index), and the catalog's default search in full below it;
+  - the map's feed and add-on, and the CSV (`you_need` and a new `search_note` column), follow the draft;
+  - "Not written yet" when there is no draft and the search reads only other vendors' data (UC-18.3.5 for Nexus); the step stays in the plan.
+  - On 9.0.0 this covers 10 use cases in plans: 5.2.2, 5.2.3, 5.2.10, 5.2.13, 5.2.14, 5.2.15, 5.2.17, 5.20.83 and 10.1.1 for Secure Firewall, and 14.9.1 for Cyber Vision.
 
 #### Not changed
 - **Catalyst wireless shows 1 use case** (22.51.12, tagged `cisco_wlc` upstream). The C9800 searches are tagged Cisco IOS upstream, and taking that tag would list all 178 IOS use cases as wireless. The fix is upstream (DATA-FIXES #6).
 
 #### Tests
 - Contract: fails when the catalog has a Cisco tag that no product maps. The demo top three is pinned to 9.0.0 (5.8.15, 17.2.3, 5.4.8).
-- **Plan search guard** (`tests/contract/plan-search.contract.test.ts`): for every product, goal and maturity it builds the plan, reads each step's live SPL and fails if the search reads only another vendor's data. It runs before e2e in `npm run test:e2e`, so CI runs it. 443 plan use cases checked on 9.0.0.
-- Unit: the rule is relative to the selection, and a vendor's own searches are not ranked down.
-- E2E (79 checks) and contract tests are green against 9.0.0.
+- Contract labelling guard (`plan-search.contract`, still run before e2e): for every product, goal and maturity, every tagged use case is a candidate, a step with a draft for its product shows it, and a step whose search reads only other vendors' data otherwise says "Not written yet".
+- E2E `variant` scenario: draft and "Not written yet" labels match the search shown on every Secure Firewall plan; UC-5.2.2 shows its draft and the default search; UC-18.3.5 stays in the Nexus plan as "Not written yet"; Details names the add-on. Guards that encoded vendor preference (no `pan:`/`fgt` SPL, no "Palo Alto" text) are replaced. The jargon guard stays.
+- Unit: vendor changes neither candidacy nor score; variant mapping and choice, including "Not written yet".
+- E2E (88 checks) and contract tests (9) are green against 9.0.0.
 
 #### Docs
 - `docs/iterations/ITERATION-09.md`, `docs/data/SAFEGUARD-REVIEW.md`.

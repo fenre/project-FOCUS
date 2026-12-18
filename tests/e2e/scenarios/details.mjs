@@ -1,4 +1,4 @@
-// Details: the three cards, "Also relevant", SPL from the catalog, copy, no competing vendors.
+// Details: the three cards, "Also relevant", SPL from the catalog, copy.
 
 export default async function details({ browser, planUrl, assert, shot, openPage }) {
   const { page, errors, ctx } = await openPage(browser);
@@ -23,19 +23,13 @@ export default async function details({ browser, planUrl, assert, shot, openPage
   await shot(page, 'iter-03-list');
 
   await page.locator('.reccard').first().click();
-  await page.locator('pre.spl').waitFor({ timeout: 30_000 });
-  const spl = await page.locator('pre.spl').innerText();
+  await page.locator('pre.spl').first().waitFor({ timeout: 30_000 });
+  const spl = await page.locator('pre.spl').first().innerText();
   assert(/sourcetype/i.test(spl), 'first detail shows SPL from the catalog');
   await page.getByRole('button', { name: /^Copy$/ }).click();
   await page.getByRole('button', { name: /^Copied$/ }).waitFor({ timeout: 3000 });
   const clip = await page.evaluate(() => navigator.clipboard.readText());
   assert(clip.trim() === spl.trim(), 'copy puts the SPL on the clipboard');
-  for (let i = 0; i < 3; i++) {
-    await page.locator('.reccard').nth(i).click();
-    await page.locator('pre.spl').waitFor();
-    const s = await page.locator('pre.spl').innerText();
-    assert(!/sourcetype="?(pan:|fgt)/.test(s), `recommendation ${i + 1} SPL has no pan:/fgt sourcetype`);
-  }
   await page.locator('.reccard').first().click();
   await page.locator('details.fold').first().locator('summary').click();
   await page.waitForTimeout(400);

@@ -46,7 +46,6 @@ export default async function plan({ browser, planUrl, assert, shot, openPage })
     jargon.length === 0,
     `no jargon in the customer view${jargon.length ? ': ' + jargon.join(', ') : ''}`,
   );
-  assert(!/Palo Alto|Fortinet/i.test(text), 'no other-vendor add-on named in the customer view');
   await shot(page, 'iter-05-plan');
 
   const first = await page.locator('.step').first().getAttribute('data-uc');

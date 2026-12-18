@@ -1,20 +1,18 @@
-// Guard (D-043): every plan step's shown search reads the chosen product's vendor, for every product, goal and
-// maturity. Reads the live SPL, not the sourcetype index the rule uses. Nothing is stored or committed.
+// Labelling guard (D-043), against the LIVE catalog, run before e2e. No step is ever left out or ranked down
+// because of whose data its search reads. When a step's search reads none of its product's vendor's data, the
+// step shows the matching draft if the catalog has one, and otherwise carries "Not written yet".
+// Reads the live SPL, never the sourcetype index (DATA-FIXES #7). Nothing is stored or committed.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fetchDetail, fetchSourcetypeIndex, fetchThinIndex } from '../../src/core/catalog/client';
 import { buildIndex, type CatalogIndex } from '../../src/core/catalog/index';
+import { chooseSearch, readsOnlyOtherVendors } from '../../src/core/catalog/variant';
 import { advise } from '../../src/core/advise/advise';
-import {
-  candidatesFor,
-  candidatesForProduct,
-  type Goal,
-  type Maturity,
-} from '../../src/core/recommend/engine';
+import { candidatesForProduct, recommend, type Goal, type Maturity } from '../../src/core/recommend/engine';
 import { PRODUCTS } from '../../src/core/taxonomy/products';
-import { vendorOfSourcetype } from '../../src/core/taxonomy/vendors';
 
 const GOALS: Goal[] = ['run', 'threats', 'audit'];
 const MATURITIES: Maturity[] = ['new', 'some', 'mature'];
+const WITH_TAGS = PRODUCTS.filter((p) => p.models.length);
 
 let index: CatalogIndex;
 
@@ -22,15 +20,6 @@ beforeAll(async () => {
   const [thin, st] = await Promise.all([fetchThinIndex(), fetchSourcetypeIndex()]);
   index = buildIndex(thin, st);
 }, 90_000);
-
-/** Sourcetypes a search filters on (`sourcetype=x`, `sourcetype IN (x, y)`), lower-cased, wildcards dropped. */
-export function searchedSourcetypes(spl: string): string[] {
-  const out: string[] = [];
-  for (const m of spl.matchAll(/sourcetype\s*=\s*"?([^"\s)|,]+)/gi)) out.push(m[1]!);
-  for (const m of spl.matchAll(/sourcetype\s+IN\s*\(([^)]*)\)/gi))
-    out.push(...m[1]!.split(',').map((x) => x.trim().replace(/"/g, '')));
-  return out.map((s) => s.toLowerCase().replace(/\*+$/, '')).filter(Boolean);
-}
 
 async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length);
@@ -46,47 +35,44 @@ async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Prom
   return out;
 }
 
-describe('plan searches match the chosen product (D-043)', () => {
-  it('reads sourcetypes from SPL', () => {
-    expect(searchedSourcetypes('index=fw sourcetype="pan:config" | stats count')).toEqual(['pan:config']);
-    expect(searchedSourcetypes('sourcetype IN ("cisco:asa", fgt_traffic*)')).toEqual([
-      'cisco:asa',
-      'fgt_traffic',
-    ]);
+describe('plan searches are labelled, never hidden (D-043)', () => {
+  it('every tagged, eligible use case is a candidate, whatever data its search reads', () => {
+    for (const p of WITH_TAGS) {
+      const r = recommend(index, { products: [p], goal: 'run', maturity: 'new' });
+      expect(r.candidateCount, p.id).toBe(candidatesForProduct(index, p).length);
+    }
   });
 
-  it('every product, goal and maturity', async () => {
+  it('every product, goal and maturity: other-vendor searches show the draft or "Not written yet"', async () => {
     const stepsFor = new Map<string, Set<string>>();
-    for (const product of PRODUCTS) {
-      if (!product.models.length) continue;
+    for (const p of WITH_TAGS)
       for (const goal of GOALS)
         for (const maturity of MATURITIES)
-          for (const phase of advise(index, { products: [product], goal, maturity }).phases)
-            for (const s of phase.steps) {
-              const set = stepsFor.get(s.id) ?? new Set<string>();
-              set.add(product.id);
-              stepsFor.set(s.id, set);
-            }
-    }
+          for (const phase of advise(index, { products: [p], goal, maturity }).phases)
+            for (const s of phase.steps) stepsFor.set(s.id, (stepsFor.get(s.id) ?? new Set()).add(p.id));
     const ids = [...stepsFor.keys()];
-    const spl = await pool(ids, 12, async (id) => (await fetchDetail(id)).spl ?? '');
+    const dets = await pool(ids, 12, (id) => fetchDetail(id));
     const wrong: string[] = [];
+    const drafts: string[] = [];
+    const notWritten: string[] = [];
     ids.forEach((id, i) => {
+      const det = dets[i]!;
       for (const pid of stepsFor.get(id)!) {
-        const product = PRODUCTS.find((p) => p.id === pid)!;
-        const owners = searchedSourcetypes(spl[i]!)
-          .map((s) => vendorOfSourcetype(s, [product]))
-          .filter((v): v is string => !!v);
-        if (owners.length && !owners.includes(product.vendor))
-          wrong.push(`${pid}: UC-${id} reads ${owners.join(', ')}`);
+        const p = WITH_TAGS.find((x) => x.id === pid)!;
+        const c = chooseSearch(det, p);
+        const draft = det.variants.find((v) => p.models.includes(v.model));
+        if (draft && (c.kind !== 'variant' || c.variant !== draft))
+          wrong.push(`${pid} UC-${id}: draft not shown`);
+        if (!draft && readsOnlyOtherVendors(det.spl ?? '', p) && c.kind !== 'none')
+          wrong.push(`${pid} UC-${id}: other vendor's search without "Not written yet"`);
+        if (c.kind === 'variant') drafts.push(`${pid} ${id}`);
+        if (c.kind === 'none') notWritten.push(`${pid} ${id}`);
       }
     });
-    const excluded = PRODUCTS.map((p) => {
-      const kept = candidatesFor(index, [p]);
-      const out = candidatesForProduct(index, p).filter((id) => !kept.has(id));
-      return out.length ? `${p.id} ${out.length} (${out.join(', ')})` : '';
-    }).filter(Boolean);
-    console.log(`${ids.length} plan use cases checked. Left out by D-043: ${excluded.join('; ') || 'none'}`);
+    console.log(
+      `${ids.length} plan use cases checked. Draft shown: ${drafts.join(', ') || 'none'}. Not written yet: ${notWritten.join(', ') || 'none'}.`,
+    );
     expect(wrong).toEqual([]);
+    expect(drafts.length).toBeGreaterThan(0);
   }, 300_000);
 });

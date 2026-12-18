@@ -1,7 +1,6 @@
 // The advisor's plan (D-031): phases in plain language for an IT manager who is new to monitoring.
 // Catalog terms (sourcetype, SPL, add-on details) stay inside "For your Splunk team".
 
-import { ENDPOINTS } from '../../core/catalog/config';
 import type { Phase, PlanStep } from '../../core/advise/advise';
 import { EFFORT, PHASE_COPY, TYPE_PLAIN } from '../../core/advise/plain';
 import { valueFor } from '../../core/advise/value';
@@ -9,6 +8,8 @@ import { done, toggleDone } from '../../state/progress';
 import { advice, details, productLabel } from '../../state/store';
 import { Icon } from '../../ui/Icon';
 import { Banner, Button, Skeleton } from '../../ui/primitives';
+import { ForTeam } from './ForTeam';
+import { searchFor } from './search';
 import { youNeed } from './stepText';
 import { CopyLink, ExportCsv, ImportCsv, ImportNote, NextStep, VersionNote } from './TakeAway';
 
@@ -136,9 +137,14 @@ function StepCard({
   // Trust rule (D-031) and placeholders (D-033): confident catalog value, else a marked placeholder.
   const value = valueFor(step.monitoringType, det?.outcome);
   const builds = step.buildsOn ? numberOf.get(step.buildsOn.id) : undefined;
+  const choice = searchFor(step.productId, det);
 
   return (
-    <article class={`step${done.value[step.id] ? ' step--done' : ''}`} data-uc={step.id}>
+    <article
+      class={`step${done.value[step.id] ? ' step--done' : ''}`}
+      data-uc={step.id}
+      data-search={choice?.kind}
+    >
       <div class="step__top">
         <span class="step__n">Step {n}</span>
         <h3 class="step__title">{step.title}</h3>
@@ -178,8 +184,27 @@ function StepCard({
         )}
         <div>
           <dt>You need</dt>
-          <dd>{youNeed(step, det)}</dd>
+          <dd>{youNeed(step, det, choice)}</dd>
         </div>
+        {choice?.kind === 'variant' && (
+          <div>
+            <dt>Ready to use</dt>
+            <dd>
+              <span class="readiness readiness--draft">First draft</span> Written for your{' '}
+              {productLabel(step.productId)}, a specialist hasn't checked it yet. Try it on your own data
+              before you rely on it.
+            </dd>
+          </div>
+        )}
+        {choice?.kind === 'none' && (
+          <div>
+            <dt>Ready to use</dt>
+            <dd>
+              <span class="readiness readiness--gap">Not written yet</span> The catalog has this check only
+              for other equipment. Your Splunk team can adapt it to yours.
+            </dd>
+          </div>
+        )}
         {builds && (
           <div>
             <dt>Builds on</dt>
@@ -196,47 +221,7 @@ function StepCard({
           See why
         </Button>
       </div>
-      <details class="forteam">
-        <summary>For your Splunk team</summary>
-        <dl>
-          {step.feed && (
-            <>
-              <dt>Data source</dt>
-              <dd>
-                <code>{step.feed.sourcetype}</code>
-              </dd>
-            </>
-          )}
-          {det?.primaryAddon?.name && (
-            <>
-              <dt>Add-on</dt>
-              <dd>
-                {det.primaryAddon.url ? (
-                  <a href={det.primaryAddon.url} target="_blank" rel="noopener noreferrer">
-                    {det.primaryAddon.name}
-                  </a>
-                ) : (
-                  det.primaryAddon.name
-                )}
-              </dd>
-            </>
-          )}
-          {step.cimModels.length > 0 && (
-            <>
-              <dt>Data model</dt>
-              <dd>{step.cimModels.join(', ')}</dd>
-            </>
-          )}
-        </dl>
-        {det?.spl && (
-          <pre class="spl" tabIndex={0} role="region" aria-label="Search (SPL)">
-            <code>{det.spl}</code>
-          </pre>
-        )}
-        <a class="btn btn--quiet" href={ENDPOINTS.page(step.id)} target="_blank" rel="noopener noreferrer">
-          UC-{step.id} in the catalog <Icon name="external" size={14} />
-        </a>
-      </details>
+      <ForTeam step={step} det={det} choice={choice} />
     </article>
   );
 }

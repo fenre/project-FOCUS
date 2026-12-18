@@ -295,7 +295,7 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - **Single developer** (Fredrik: "There will be no other developers or reviewers. This is a single developer project. Make it simple."): Fredrik reviews in chat, and pull requests need no approvals. The gate is CI, not a second person.
 - **One optional setting:** require the status check `check` on `main` (HANDOVER section 10b). It needs GitHub Pro on a private repo; without it, `check` still runs on every PR but doesn't block the merge.
 
-### D-043 · Trust the catalog's tags: map every Cisco tag, remove the sourcetype safeguard, add a selection-relative vendor rule
+### D-043 · Trust the catalog's tags, no vendor preference, show the draft search for the chosen product
 - **Date:** 2026-12-18 · **By:** Claude (mapping, iteration 09) and Fredrik (removing the safeguard) · **Status:** Accepted. Supersedes D-014's FOCUS safeguard (HANDOVER §6.2 rule 2) and D-016 (`vendorFocus`).
 - **Every `cisco_*` model tag in the live catalog maps to a product.** A contract test fails when one doesn't, so FOCUS can't silently fall behind again. Tags with no use cases are not mapped.
 - **`sourcetypePrefixes` copy the sourcetype globs** that the open catalog's registry declares as evidence for each model (`tools/build/enrichment.py`, `EQUIPMENT` → `cisco` → `models[].evidence`), with the `*` removed. FOCUS no longer guesses prefixes. Two guesses (`duo:`, `cisco:umbrella`) had never matched real data.
@@ -308,12 +308,21 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - **`cisco_umbrella` feeds Umbrella and Secure Access.** Upstream defines it to cover both (`cisco:cloud_security:*`).
 - **A product never takes a broad tag it only shares.** Catalyst wireless with `cisco_ios` would list all 178 IOS use cases as wireless. It stays on `cisco_wlc` until upstream tags the C9800 searches (DATA-FIXES #6, BACKLOG 31).
 - **The sourcetype safeguard is removed** (Fredrik, 2026-12-18: "remove it entirely and trust the upstream tags"). A tagged, eligible use case is a candidate. The "N tagged use cases skipped" line goes with it. Upstream's tag audit runs in CI, which is the condition §6.2 set. Measurements: `data/SAFEGUARD-REVIEW.md`.
-- **Selection-relative vendor rule** (Fredrik, 2026-12-18). It replaces `vendorFocus` (D-016), whose fixed list of other vendors' prefixes would rank a Palo Alto customer's own searches down. Removing the safeguard had let five Secure Firewall use cases (5.2.2, 5.2.13, 5.2.14, 5.2.17, 5.20.83) reach plans with Palo Alto or Fortinet SPL despite the penalty, and 5.2.2 sat in phase 1 of every `audit` plan with Secure Firewall.
-  - **Rule:** a use case enters the plan only if its shown search reads data from a vendor the customer selected. Each sourcetype's vendor comes from the products' prefixes, then `taxonomy/vendors.ts` for vendors FOCUS doesn't offer yet. Generic data belongs to no vendor and doesn't exclude.
-  - **Draft variants:** a use case with a draft search (`variantModels`) for a selected model waits until the draft display is approved and built (BACKLOG 30a).
-  - **Vendors, not products:** one vendor's products share sourcetypes (Nexus NX-OS syslog is `cisco:ios`, UC-5.1.1), and upstream already checks Cisco tags against the search. Keyword-tagged vendors are where tags and searches disagree.
-  - **Guard:** a contract test builds every product's plan for every goal and maturity and checks each step's live SPL. It runs before e2e in CI.
-  - **Effect on 9.0.0:** 17 tagged use cases left out (15 Secure Firewall, 18.3.5 Nexus, 14.9.1 Cyber Vision). The demo top three is unchanged; the demo pool is 316. Details: `data/SAFEGUARD-REVIEW.md`, Follow-on.
+- **Principle (Fredrik, 2026-12-18):** "No vendors are more preferred than others. Don't hide useful stuff. Every use case is a potential first-class citizen."
+  - **No vendor-based exclusion or penalty anywhere.** `vendorFocus` (D-016, −40 for a fixed list of other vendors' sourcetypes) is removed. Use cases rank on their merits, whatever data their search reads. A selection-relative exclusion rule was built and dropped the same day for this reason.
+- **Show the draft search for the chosen product** (`qv`, BACKLOG 30a; look approved by Fredrik after a mockup):
+  - The first variant, in catalog order, whose `model` is one of the product's models wins (`core/catalog/variant.ts`).
+  - The plan card says "First draft: written for your …, a specialist hasn't checked it yet" (amber, outside "For your Splunk team", no catalog terms). Upstream marks every variant `draft` with `requiresSmeReview`.
+  - The add-on is the variant's Splunkbase app, named from the catalog's `splunkbase-index.json` (loaded once, only when a draft needs it). D-032's add-on trust rule is unchanged.
+  - **The catalog's default search is never hidden.** It is shown in full beside the draft, labelled "written for other equipment". The accelerated search goes with the draft when it names no sourcetype (a data model search).
+  - The map's feed and add-on, and the CSV (`you_need`, new `search_note`), use the draft.
+  - **No matching draft:** when the search reads vendor data and none of it is the step's product's vendor's, the step stays in the plan with a dashed amber "Not written yet". Whose data a sourcetype is comes from the product's own prefixes, then `taxonomy/vendors.ts` (each product carries a `vendor`). Generic data (syslog, data models) gets no label. On 9.0.0 one plan step is in that state: UC-18.3.5 for Nexus (an Arista-only search).
+  - The vendor list and the `vendor` field only label. Nothing is excluded or ranked by them.
+- **Tests:** guards that encoded vendor preference (no `pan:`/`fgt` in SPL, no "Palo Alto" in the customer view) are replaced:
+  - **Labelling guard** (`tests/contract/plan-search.contract.test.ts`, run before e2e by `npm run test:e2e`): for every product, goal and maturity, every tagged use case is a candidate; a step with a draft for its product shows that draft; a step whose search reads none of its vendor's data and has no draft carries "Not written yet". It reads the live SPL, not the sourcetype index (DATA-FIXES #7).
+  - An e2e scenario checks the labels in the page, including UC-18.3.5 staying in the Nexus plan.
+  - A unit test checks that vendor changes neither candidacy nor score.
+  - The jargon guard stays.
 
 ### D-044 · Project FOCUS is open source (MIT) and public
 - **Date:** 2026-12-18 · **By:** Fredrik (open source, MIT, public repo, clean history); wording by a Cursor agent · **Status:** Accepted. Supersedes the parts of D-001, D-004, D-011, D-019, D-021 and D-023 that assume Cisco ownership, a Cisco context or a private repo. The rest of those entries still holds.

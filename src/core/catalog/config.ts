@@ -18,6 +18,7 @@ export const ENDPOINTS = {
   manifest: `${CATALOG_BASE}/api/v1/manifest.json`,
   ucThin: `${CATALOG_BASE}/api/v1/recommender/uc-thin.json`,
   sourcetypeIndex: `${CATALOG_BASE}/api/v1/recommender/sourcetype-index.json`,
+  splunkbaseIndex: `${CATALOG_BASE}/api/v1/recommender/splunkbase-index.json`,
   detail: (shortId: string) => `${CATALOG_BASE}/uc/UC-${shortId}/index.json`,
   page: (shortId: string) => `${CATALOG_BASE}/uc/UC-${shortId}/`,
 } as const;

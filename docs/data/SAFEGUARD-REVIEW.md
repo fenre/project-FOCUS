@@ -90,26 +90,10 @@ The `vendorFocus` penalty (−40, D-016) keeps the 14 other-vendor defaults out 
 - **Two more are mixed-vendor searches that include the chosen product,** the kind plans already had: UC-5.20.65 (`cisco:asa`, `cisco:ios` and `pan:traffic`; phase 2 of the demo plan) and UC-18.3.4 for Nexus (`cisco:ios` with Arista and Juniper). They were candidates before too. The larger pool reshuffled the plan, so they now make the cut.
 - Before the change, 23 (selection, use case) pairs already had a mixed-vendor search in a plan; now there are 31.
 
-## Follow-on: selection-relative vendor rule (2026-12-18, D-043)
+## Follow-on: no vendor preference, show the draft (2026-12-18, D-043)
 
-**Fredrik's rule:** a use case may enter the plan only if its shown search reads data from a product the customer selected. It replaces the fixed `vendorFocus` list (D-016) instead of extending it, so no vendor's own searches are ranked down. It applies across vendors, because upstream checks tags against the search only for Cisco; other vendors are still keyword-tagged (`open-advisor-plan.md`, safeguard section).
+**Fredrik's principle:** "No vendors are more preferred than others. Don't hide useful stuff. Every use case is a potential first-class citizen."
 
-**How it is built** (HANDOVER §6.2):
-- A sourcetype's vendor comes from the products' prefixes, then `src/core/taxonomy/vendors.ts`. Generic data such as `syslog`, `netflow`, `snmp` and `radius` belongs to no vendor.
-- A candidate is left out when every vendor-owned sourcetype it reads belongs to a vendor the customer didn't select.
-- A candidate with a draft search (`variantModels`) for a selected model is left out until the draft display ships (BACKLOG 30a).
-- It compares vendors, not products. A per-product check would drop UC-5.1.1 from Nexus plans, although its own text says NX-OS syslog arrives as `cisco:ios`.
-
-**Left out on 9.0.0** (each product selected alone):
-
-| Product | Use cases | Why |
-|---|---|---|
-| Secure Firewall | 5.2.2, 5.2.3, 5.2.8, 5.2.9, 5.2.10, 5.2.13, 5.2.14, 5.2.15, 5.2.16, 5.2.17, 5.2.18, 5.20.83, 10.1.1, 10.2.1, 10.16.6 | Draft Cisco search only; the shown search is Palo Alto, Fortinet or Snort (10.2.1). Includes the five that reached plans. |
-| Nexus and ACI | 18.3.5 | Reads Arista data and generic SDN sourcetypes only. |
-| Cisco Cyber Vision | 14.9.1 | Draft Cisco search only; the shown search reads Nozomi. |
-
-Start screen: Secure Firewall 120 → 105, Nexus and ACI 51 → 50, Cyber Vision 15 → 14. The demo top three is unchanged (5.8.15, 17.2.3, 5.4.8), with 316 candidates.
-
-**What an index-only rule misses.** The sourcetype index lists a draft's sourcetypes next to the shown search's (DATA-FIXES #7). UC-14.9.1 has `cisco:cybervision:devices` indexed but searches only `nozomi:nn_asset`; UC-5.2.3 is the same with `cisco:firepower:alert`. The draft clause catches both. The guard (`tests/contract/plan-search.contract.test.ts`) reads the live SPL of all 443 use cases that reach any single-product plan, for every goal and maturity, and found no other-vendor search after the change.
-
-**Still allowed, by design:** mixed searches that read the selected vendor's data as well, such as UC-5.20.65 (`cisco:asa`, `cisco:ios`, `pan:traffic`) and UC-18.3.4 (`cisco:ios` with Arista and Juniper).
+- **`vendorFocus` (D-016) is removed.** No use case is excluded or ranked down because of whose data its search reads. A selection-relative exclusion rule was built and dropped the same day.
+- **The five use cases above now show their Secure Firewall draft** (`qv`), labelled "First draft", with the Palo Alto or Fortinet default search in full below it. That is how the plan stays on the chosen product without hiding anything (HANDOVER §6.2, "Search shown").
+- **Measured on 9.0.0:** the demo top three is unchanged (5.8.15, 17.2.3, 5.4.8; 331 candidates). The next three are now 5.1.39, 5.2.3 and 5.2.15; both 5.2 use cases show their draft. Across every product, goal and maturity, 10 plan use cases show a draft (9 Secure Firewall, 14.9.1 for Cyber Vision), and one is "Not written yet": UC-18.3.5 for Nexus, whose search reads only Arista data. The labelling guard checks this before every e2e run.

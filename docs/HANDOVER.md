@@ -46,7 +46,7 @@ Base: `https://fenre.github.io/splunk-monitoring-use-cases`. It sends a CORS hea
 |---|---|---|
 | `/api/v1/manifest.json` | 1 KB | Version (`catalogueVersion`), counts, `status`, endpoint paths. Fetch on every start. |
 | `/api/v1/recommender/uc-thin.json` | 1.0 MB (15 MB raw) | All use cases, compact. **Parse in the Worker.** |
-| `/api/v1/recommender/sourcetype-index.json` | 94 KB | `sourcetypes: { "<sourcetype>": ["<uc id>", …] }`. Used for the feed column, the vendor rule (§6.2) and the map. |
+| `/api/v1/recommender/sourcetype-index.json` | 94 KB | `sourcetypes: { "<sourcetype>": ["<uc id>", …] }`. Used for the feed column and the map. |
 | `/uc/UC-{id}/index.json` | ~4 KB each | Full detail for one use case. Fetch on demand and prefetch on hover. |
 | `/uc/UC-{id}/` | HTML | "Open in catalog" link |
 | `/schemas/uc.schema.json` | | Schema. Detail records declare `/schemas/v2/…`, which returns 404 (gap G-8). |
@@ -127,7 +127,7 @@ This is configuration, not catalog content, so it's allowed in the repo. Each pr
 
 **Rules for the table (D-043):** every `cisco_*` tag in the live catalog maps to a product, and a contract test fails otherwise. Prefixes copy the open catalog's evidence globs for each model (`tools/build/enrichment.py` in UCL). A product never takes a broad tag it only shares: Catalyst wireless with `cisco_ios` would list every IOS use case as wireless (BACKLOG 31). Checked against 9.0.0: 35 tags.
 
-Each product has a `vendor` (all `Cisco` today). Vendors FOCUS doesn't offer as products yet have their sourcetype prefixes in `src/core/taxonomy/vendors.ts`. That list says only whose data a sourcetype is; the vendor rule (§6.2) compares it with the selection.
+Each product has a `vendor` (all `Cisco` today). Vendors FOCUS doesn't offer as products yet have their sourcetype prefixes in `src/core/taxonomy/vendors.ts`. That list says only whose data a sourcetype is. It labels the search shown (§6.2); nothing is excluded or ranked by it.
 
 ## 6. Recommendation engine (`src/core/recommend/`)
 
@@ -139,13 +139,13 @@ It's pure, deterministic and explainable. The same inputs always give the same t
 ### 6.2 Candidates (D-043)
 A use case is a candidate for a selected product when `equipmentModels ∩ product.models ≠ ∅`. FOCUS trusts the open catalog's tag: since UCL #156 and #171 a model tag needs evidence in the search, and an audit enforces it in CI.
 
-**Vendor rule (D-043, supersedes D-016):** a candidate enters the plan only if its shown search reads data from a vendor the customer selected.
-- The vendor of a sourcetype comes from the products' `sourcetypePrefixes`, then `taxonomy/vendors.ts`. Generic data (`syslog`, `netflow`, `snmp`, `radius`) belongs to no vendor.
-- A use case whose indexed sourcetypes all belong to unselected vendors is left out. One that reads a selected vendor's data, or no vendor's data, keeps its tag.
-- A use case with a draft search (`variantModels`) for a selected model is left out until FOCUS shows that draft (BACKLOG 30a): its shown search is written for other equipment, and the sourcetype index mixes the draft's data in (DATA-FIXES #7).
-- The rule is relative: Palo Alto data is right for a customer who selected a Palo Alto product. It compares vendors, not products, because one vendor's products share sourcetypes (Nexus NX-OS syslog arrives as `cisco:ios`, UC-5.1.1) and upstream already checks Cisco tags against the search.
-- **Guard:** `tests/contract/plan-search.contract.test.ts` builds the plan for every product, goal and maturity, reads each step's live SPL and fails when it reads only another vendor's data. It runs before e2e (`npm run test:e2e`).
-- On 9.0.0 it leaves out 17 of the tagged use cases: 15 for Secure Firewall, 18.3.5 for Nexus (Arista only) and 14.9.1 for Cyber Vision (Nozomi only).
+**No vendor preference (D-043, supersedes D-016):** nothing is excluded or ranked down because of whose data its search reads. Vendor knowledge only labels the search shown (below). The labelling guard (`tests/contract/plan-search.contract.test.ts`) checks it against the live catalog before e2e.
+
+**Search shown (D-043):** the plan, Details, map and CSV show one search per step, chosen by `chooseSearch` (`core/catalog/variant.ts`) from the detail record:
+
+- **Draft:** the first `qv` variant whose `model` is one of the product's models. Labelled "First draft", with its sourcetypes and its Splunkbase add-on (named from `splunkbase-index.json`). The catalog's default search is shown in full beside it.
+- **Not written yet:** no draft for the product, and the search reads vendor data of which none is the product's `vendor`'s (`readsOnlyOtherVendors`; ownership from the product's prefixes, then `taxonomy/vendors.ts`). Generic data gets no label. The step stays, with a dashed amber marker. On 9.0.0: UC-18.3.5 for Nexus.
+- **Default:** otherwise, the catalog's search as before.
 
 *History:* until iteration 09 a second rule (the tag safeguard, D-014) also required a sourcetype matching `product.sourcetypePrefixes`, and the plan said "N tagged use cases skipped". Fredrik removed it on 2026-12-18 (D-043). The measurements are in `data/SAFEGUARD-REVIEW.md`. `sourcetypePrefixes` still pick the feed shown for a use case.
 
@@ -167,9 +167,9 @@ GOAL_TYPES: run = Availability, Performance, Fault, Capacity, Reliability, Opera
             audit = Compliance, Audit, Configuration, Change, Governance, Inventory
 ```
 
-*No vendor term in the score:* the `vendorFocus` penalty (−40, D-016) was replaced by the vendor rule in §6.2 (D-043). A fixed other-vendor list would rank a Palo Alto customer's own searches down.
+*No vendor term:* the `vendorFocus` penalty (−40, D-016) is gone (D-043). Where the catalog has a draft search for the chosen product, the step shows it instead (§6.2).
 
-**Verified 2026-12-18 against 9.0.0.** Meraki + ISE + Secure Firewall, Catch threats, New to Splunk gives top 3 = **5.8.15, 17.2.3, 5.4.8**, and next 3 = 5.1.39, 5.2.21, 5.2.22. No `pan:` or `fgt` sourcetype appears. 316 candidates (255 while the safeguard ran, 331 without it before the vendor rule; the top three didn't change either time, D-043). *(8.26.0, 2026-11-02: 5.2.39, 17.2.3, 5.4.8. UC-5.2.39 left when upstream lowered it to medium, DATA-FIXES #3.)*
+**Verified 2026-12-18 against 9.0.0.** Meraki + ISE + Secure Firewall, Catch threats, New to Splunk gives top 3 = **5.8.15, 17.2.3, 5.4.8**, and next 3 = 5.1.39, 5.2.3, 5.2.15 (5.2.21 and 5.2.22 before the vendor penalty went). 5.2.3 and 5.2.15 show their Secure Firewall drafts. 331 candidates (255 while the safeguard ran; the top three didn't change, D-043). *(8.26.0, 2026-11-02: 5.2.39, 17.2.3, 5.4.8. UC-5.2.39 left when upstream lowered it to medium, DATA-FIXES #3.)*
 
 ### 6.4 Ordering
 1. **Product diversity:** with 2 or more products, pick the best of each product round-robin, then fill by score.
