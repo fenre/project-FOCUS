@@ -9,6 +9,7 @@ import { valueFor } from '../../core/advise/value';
 import { done } from '../../state/progress';
 import { catalog, details, imported, importPlan, madeWith } from '../../state/store';
 import { Banner, Button } from '../../ui/primitives';
+import { searchFor, searchNote } from './search';
 import { youNeed } from './stepText';
 
 export function CopyLink() {
@@ -38,6 +39,7 @@ const COLUMNS = [
   'effort',
   'answers',
   'you_need',
+  'search_note',
   'builds_on',
   'business_value',
   'operational_value',
@@ -56,6 +58,7 @@ export function planRows(phases: Phase[]): string[][] {
     COLUMNS,
     ...steps.map(({ s, phase }) => {
       const det = details.value[s.id]?.data;
+      const choice = searchFor(s.productId, det);
       const v = valueFor(s.monitoringType, det?.outcome);
       return [
         `UC-${s.id}`,
@@ -68,7 +71,8 @@ export function planRows(phases: Phase[]): string[][] {
           .map((t) => TYPE_PLAIN[t])
           .filter(Boolean)
           .join('; '),
-        youNeed(s, det),
+        youNeed(s, det, choice),
+        searchNote(choice, s.productId),
         s.buildsOn ? `Step ${n.get(s.buildsOn.id) ?? ''}` : '',
         v.business,
         v.operational,

@@ -24,6 +24,47 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 - **D-042:** a merge gate on pull requests and a nightly run against the live catalog.
 - **D-044:** Project FOCUS is open source (MIT) and public. Supersedes the Cisco-ownership and private-repo parts of D-001, D-004, D-011, D-019, D-021 and D-023.
 
+### Iteration 09 · Catalog 9.0.0 catch-up (2026-12-18)
+The plan matches the open catalog again. Duo and Umbrella said "no checks written yet" when the catalog had 23 and 15.
+
+#### Fixed
+- **Every Cisco tag in catalog 9.0.0 maps to a product** (D-043): 18 new tags. Duo (24), Umbrella and Secure Access (15 each), XDR, Secure Endpoint, Secure Email, Secure Network Analytics, AI Defense, Secure Workload and Nexus Dashboard now have use cases.
+- **New products:** Secure Client, Isovalent, Multicloud Defense and HyperFlex.
+- **Unified CM: 5 → 20 use cases**, now including Unity Connection and IM and Presence. The catalog moved CUCM searches to `cucm_cdr` and `cucm_cmr`.
+- **Prefixes follow the catalog's evidence lists.** Duo's `duo:` and Umbrella's `cisco:umbrella` never matched real data.
+
+#### Changed
+- **FOCUS trusts the catalog's tags** (D-043, Fredrik's call). The sourcetype safeguard and the "N tagged use cases skipped" line are gone, because the catalog now tags from search evidence and checks it in CI.
+  - Secure Firewall goes from 47 to 120 use cases, Secure Client from 2 to 31, and Isovalent from 3 to 16.
+  - The demo top three is unchanged.
+- **No vendor preference** (D-043, Fredrik: "No vendors are more preferred than others. Don't hide useful stuff."). The `vendorFocus` penalty (D-016) is removed; use cases rank on their merits, whatever data their search reads.
+
+#### Added
+
+- **Draft search for your product** (D-043, look approved by Fredrik). When the catalog has a draft (`qv`) for the chosen product, the plan shows it:
+  - the plan card says "First draft: written for your …, a specialist hasn't checked it yet";
+  - "For your Splunk team" and Details show the draft first, with its sourcetype and add-on (named from the catalog's Splunkbase index), and the catalog's default search in full below it;
+  - the map's feed and add-on, and the CSV (`you_need` and a new `search_note` column), follow the draft;
+  - **Every add-on is listed** in "You need", "For your Splunk team" and Details, whatever its vendor. One made for other equipment is labelled, not hidden (updates D-032's Cisco-or-Meraki filter);
+  - "Not written yet" when there is no draft and the search reads only other vendors' data (UC-18.3.5 for Nexus); the step stays in the plan.
+  - On 9.0.0 this covers 10 use cases in plans: 5.2.2, 5.2.3, 5.2.10, 5.2.13, 5.2.14, 5.2.15, 5.2.17, 5.20.83 and 10.1.1 for Secure Firewall, and 14.9.1 for Cyber Vision.
+
+#### Not changed
+- **Catalyst wireless shows 1 use case** (22.51.12, tagged `cisco_wlc` upstream). The C9800 searches are tagged Cisco IOS upstream, and taking that tag would list all 178 IOS use cases as wireless. The fix is upstream (DATA-FIXES #6).
+
+#### Tests
+- Contract: fails when the catalog has a Cisco tag that no product maps. The demo top three is pinned to 9.0.0 (5.8.15, 17.2.3, 5.4.8).
+- Contract labelling guard (`plan-search.contract`, still run before e2e): for every product, goal and maturity, every tagged use case is a candidate, a step with a draft for its product shows it, and a step whose search reads only other vendors' data otherwise says "Not written yet".
+- E2E `variant` scenario: draft and "Not written yet" labels match the search shown on every Secure Firewall plan; UC-5.2.2 shows its draft and the default search; UC-18.3.5 stays in the Nexus plan as "Not written yet"; Details names the add-on. Guards that encoded vendor preference (no `pan:`/`fgt` SPL, no "Palo Alto" text) are replaced. The jargon guard stays.
+- Add-ons: the labelling guard fails when a plan step hides the catalog's add-on or leaves another vendor's unlabelled; e2e checks UC-5.2.2 (Cisco ASA and Palo Alto add-ons) and UC-18.3.5; unit tests cover `addonsNeeded` and `vendorOfName`.
+- Unit: vendor changes neither candidacy nor score; variant mapping and choice, including "Not written yet".
+- E2E (90 checks), contract tests (9) and 44 unit tests are green against 9.0.0.
+
+#### Docs
+- `docs/iterations/ITERATION-09.md`, `docs/data/SAFEGUARD-REVIEW.md`.
+- `DATA-FIXES.md` has a "Fixed upstream" column, and the `CISCO-TAG-AUDIT.md` status is updated.
+- BACKLOG 9, 10 (closed), 30 (`variantModels`, `qv`, `gf`) and 31; HANDOVER §4–6.
+
 ---
 
 ## v0.8.0 · Iteration 08 · The quality bar (2026-11-03)

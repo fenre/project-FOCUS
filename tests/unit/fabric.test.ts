@@ -100,7 +100,7 @@ describe('neighbors', () => {
     expect(r.total).toBe(3);
     expect(r.top.map((x) => x.id)).toEqual(['7.1.3', '7.1.1']);
   });
-  it('counts a product through the same safeguard as the recommender', () => {
+  it('counts a product through the same candidates as the recommender', () => {
     const r = neighbors(index, { kind: 'product', productId: 'fw' }, new Map([['fw', FW]]));
     expect(r.total).toBe(3);
   });

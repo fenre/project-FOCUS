@@ -51,7 +51,7 @@ export function neighbors(
   let ids: string[] = [];
   if (q.kind === 'product') {
     const prod = products.get(q.productId);
-    ids = prod ? candidatesForProduct(index, prod).included : [];
+    ids = prod ? candidatesForProduct(index, prod) : [];
   } else if (q.kind === 'sourcetype') {
     ids = (index.ucsBySourcetype.get(q.sourcetype.toLowerCase()) ?? []).filter((id) =>
       eligible(index.byId.get(id)),

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { ENDPOINTS } from '../../core/catalog/config';
 import type { Recommendation } from '../../core/recommend/engine';
 import { navigate } from '../../state/router';
@@ -20,6 +20,8 @@ import { Banner, Button, Pill, Segmented, Skeleton } from '../../ui/primitives';
 import { FabricMap } from '../map/Map';
 import { AdvicePlan } from '../advice/Advice';
 import { cap1, GOAL_SHORT, MATURITY_SHORT, reasonText } from '../labels';
+import { searchFor } from '../advice/search';
+import { DataYouNeed, DetailSearches } from './DetailSearch';
 import { Markdown, loadRenderer, splitInlineSteps } from './Markdown';
 
 export function Plan() {
@@ -149,7 +151,7 @@ export function Plan() {
             {p.status === 'loading' || !result ? (
               <ListSkeleton />
             ) : top3.length === 0 ? (
-              <EmptyResult excluded={result.excludedCount} />
+              <EmptyResult />
             ) : (
               <>
                 <ol class="cards">
@@ -189,11 +191,6 @@ export function Plan() {
                       );
                     })}
                   </div>
-                )}
-                {result.excludedCount > 0 && (
-                  <p class="plan__excluded">
-                    {result.excludedCount} tagged use cases skipped: search not written for this product.
-                  </p>
                 )}
               </>
             )}
@@ -255,13 +252,9 @@ function RecCard({
 
 function Detail({ rec }: { rec: Recommendation }) {
   const st = details.value[rec.id];
-  const [tab, setTab] = useState<'spl' | 'acc'>('spl');
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     loadDetail(rec.id);
-    setTab('spl');
-    setCopied(false);
   }, [rec.id]);
 
   if (!st || st.status === 'loading') return <DetailSkeleton title={rec.title} />;
@@ -284,17 +277,8 @@ function Detail({ rec }: { rec: Recommendation }) {
   }
 
   const d = st.data;
-  const spl = tab === 'acc' && d.splAccelerated ? d.splAccelerated : d.spl;
-  const copy = async () => {
-    if (!spl) return;
-    try {
-      await navigator.clipboard.writeText(spl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
-    }
-  };
+  const choice = searchFor(rec.productId, d);
+  const runsOn = choice?.kind === 'variant' ? choice.variant.sourcetypes[0] : rec.feed?.sourcetype;
 
   return (
     <article class="detail" data-uc={rec.id}>
@@ -356,90 +340,18 @@ function Detail({ rec }: { rec: Recommendation }) {
             </Pill>
           ))}
         </div>
-        {rec.feed && (
+        {runsOn && (
           <p class="why__feed">
-            Runs on <code>{rec.feed.sourcetype}</code>
-            {rec.feed.count > 1 ? `, which feeds ${rec.feed.count} use cases in the catalog.` : '.'}
+            Runs on <code>{runsOn}</code>
+            {runsOn === rec.feed?.sourcetype && rec.feed.count > 1
+              ? `, which feeds ${rec.feed.count} use cases in the catalog.`
+              : '.'}
           </p>
         )}
       </div>
 
-      {(d.primaryAddon?.name || rec.feed || d.requiredFields) && (
-        <div class="datatable">
-          <div class="datatable__head">
-            <h3>Data you need</h3>
-            <Pill kind="tag">{productLabel(rec.productId)}</Pill>
-          </div>
-          <dl>
-            {d.primaryAddon?.name && (
-              <>
-                <dt>Collect with</dt>
-                <dd>
-                  {d.primaryAddon.url ? (
-                    <a href={d.primaryAddon.url} target="_blank" rel="noopener noreferrer">
-                      {d.primaryAddon.name}
-                      {d.primaryAddon.id ? ` (Splunkbase ${d.primaryAddon.id})` : ''}
-                    </a>
-                  ) : (
-                    d.primaryAddon.name
-                  )}
-                </dd>
-              </>
-            )}
-            {rec.feed && (
-              <>
-                <dt>Sourcetype</dt>
-                <dd>
-                  <code>{rec.feed.sourcetype}</code>
-                </dd>
-              </>
-            )}
-            {d.requiredFields && (
-              <>
-                <dt>Fields used</dt>
-                <dd>
-                  <code>{d.requiredFields}</code>
-                </dd>
-              </>
-            )}
-          </dl>
-        </div>
-      )}
-
-      {spl && (
-        <div class="splblock">
-          <div class="splblock__bar">
-            <div role="tablist" aria-label="Search variant" class="tabs">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'spl' ? 'true' : 'false'}
-                class="tabs__tab"
-                onClick={() => setTab('spl')}
-              >
-                Search (SPL)
-              </button>
-              {d.splAccelerated && (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === 'acc' ? 'true' : 'false'}
-                  class="tabs__tab"
-                  onClick={() => setTab('acc')}
-                >
-                  Accelerated
-                </button>
-              )}
-            </div>
-            <Button variant="quiet" icon={copied ? 'check' : 'copy'} onClick={copy} aria-live="polite">
-              {copied ? 'Copied' : 'Copy'}
-            </Button>
-          </div>
-          <pre class="spl" tabIndex={0} role="region" aria-label="Search (SPL)">
-            <code>{spl}</code>
-          </pre>
-        </div>
-      )}
+      <DataYouNeed rec={rec} d={d} choice={choice} />
+      <DetailSearches key={rec.id} d={d} choice={choice} productId={rec.productId} />
 
       {d.implementation && (
         <section class="detail__section">
@@ -513,14 +425,11 @@ function DetailSkeleton({ title }: { title?: string }) {
   );
 }
 
-function EmptyResult({ excluded }: { excluded: number }) {
+function EmptyResult() {
   return (
     <div class="card empty">
       <h2>No use cases for this selection yet</h2>
-      <p>
-        The open FOCUS catalog has no use cases with searches written for these products
-        {excluded > 0 ? ` (${excluded} are tagged, but their searches target other products)` : ''}.
-      </p>
+      <p>The open FOCUS catalog has no use cases with searches written for these products.</p>
       <Button variant="outlined" onClick={() => navigate('start')}>
         Pick other products
       </Button>

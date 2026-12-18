@@ -53,6 +53,13 @@ describe('uc-thin.json', () => {
     for (const p of PRODUCT_BY_ID.values()) for (const m of p.models) models.add(m);
     for (const m of models) expect(index.ucsByModel.get(m)?.length ?? 0, m).toBeGreaterThan(0);
   });
+
+  it('has no Cisco model tag that the taxonomy leaves unmapped', () => {
+    const mapped = new Set<string>();
+    for (const p of PRODUCT_BY_ID.values()) for (const m of p.models) mapped.add(m);
+    const unmapped = [...index.ucsByModel.keys()].filter((m) => m.startsWith('cisco_') && !mapped.has(m));
+    expect(unmapped).toEqual([]);
+  });
 });
 
 describe('sourcetype-index.json', () => {
@@ -74,22 +81,15 @@ describe('detail record', () => {
 });
 
 describe('demo scenario (ITERATION-01 definition of done #7)', () => {
-  it('Meraki + ISE + Secure Firewall, Catch threats, New to Splunk: no competing-vendor search in the top three', () => {
+  it('Meraki + ISE + Secure Firewall, Catch threats, New to Splunk: three picks from the chosen products', () => {
     const products = ['meraki', 'ise', 'firewall'].map((id) => PRODUCT_BY_ID.get(id)!);
     const r = recommend(index, { products, goal: 'threats', maturity: 'new' });
     expect(r.top).toHaveLength(3);
-    for (const rec of r.top) {
-      const sts = index.sourcetypesByUc.get(rec.id) ?? [];
-      expect(
-        sts.some((s) => s.startsWith('pan:') || s.startsWith('fgt')),
-        `${rec.id} ${sts.join(',')}`,
-      ).toBe(false);
-    }
-    if (manifest.catalogueVersion === '8.26.0') {
-      expect(r.top.map((x) => x.id)).toEqual(['5.2.39', '17.2.3', '5.4.8']);
+    if (manifest.catalogueVersion === '9.0.0') {
+      expect(r.top.map((x) => x.id)).toEqual(['5.8.15', '17.2.3', '5.4.8']);
     }
     console.log(
-      `catalog ${manifest.catalogueVersion}: top ${r.top.map((x) => x.id).join(', ')}; next ${r.next.map((x) => x.id).join(', ')}; excluded ${r.excludedCount}`,
+      `catalog ${manifest.catalogueVersion}: top ${r.top.map((x) => x.id).join(', ')}; next ${r.next.map((x) => x.id).join(', ')}; candidates ${r.candidateCount}`,
     );
   });
 });

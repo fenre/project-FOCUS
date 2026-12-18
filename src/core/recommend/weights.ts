@@ -39,25 +39,6 @@ export const DIFFICULTY_FIT: Record<Maturity, Record<Difficulty, number>> = {
 export const ENABLES_PER_UC = 2;
 export const ENABLES_MAX = 10;
 
-// D-016: Cisco-specific searches first. Applied on sourcetypes only, never on equipmentModels.
-export const VENDOR_FOCUS_PENALTY = -40;
-export const COMPETING_SOURCETYPE_PREFIXES: readonly string[] = [
-  'pan:',
-  'fgt',
-  'fortigate',
-  'juniper',
-  'junos',
-  'arista',
-  'checkpoint',
-  'cp_log',
-  'nozomi',
-  'claroty',
-  'aruba',
-  'f5:',
-  'zscaler',
-  'netskope',
-];
-
 // Category 25 is personal and hobbyist monitoring; never recommended here.
 export const EXCLUDED_CATEGORY_PREFIXES: readonly string[] = ['25.'];
 

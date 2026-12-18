@@ -1,7 +1,15 @@
 # Cisco tag audit (gap G-10)
 
 **Date:** 2026-11-02 · **Catalog:** 8.26.0 · **Decision:** D-014 (fix tags before outcomes at scale)
-**Prompt:** `CURSOR-PROMPT-cisco-tag-fix.md` (run before the outcomes prompt). **Status 2026-11-03:** not started in UCL (the 40 music-practice use cases still carry `cisco_aci`; no `splVariants`).
+**Prompt:** `CURSOR-PROMPT-cisco-tag-fix.md` (run before the outcomes prompt).
+**Status 2026-12-18 (catalog 9.0.0): largely done upstream.**
+- **Done:**
+  - Cisco tags are computed from search evidence at build time, and an audit runs in CI ([UCL #156](https://github.com/fenre/splunk-monitoring-use-cases/pull/156), [#171](https://github.com/fenre/splunk-monitoring-use-cases/pull/171), [#195](https://github.com/fenre/splunk-monitoring-use-cases/pull/195)).
+  - Category C is gone: no music-practice or Power BI use case carries `cisco_aci` now (28 left, all with `cisco:aci*` evidence).
+  - Category G got the new tags it asked for (`cisco_unity`, `cisco_imp`, `cisco_hyperflex`, `cisco_ndo`), plus 14 more models. The catalog now carries 35 `cisco_*` tags.
+- **Partly done:** category B. 16 use cases carry `splVariants` (`variantModels` in `uc-thin.json`, `qv` in detail records): 15 for Secure Firewall and 1 for Cyber Vision. All are `draft` and `requiresSmeReview`.
+- **FOCUS side:** iteration 09 maps all 35 tags and trusts them (D-043). The safeguard below was removed on 2026-12-18 (`SAFEGUARD-REVIEW.md`).
+- *(Status 2026-11-03: not started in UCL.)* The results below are the 8.26.0 baseline and are kept for history.
 **Working list:** `cisco-tag-audit.csv` has one row per Cisco use case with a category and an action. It belongs in the open catalog repo, not here (no-copy rule).
 
 ## Method
@@ -65,6 +73,6 @@ These aren't multi-vendor use cases with a missing variant. They have **no conne
 5. **F (143):** add model tags (G-5).
 6. **Add the audit itself to CI** in the open catalog: fail when a use case tagged `cisco_<model>` has no sourcetype or data model that the model can produce.
 
-## Project FOCUS safeguard (until upstream is fixed)
+## Project FOCUS safeguard (until upstream is fixed; removed in iteration 09, D-043)
 
 Recommend a use case for a selected product **only if** it's category A, E1 or E4 for that product. Show the rest nowhere. Log how many were excluded.
