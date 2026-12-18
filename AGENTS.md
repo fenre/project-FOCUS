@@ -1,6 +1,6 @@
 # AGENTS.md: Project FOCUS
 
-You are working on **Project FOCUS**: an open-source (MIT), standalone, dark-mode web app that advises a customer, in plain language, on a phased Splunk monitoring plan for what they run (D-031, D-044). Today the product picker lists Cisco products. All code is written by AI. Owners: Fredrik Lima Sudmann and Simon Ric-Hansen. Single developer: Fredrik reviews in chat, and pull requests need no approvals (D-042).
+You are working on **Project FOCUS**: an open-source (MIT), standalone, dark-mode web app that advises a customer, in plain language, on a phased Splunk monitoring plan for what they run (D-031, D-044). Today the product picker lists Cisco products. A seller *Explore* mode for navigating the catalog is decided but not scheduled (D-040). All code is written by AI. Owners: Fredrik Lima Sudmann and Simon Ric-Hansen. Single developer: Fredrik reviews in chat, and pull requests need no approvals (D-042).
 
 ## Read first
 1. `docs/HANDOVER.md`: what to build, the data contract, the recommender, stack and layout.
