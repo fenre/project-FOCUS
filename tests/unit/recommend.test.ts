@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { candidatesForProduct, recommend } from '../../src/core/recommend/engine';
-import { FW, NAC, WIFI, makeIndex, uc } from './fixtures';
+import { candidatesFor, candidatesForProduct, recommend } from '../../src/core/recommend/engine';
+import { FW, NAC, PAN, WIFI, makeIndex, uc } from './fixtures';
 
 describe('candidates (HANDOVER 6.2, D-043)', () => {
   it('trusts the catalog tag: a tagged use case is a candidate whatever sourcetype it reads', () => {
@@ -30,19 +30,51 @@ describe('candidates (HANDOVER 6.2, D-043)', () => {
   });
 });
 
-describe('vendorFocus (D-016)', () => {
-  it('ranks a mixed-vendor search below an otherwise equal Cisco-only search', () => {
-    const index = makeIndex(
+describe('the search reads the selection (D-043)', () => {
+  const index = makeIndex(
+    [
+      uc('3.1.1', { equipmentModels: ['cisco_firepower'] }),
+      uc('3.1.2', { equipmentModels: ['cisco_firepower'] }),
+      uc('3.1.3', { equipmentModels: ['cisco_firepower'] }),
+      uc('3.1.4', { equipmentModels: ['cisco_firepower'] }),
+      uc('3.1.5', { equipmentModels: ['cisco_firepower', 'paloalto_pan_firewall'] }),
+      uc('3.1.6', { equipmentModels: ['paloalto_pan_firewall'] }),
+      uc('3.1.7', { equipmentModels: ['paloalto_pan_firewall'] }),
+    ],
+    {
+      'pan:threat': ['3.1.1', '3.1.2', '3.1.5', '3.1.6'],
+      'cisco:asa': ['3.1.2', '3.1.5', '3.1.7'],
+      netflow: ['3.1.1', '3.1.3'],
+    },
+  );
+  const ids = (products: Parameters<typeof candidatesFor>[1]) =>
+    [...candidatesFor(index, products).keys()].sort();
+
+  it('leaves out a tagged use case whose search reads only an unselected vendor', () => {
+    expect(ids([FW])).toEqual(['3.1.2', '3.1.3', '3.1.4', '3.1.5']);
+  });
+
+  it('is relative to the selection: the same data is right for its own vendor', () => {
+    expect(ids([PAN])).toEqual(['3.1.5', '3.1.6']);
+    expect(ids([FW, PAN])).toEqual(['3.1.1', '3.1.2', '3.1.3', '3.1.4', '3.1.5', '3.1.6', '3.1.7']);
+  });
+
+  it('waits for the draft display when the catalog has a draft search for a selected model', () => {
+    const drafts = makeIndex(
       [
-        uc('3.1.1', { equipmentModels: ['cisco_firepower'] }),
-        uc('3.1.2', { equipmentModels: ['cisco_asa', 'paloalto_pan_firewall'] }),
+        uc('3.2.1', { equipmentModels: ['cisco_firepower'], variantModels: ['cisco_firepower'] }),
+        uc('3.2.2', { equipmentModels: ['cisco_firepower'], variantModels: ['cisco_meraki'] }),
       ],
-      { 'cisco:firepower:alert': ['3.1.1'], 'pan:threat': ['3.1.1'], 'cisco:asa': ['3.1.2'] },
+      { 'cisco:ftd': ['3.2.1', '3.2.2'] },
     );
-    const r = recommend(index, { products: [FW], goal: 'threats', maturity: 'new' });
-    expect(r.top.map((x) => x.id)).toEqual(['3.1.2', '3.1.1']);
-    // Penalised on sourcetypes only: 3.1.2 is tagged Palo Alto too, but its search is pure Cisco.
-    expect(r.top[0]!.score).toBeGreaterThan(r.top[1]!.score);
+    expect([...candidatesFor(drafts, [FW]).keys()]).toEqual(['3.2.2']);
+  });
+
+  it("never ranks a vendor's own searches down", () => {
+    const pan = recommend(index, { products: [PAN], goal: 'threats', maturity: 'new' });
+    const fw = recommend(index, { products: [FW], goal: 'threats', maturity: 'new' });
+    const score = (r: typeof pan, id: string) => [...r.top, ...r.next].find((x) => x.id === id)!.score;
+    expect(score(pan, '3.1.6')).toBe(score(fw, '3.1.4'));
   });
 });
 

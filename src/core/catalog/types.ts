@@ -38,6 +38,8 @@ export interface ThinUseCase {
   app: string[];
   sb: SplunkbaseRef[];
   cimModels: string[];
+  /** Models with a draft search (`qv`) in the detail record; only on use cases that have one. */
+  variantModels?: string[];
 }
 
 export interface ThinIndexFile {

@@ -35,18 +35,18 @@ The plan matches the open catalog again. Duo and Umbrella said "no checks writte
 
 #### Changed
 - **FOCUS trusts the catalog's tags** (D-043, Fredrik's call). The sourcetype safeguard and the "N tagged use cases skipped" line are gone, because the catalog now tags from search evidence and checks it in CI.
-  - Secure Firewall goes from 47 to 120 use cases, Secure Client from 2 to 31, and Isovalent from 3 to 16.
+  - Secure Firewall goes from 47 to 105 use cases, Secure Client from 2 to 31, and Isovalent from 3 to 16.
   - The demo top three is unchanged.
-  - `vendorFocus` still ranks searches for another vendor's product down.
-
-#### Known gap
-- **Five Secure Firewall use cases now reach plans with Palo Alto or Fortinet SPL** (5.2.2, 5.2.13, 5.2.14, 5.2.17, 5.20.83). Their Cisco version is a draft variant FOCUS doesn't show yet. UC-5.2.2 is in phase 1 of every `audit`-goal plan with Secure Firewall. See `docs/data/SAFEGUARD-REVIEW.md` and BACKLOG 30a.
+- **A use case enters the plan only if its shown search reads data from a vendor the customer selected** (D-043, Fredrik's call). This replaces the fixed other-vendor penalty (`vendorFocus`, D-016). The rule is relative to the selection, so Palo Alto data is right for a Palo Alto customer and is never ranked down for them. A use case with a draft search for the chosen product waits until FOCUS shows that draft (BACKLOG 30a).
+  - On 9.0.0 it leaves out 17 tagged use cases: 15 for Secure Firewall (5.2.2, 5.2.3, 5.2.8, 5.2.9, 5.2.10, 5.2.13–5.2.18, 5.20.83, 10.1.1, 10.2.1, 10.16.6), 18.3.5 for Nexus and 14.9.1 for Cyber Vision. No Palo Alto, Fortinet or Nozomi search reaches a plan now.
 
 #### Not changed
 - **Catalyst wireless shows 1 use case** (22.51.12, tagged `cisco_wlc` upstream). The C9800 searches are tagged Cisco IOS upstream, and taking that tag would list all 178 IOS use cases as wireless. The fix is upstream (DATA-FIXES #6).
 
 #### Tests
 - Contract: fails when the catalog has a Cisco tag that no product maps. The demo top three is pinned to 9.0.0 (5.8.15, 17.2.3, 5.4.8).
+- **Plan search guard** (`tests/contract/plan-search.contract.test.ts`): for every product, goal and maturity it builds the plan, reads each step's live SPL and fails if the search reads only another vendor's data. It runs before e2e in `npm run test:e2e`, so CI runs it. 443 plan use cases checked on 9.0.0.
+- Unit: the rule is relative to the selection, and a vendor's own searches are not ranked down.
 - E2E (79 checks) and contract tests are green against 9.0.0.
 
 #### Docs

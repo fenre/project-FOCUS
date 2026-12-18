@@ -3,8 +3,8 @@
 import type { CatalogIndex } from '../catalog/index';
 import type { Criticality, Difficulty, ThinUseCase, Wave } from '../catalog/types';
 import type { Product } from '../taxonomy/products';
+import { vendorOfSourcetype } from '../taxonomy/vendors';
 import {
-  OTHER_VENDOR_SOURCETYPE_PREFIXES,
   CRITICALITY,
   DIFFICULTY_FIT,
   ENABLES_MAX,
@@ -15,7 +15,6 @@ import {
   LOCKED,
   RANKED_MAX,
   PILLAR_BONUS,
-  VENDOR_FOCUS_PENALTY,
   VISIBLE,
   WAVE_FIT,
   type Goal,
@@ -89,9 +88,35 @@ export function candidatesForProduct(index: CatalogIndex, product: Product): str
     .sort(compareIds);
 }
 
+/**
+ * D-043: a use case enters the plan only if its shown search reads data from a vendor the customer selected.
+ * A search that reads no vendor's data (generic sourcetypes, or none indexed) keeps the catalog's tag.
+ * A draft search for a selected model means the shown one is written for other equipment, and the
+ * sourcetype index mixes the draft's data in, so those wait for the draft display (BACKLOG 30a).
+ */
+function entersPlan(index: CatalogIndex, ucId: string, selected: readonly Product[]): boolean {
+  const models = new Set(selected.flatMap((p) => p.models));
+  if (index.byId.get(ucId)?.variantModels?.some((m) => models.has(m))) return false;
+  const vendors = new Set(selected.map((p) => p.vendor));
+  const owners = (index.sourcetypesByUc.get(ucId) ?? [])
+    .map((s) => vendorOfSourcetype(s, selected))
+    .filter((v): v is string => !!v);
+  return owners.length === 0 || owners.some((v) => vendors.has(v));
+}
+
+/** Plan candidates for a selection, each with the first selected product that tags it. */
+export function candidatesFor(index: CatalogIndex, products: readonly Product[]): Map<string, Product> {
+  const out = new Map<string, Product>();
+  for (const prod of products) {
+    for (const id of candidatesForProduct(index, prod))
+      if (!out.has(id) && entersPlan(index, id, products)) out.set(id, prod);
+  }
+  return out;
+}
+
 export function productCounts(index: CatalogIndex, products: Product[]): Record<string, { count: number }> {
   const out: Record<string, { count: number }> = {};
-  for (const prod of products) out[prod.id] = { count: candidatesForProduct(index, prod).length };
+  for (const prod of products) out[prod.id] = { count: candidatesFor(index, [prod]).size };
   return out;
 }
 
@@ -105,12 +130,6 @@ export function compareIds(a: string, b: string): number {
     if (d !== 0) return d;
   }
   return 0;
-}
-
-function readsOtherVendor(index: CatalogIndex, ucId: string): boolean {
-  return (index.sourcetypesByUc.get(ucId) ?? []).some((s) =>
-    OTHER_VENDOR_SOURCETYPE_PREFIXES.some((pre) => s.startsWith(pre)),
-  );
 }
 
 interface Scored {
@@ -143,8 +162,7 @@ function scoreOne(
     (CRITICALITY[uc.criticality] ?? 0) +
     (WAVE_FIT[maturity][wave] ?? 0) +
     (DIFFICULTY_FIT[maturity][uc.difficulty] ?? 0) +
-    Math.min(ENABLES_MAX, ENABLES_PER_UC * enablesCount) +
-    (readsOtherVendor(index, uc.id) ? VENDOR_FOCUS_PENALTY : 0);
+    Math.min(ENABLES_MAX, ENABLES_PER_UC * enablesCount);
 
   let feed: { sourcetype: string; count: number } | undefined;
   for (const s of matchingSourcetypes(index, uc.id, product)) {
@@ -166,10 +184,7 @@ function scoreOne(
 
 export function recommend(index: CatalogIndex, input: RecommendInput): RecommendResult {
   const progress = input.progress ?? {};
-  const candidates = new Map<string, Product>();
-  for (const prod of input.products) {
-    for (const id of candidatesForProduct(index, prod)) if (!candidates.has(id)) candidates.set(id, prod);
-  }
+  const candidates = candidatesFor(index, input.products);
 
   // Reverse prerequisites within the candidate set.
   const enabledBy = new Map<string, number>();
@@ -298,10 +313,7 @@ export interface ScoredCandidate {
 /** Every candidate for the selected products, scored like `recommend`, best first. Live ones are left out. */
 export function scoredCandidates(index: CatalogIndex, input: RecommendInput): ScoredCandidate[] {
   const progress = input.progress ?? {};
-  const candidates = new Map<string, Product>();
-  for (const prod of input.products) {
-    for (const id of candidatesForProduct(index, prod)) if (!candidates.has(id)) candidates.set(id, prod);
-  }
+  const candidates = candidatesFor(index, input.products);
   const enabledBy = new Map<string, number>();
   for (const id of candidates.keys()) {
     for (const pre of index.byId.get(id)?.prerequisiteUseCases ?? []) {

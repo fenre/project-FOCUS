@@ -3,7 +3,7 @@
 
 import type { CatalogIndex } from '../catalog/index';
 import type { Criticality, Difficulty, ThinUseCase, Wave } from '../catalog/types';
-import { candidatesForProduct, compareIds } from '../recommend/engine';
+import { candidatesFor, compareIds } from '../recommend/engine';
 import { EXCLUDED_CATEGORY_PREFIXES } from '../recommend/weights';
 import type { Product } from '../taxonomy/products';
 
@@ -51,7 +51,7 @@ export function neighbors(
   let ids: string[] = [];
   if (q.kind === 'product') {
     const prod = products.get(q.productId);
-    ids = prod ? candidatesForProduct(index, prod) : [];
+    ids = prod ? [...candidatesFor(index, [prod]).keys()] : [];
   } else if (q.kind === 'sourcetype') {
     ids = (index.ucsBySourcetype.get(q.sourcetype.toLowerCase()) ?? []).filter((id) =>
       eligible(index.byId.get(id)),

@@ -12,6 +12,8 @@ export interface Domain {
 
 export interface Product {
   id: string;
+  /** Whose data `sourcetypePrefixes` describe; the plan rule compares vendors (D-043). */
+  vendor: string;
   label: string;
   sublabel: string;
   domain: DomainId;
@@ -36,7 +38,7 @@ const p = (
   group: string,
   models: string[] = [],
   sourcetypePrefixes: string[] = [],
-): Product => ({ id, label, sublabel, domain, group, models, sourcetypePrefixes });
+): Product => ({ id, vendor: 'Cisco', label, sublabel, domain, group, models, sourcetypePrefixes });
 
 export const PRODUCTS: Product[] = [
   p(
