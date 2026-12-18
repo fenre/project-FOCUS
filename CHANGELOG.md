@@ -16,7 +16,7 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 ### Open source
 - **MIT licence** (`LICENSE`, copyright Fredrik Lima Sudmann), and `package.json` gains licence, author, homepage, repository and keywords (D-044).
 - **README for public users:** what FOCUS does, coverage today, how to run and check it, how to contribute.
-- **Removed:** `docs/drafts/` (early Cisco-internal drafts, superseded by HANDOVER.md) and `design/mockup/` (held real catalog records) and `docs/references/COLLABORATOR-IDEAS.md` (notes on collaborators' prototypes). The no-copy guard no longer exempts `design/mockup/`.
+- **Removed:** `docs/drafts/` (early Cisco-internal drafts, superseded by HANDOVER.md), `design/mockup/` (held real catalog records) and `docs/references/COLLABORATOR-IDEAS.md` (notes on collaborators' prototypes). The no-copy guard no longer exempts `design/mockup/`.
 - **Plain copy:** the page description, the map's product column ("your product") and the product search label no longer say Cisco. No visual change.
 - **Rules:** AGENTS.md and the Cursor rule drop Cloud Control: no vendor's product branding and no embedded AI assistant.
 

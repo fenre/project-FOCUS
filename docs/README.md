@@ -20,7 +20,6 @@ Project FOCUS is an open-source (MIT), standalone, dark-mode web app that advise
 | [data/CATALOG-DATA-GAPS.md](data/CATALOG-DATA-GAPS.md) | What the open catalog can and can't feed today, measured, with each gap tagged **open catalog** or **premium**. |
 | [data/AUTHORING-OUTCOMES.md](data/AUTHORING-OUTCOMES.md) | How outcomes and KPIs are drafted by AI and reviewed by people before going upstream, including pilot results. |
 | [data/CISCO-TAG-AUDIT.md](data/CISCO-TAG-AUDIT.md) | Audit of all 1,146 Cisco-tagged use cases: which tags are wrong, why, and how to fix them. |
-| [references/COLLABORATOR-IDEAS.md](references/COLLABORATOR-IDEAS.md) | Ideas taken from the Use-Case Graph, the fabric view and VISTA, with credit, and the ideas we chose not to take. |
 
 ## Ground rules (summary; full text in DECISIONS.md)
 
