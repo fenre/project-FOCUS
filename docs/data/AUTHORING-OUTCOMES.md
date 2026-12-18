@@ -1,6 +1,6 @@
 # Authoring outcomes and KPIs (gaps G-1 and G-2)
 
-**Decisions:** D-013, updated by **D-021 (2026-11-03): outcomes ship as AI best-effort placeholders now**, marked `source: ai-best-effort`, and Cisco's Business Value team replaces them later. The review rules below apply when that pass happens.
+**Decisions:** D-013, updated by **D-021 (2026-11-03): outcomes ship as AI best-effort placeholders now**, marked `source: ai-best-effort`, and reviewed versions replace them later (D-044: Fredrik or contributors review; Cisco's Business Value team is no longer involved). The review rules below apply when that pass happens.
 **Status:** pilot drafted 2026-11-02. Cisco-wide run: `CURSOR-PROMPT-outcomes.md` (run in UCL). FOCUS reads `oc` from the detail record and labels drafts "AI draft".
 
 ## Why this needs a process, not a script

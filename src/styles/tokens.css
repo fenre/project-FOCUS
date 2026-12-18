@@ -1,6 +1,5 @@
 /* Design tokens: the ONLY file with raw color values (AGENTS.md rule 5, D-011).
-   Source: Cloud Control colors sampled by the Use-Case Graph project. See docs/design/VISUAL-SYSTEM.md.
-   Replace values with Cisco Magnetic tokens if they become available; keep the names. */
+   Rules and where the values came from: docs/design/VISUAL-SYSTEM.md (D-044). */
 :root {
   color-scheme: dark;
 
@@ -36,7 +35,7 @@
   --warning: #f0c243;
   --warning-tint: #35301c;
 
-  /* page glow, the Cloud Control background feel */
+  /* page glow */
   --glow: radial-gradient(
     120% 70% at 55% 115%,
     rgba(96, 62, 176, 0.3) 0%,

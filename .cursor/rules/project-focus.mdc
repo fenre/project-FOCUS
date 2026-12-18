@@ -8,7 +8,7 @@ Read `AGENTS.md`, `docs/HANDOVER.md` and the current `docs/iterations/ITERATION-
 - Never invent use cases, counts or add-on names. Outcomes: best-effort placeholders allowed, marked `ai-best-effort` (D-021).
 - Log data problems in docs/data/DATA-FIXES.md, one line each (D-020).
 - Three visible, three locked on the guided flow.
-- Standalone: no Cloud Control branding, Assistant or AI Canvas.
+- Standalone: no vendor product branding, no embedded AI assistant or canvas (D-044).
 - Dark only. Colors, radii, spacing and type come from `src/styles/tokens.css` only.
 - `src/core/` imports no Preact and no DOM.
 - Parse `uc-thin.json` only in the Worker.

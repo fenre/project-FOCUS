@@ -2,11 +2,11 @@
 
 Run in the **open** repo `splunk-monitoring-use-cases`, **after** `CURSOR-PROMPT-cisco-tag-fix.md` is done (D-014; Fredrik 2026-11-03: "we have time to do this right"). Put `outcome-kpi-pilot.json` in `reports/` first: it holds 20 hand-checked examples (15 drafted, 5 blocked) that set the bar for tone and format.
 
-Decisions behind this: Project FOCUS D-021 (outcomes on every use case, best effort now, Business Value team replaces them later) and D-020 (data problems are logged, not fixed on the side).
+Decisions behind this: Project FOCUS D-021 (outcomes on every use case, best effort now, reviewed versions replace them later; D-044) and D-020 (data problems are logged, not fixed on the side).
 
 ---
 
-Add a business **outcome** to every Cisco-tagged use case (`equipment` contains `cisco`, about 1,150). Every outcome you write is a placeholder marked `ai-best-effort`. Cisco's Business Value team will replace them later, so the format has to make that swap trivial.
+Add a business **outcome** to every Cisco-tagged use case (`equipment` contains `cisco`, about 1,150). Every outcome you write is a placeholder marked `ai-best-effort`. Reviewed versions will replace them later, so the format has to make that swap trivial.
 
 ## 1. Schema (stop and show me before step 2)
 
