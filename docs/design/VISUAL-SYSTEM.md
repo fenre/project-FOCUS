@@ -2,8 +2,8 @@
 
 **Status:** in use in the mockup. Decision: D-011.
 
-Project FOCUS looks and feels like Cisco Cloud Control without being part of it (D-004).
-The colors come from the **Use-Case Graph** stylesheet, which sampled them pixel by pixel from public Cloud Control captures. They are not Cisco's official tokens (Magnetic), which aren't public. If Magnetic becomes available, replace the values and keep the names.
+These are Project FOCUS's own tokens and rules (D-044). Cloud Control is no longer a style reference; a new identity would be new visual work, mockup first.
+History: the colors come from the **Use-Case Graph** stylesheet, which sampled them pixel by pixel from public Cloud Control captures. They are not Cisco's official tokens.
 
 ## Rules
 

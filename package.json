@@ -2,7 +2,25 @@
   "name": "project-focus",
   "private": true,
   "version": "0.8.0",
-  "description": "Project FOCUS: recommends the first three Splunk use cases for the Cisco products you run. Content comes live from the open FOCUS catalog.",
+  "description": "Open-source advisor that turns the open catalog of Splunk use cases into a phased monitoring plan, in plain language, for what you run. Catalog content is fetched live, never copied.",
+  "license": "MIT",
+  "author": "Fredrik Lima Sudmann",
+  "homepage": "https://fenre.github.io/project-FOCUS/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fenre/project-FOCUS.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fenre/project-FOCUS/issues"
+  },
+  "keywords": [
+    "splunk",
+    "monitoring",
+    "observability",
+    "security",
+    "use-cases",
+    "advisor"
+  ],
   "type": "module",
   "engines": {
     "node": ">=20"

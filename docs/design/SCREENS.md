@@ -1,6 +1,6 @@
 # Screens (mockup state)
 
-**Mockup:** an interactive canvas on claude.ai, titled "Project FOCUS mockup". The source is in `design/mockup/Main.dc.html`.
+**Mockup:** an interactive canvas on claude.ai, titled "Project FOCUS mockup". Its source was removed from the repo when it went open source, because it held real catalog records (D-044).
 **Status:** under review. Not signed off.
 
 ## Shell
