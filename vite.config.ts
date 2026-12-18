@@ -7,6 +7,8 @@ export default defineConfig({
   worker: { format: 'es' },
   build: {
     target: 'es2022',
-    sourcemap: true,
+    // The built site is public while the repo is private (D-023, D-041): no source maps in `dist/`.
+    // `npm run dev` serves the TypeScript with its own maps.
+    sourcemap: false,
   },
 });

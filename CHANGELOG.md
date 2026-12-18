@@ -6,6 +6,11 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 
 ---
 
+## Unreleased
+
+### Fixed
+- **The public site no longer serves source maps** (D-041). Pages published `*.js.map` with the full TypeScript source of the private repo; the build now writes none, and `npm run size` fails if one appears.
+
 ## v0.8.0 · Iteration 08 · The quality bar (2026-11-03)
 
 Harder to break, and we know when it is slow or inaccessible. Two real accessibility problems found and fixed.

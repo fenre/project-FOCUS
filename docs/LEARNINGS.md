@@ -35,3 +35,6 @@ Short notes on what went wrong or surprised us, and what we do differently now. 
 22. **Measure before you build a cache.** The HTTP cache already made repeat visits twice as fast; a Service Worker would have added a stale copy for under a second. *Now:* write down the number that would justify the feature.
 23. **Shareable state pays off in tests.** Plan links turned each scenario's setup into one `goto`, so scenarios became independent and the old 440-line test became six files of 45–145 lines.
 24. **Automated accessibility checks find real things on the first run.** Unfocusable scrolling SPL and a 4.0:1 "Critical" pill had been there since iteration 01. *Now:* axe on every screen, in CI.
+
+## After iteration 08
+25. **Check what the public build actually ships.** `sourcemap: true` was a harmless default until the site went public from a private repo (D-023); then it published the source for over a month. *Now:* when something becomes public, list the files it serves, and guard the rule in CI (D-041).
