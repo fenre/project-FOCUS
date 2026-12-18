@@ -286,7 +286,7 @@ Don't rewrite old entries. Add a new one that supersedes them.
   - FOCUS must not depend on loading the whole catalog in the browser. At 100,000 use cases `uc-thin.json` would be about six times today's size (BACKLOG 29).
 - **For UCL this means** the build must scale with the number of use cases. GitHub Pages documents a 1 GB limit per published site and a 10-minute deploy timeout; the local `dist/` for 16,717 use cases is already 1.6 GB, and one build takes about 161 s. That is tracked as Todoist tasks in UCL, not here.
 
-### D-041 · A merge gate on pull requests, and a nightly run against the live catalog
+### D-042 · A merge gate on pull requests, and a nightly run against the live catalog
 - **Date:** 2026-12-18 · **By:** Cursor agent, from the project review (section 3, item 2) · **Status:** Accepted. Branch protection waits for Fredrik.
 - **Why:** nothing stopped a bad merge. `npm run check` ran only in Pages, after the merge, and broke `main` three times on 3 November (LEARNINGS 9). Contract tests never ran in CI. All 29 merged PRs went in seconds after they were opened, with no review.
 - **The gate:** a new `CI` workflow (`.github/workflows/ci.yml`) runs on every pull request to `main`. Its one job, named **`check`**, runs `npm run check` (guard, lint, typecheck, unit tests), `npm run build` and `npm run size`. It does not touch the live catalog, so a catalog outage never blocks a merge. The job name is what branch protection requires: rename it only together with that setting.

@@ -1,4 +1,4 @@
-# The merge gate (D-041). Runs on every pull request to main.
+# The merge gate (D-042). Runs on every pull request to main.
 # The job name `check` is the required status check in main's branch protection: rename it
 # only together with that setting (docs/HANDOVER.md, section 10b).
 # No live catalog here, so a catalog outage never blocks a merge; E2E and the nightly run cover that.
