@@ -13,6 +13,8 @@ export interface ThreadInput {
   productCount?: number;
   feed?: { sourcetype: string; count: number };
   feedLabel?: string;
+  /** The feed comes from a draft search for this product, not the catalog's index (D-043). */
+  feedDraft?: boolean;
   addon?: { key: string; label: string; splunkbaseId?: number };
   cimModels: string[];
   /** Rank in the recommendation (0 = best). Rows may be grouped differently; labels use this. */
@@ -167,7 +169,15 @@ export function buildFabric(
     if (th.feed) {
       const label = opts.depth === 'simple' ? (th.feedLabel ?? th.feed.sourcetype) : th.feed.sourcetype;
       chain.push(
-        add(`st:${th.feed.sourcetype}`, 'st', 'st', label, `feeds ${th.feed.count} use cases`, false, t),
+        add(
+          `st:${th.feed.sourcetype}`,
+          'st',
+          'st',
+          label,
+          th.feedDraft ? 'from the draft search' : `feeds ${th.feed.count} use cases`,
+          false,
+          t,
+        ),
       );
     } else {
       chain.push(add(`st:gap:${t}`, 'st', 'st', 'Data feed', 'not indexed', true, t));

@@ -35,3 +35,9 @@ Short notes on what went wrong or surprised us, and what we do differently now. 
 22. **Measure before you build a cache.** The HTTP cache already made repeat visits twice as fast; a Service Worker would have added a stale copy for under a second. *Now:* write down the number that would justify the feature.
 23. **Shareable state pays off in tests.** Plan links turned each scenario's setup into one `goto`, so scenarios became independent and the old 440-line test became six files of 45–145 lines.
 24. **Automated accessibility checks find real things on the first run.** Unfocusable scrolling SPL and a 4.0:1 "Critical" pill had been there since iteration 01. *Now:* axe on every screen, in CI.
+
+## Iteration 09
+25. **Test for what is missing, not only for what is there.** The contract test checked that every tag FOCUS maps still exists. It never checked that every tag the catalog has is mapped, so FOCUS fell 18 tags behind without a red test. *Now:* a contract test fails on any unmapped `cisco_*` tag.
+26. **Copy the source's list instead of guessing it.** Two hand-written prefixes (`duo:`, `cisco:umbrella`) never matched real data, and nobody noticed because those products had no tag. *Now:* prefixes copy UCL's per-model evidence globs.
+27. **A count can lie when a mapping widens.** Giving Catalyst wireless the `cisco_ios` tag would have found one real search and announced "178 skipped". *Now:* before widening a mapping, check what every number on screen will say.
+28. **A principle beats a clever rule.** A selection-relative vendor filter was correct by its own definition and still hid useful use cases. Fredrik's "don't hide useful stuff" replaced it with showing the right search and labelling it honestly. *Now:* before excluding anything, ask whether labelling it would serve the customer better, and guard the label, not an exclusion (`plan-search.contract`).

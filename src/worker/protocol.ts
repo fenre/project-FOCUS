@@ -29,7 +29,7 @@ export type FromWorker =
   | {
       type: 'ready';
       version: string;
-      counts: Record<string, { count: number; excluded: number }>;
+      counts: Record<string, { count: number }>;
       timings: { fetchMs: number; parseAndIndexMs: number };
     }
   | { type: 'recommendation'; requestId: number; result: RecommendResult; ms: number }

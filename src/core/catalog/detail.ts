@@ -41,6 +41,19 @@ export interface UseCaseDetail {
   enabledBy: string[];
   /** oc: what the use case achieves for the business (D-021). Absent until UCL ships the field. */
   outcome?: Outcome;
+  /** qv: the same check written for one equipment model (D-043). Empty when the catalog has none. */
+  variants: SplVariant[];
+}
+
+export interface SplVariant {
+  model: string;
+  spl?: string; // q
+  splAccelerated?: string; // qs
+  sourcetypes: string[];
+  splunkbaseAppId?: number;
+  notes?: string;
+  status?: string; // "draft" until a specialist reviews it
+  needsReview: boolean; // requiresSmeReview
 }
 
 export type OutcomeSource = 'ai-best-effort' | 'business-value' | 'reviewed';
@@ -124,5 +137,26 @@ export function mapDetail(raw: RawDetail): UseCaseDetail {
       ? raw.implementationOrdering!.enabledBy!
       : [],
     outcome: mapOutcome(f['oc']),
+    variants: mapVariants(f['qv']),
   };
+}
+
+function mapVariants(v: unknown): SplVariant[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter(
+      (x): x is Record<string, unknown> => !!x && typeof x === 'object' && typeof x['model'] === 'string',
+    )
+    .map((x) => ({
+      model: x['model'] as string,
+      spl: str(x['q']),
+      splAccelerated: str(x['qs']),
+      sourcetypes: Array.isArray(x['sourcetypes'])
+        ? (x['sourcetypes'] as unknown[]).filter((s): s is string => typeof s === 'string')
+        : [],
+      splunkbaseAppId: typeof x['splunkbaseAppId'] === 'number' ? x['splunkbaseAppId'] : undefined,
+      notes: str(x['notes']),
+      status: str(x['status']),
+      needsReview: x['requiresSmeReview'] === true,
+    }));
 }

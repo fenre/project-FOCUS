@@ -325,10 +325,6 @@
   border-left: 1px solid var(--line);
   padding-left: var(--s-7);
 }
-.plan__excluded {
-  font-size: var(--fs-12);
-  color: var(--dim);
-}
 .cards {
   list-style: none;
   margin: 0;
@@ -578,11 +574,30 @@
   justify-content: space-between;
   gap: var(--s-3);
 }
+.splblock__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--ink);
+}
+.splblock__note {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.splblock + .splblock {
+  margin-top: var(--s-3);
+}
 .tabs {
   display: flex;
   gap: var(--s-5);
+  min-width: 0;
+  overflow-x: auto;
 }
 .tabs__tab {
+  white-space: nowrap;
   height: 30px;
   padding: 0;
   border: 0;
@@ -1756,6 +1771,57 @@ details.mpanel__keys[open] summary {
   max-height: 220px;
   overflow: auto;
   font-size: var(--fs-12);
+}
+.forteam dd code + code {
+  margin-left: 6px;
+}
+.forteam__variant {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 var(--s-1);
+  color: var(--ink);
+  font-weight: 600;
+}
+.forteam__hint {
+  margin: 0 0 var(--s-1);
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--fs-12);
+}
+.forteam__more {
+  margin: var(--s-2) 0;
+}
+.forteam__more summary {
+  font-size: var(--fs-12);
+}
+.forteam__more p {
+  margin: var(--s-1) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-12);
+}
+/* Draft search (amber = not checked yet); dashed = nothing written for this product */
+.readiness {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--warning);
+  background: var(--warning-tint);
+  color: var(--warning);
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+/* Add-ons: every one listed; one made for other equipment is labelled, not hidden (D-043) */
+.addon {
+  display: block;
+}
+.addon__other {
+  margin-left: var(--s-1);
+  white-space: nowrap;
+}
+.readiness--gap {
+  border-style: dashed;
 }
 @media (max-width: 720px) {
   .steps {

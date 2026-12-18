@@ -38,6 +38,7 @@ export function makeIndex(ucs: ThinUseCase[], sourcetypes: Record<string, string
 }
 
 export const FW: Product = {
+  vendor: 'Cisco',
   id: 'fw',
   label: 'Test Firewall',
   sublabel: '',
@@ -47,6 +48,7 @@ export const FW: Product = {
   sourcetypePrefixes: ['cisco:asa', 'cisco:ftd', 'cisco:firepower'],
 };
 export const NAC: Product = {
+  vendor: 'Cisco',
   id: 'nac',
   label: 'Test NAC',
   sublabel: '',
@@ -56,6 +58,7 @@ export const NAC: Product = {
   sourcetypePrefixes: ['cisco:ise'],
 };
 export const WIFI: Product = {
+  vendor: 'Cisco',
   id: 'wifi',
   label: 'Test Wireless',
   sublabel: '',
@@ -63,4 +66,14 @@ export const WIFI: Product = {
   group: 'g',
   models: ['cisco_meraki'],
   sourcetypePrefixes: ['meraki'],
+};
+export const PAN: Product = {
+  vendor: 'Palo Alto Networks',
+  id: 'pan',
+  label: 'Test Palo Alto firewall',
+  sublabel: '',
+  domain: 'security',
+  group: 'g',
+  models: ['paloalto_pan_firewall'],
+  sourcetypePrefixes: ['pan:'],
 };

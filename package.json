@@ -35,7 +35,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:contract": "vitest run --project contract",
-    "test:e2e": "node tests/e2e/run.mjs",
+    "test:e2e": "vitest run --project contract tests/contract/plan-search.contract.test.ts && node tests/e2e/run.mjs",
     "guard": "node scripts/check-no-catalog-copy.mjs",
     "size": "node scripts/report-size.mjs",
     "check": "npm run guard && npm run lint && npm run typecheck && npm test",

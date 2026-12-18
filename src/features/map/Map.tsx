@@ -23,6 +23,7 @@ import {
 import { pageOf } from '../../core/map/paging';
 import type { Recommendation } from '../../core/recommend/engine';
 import {
+  appNames,
   catalog,
   details,
   loadDetail,
@@ -32,6 +33,7 @@ import {
 } from '../../state/store';
 import { Icon } from '../../ui/Icon';
 import { Button, Segmented } from '../../ui/primitives';
+import { addonFor, searchFor } from '../advice/search';
 import { cap1 } from '../labels';
 import { Canvas, Legend } from './Canvas';
 import { Chooser, FacetStrip } from './Facets';
@@ -139,12 +141,16 @@ export function FabricMap({
   });
   const [bundle, setBundle] = useState<BundleState | null>(null);
   const d = details.value;
+  const names = appNames.value;
   const counts = catalog.value.counts;
 
   const threads: ThreadInput[] = useMemo(
     () =>
       recs.map((r) => {
-        const a = d[r.id]?.data?.primaryAddon;
+        const choice = searchFor(r.productId, d[r.id]?.data);
+        const variant = choice?.kind === 'variant' ? choice.variant : undefined;
+        const a = addonFor(choice, d[r.id]?.data);
+        const draftFeed = variant?.sourcetypes[0];
         const pos = rankOf.get(r.id) ?? 0;
         return {
           ucId: r.id,
@@ -152,7 +158,8 @@ export function FabricMap({
           productId: r.productId,
           productLabel: r.productId === OTHER_PRODUCT ? 'Other product' : productLabel(r.productId),
           productCount: counts?.[r.productId]?.count,
-          feed: r.feed,
+          feed: draftFeed ? { sourcetype: draftFeed, count: 0 } : r.feed,
+          feedDraft: !!draftFeed,
           addon: a?.name
             ? { key: a.id ? `sb${a.id}` : a.name, label: a.name, splunkbaseId: a.id }
             : undefined,
@@ -167,7 +174,7 @@ export function FabricMap({
             : undefined,
         };
       }),
-    [recs, d, counts, rankOf, explore, bundledTotal],
+    [recs, d, names, counts, rankOf, explore, bundledTotal],
   );
 
   const gapsOn = simple || showGaps;

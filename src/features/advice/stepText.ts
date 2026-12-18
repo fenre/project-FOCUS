@@ -3,10 +3,12 @@
 import type { PlanStep } from '../../core/advise/advise';
 import type { UseCaseDetail } from '../../core/catalog/detail';
 import { productLabel } from '../../state/store';
+import { addonLabel, addonsFor, type SearchChoice } from './search';
 
-/** Trust guard: another vendor's add-on on a Cisco step is a catalog error (DATA-FIXES #1). Only Cisco or Meraki add-ons are named. */
-export function youNeed(step: PlanStep, det?: UseCaseDetail): string {
-  const name = det?.primaryAddon?.name;
-  const addon = name && /cisco|meraki/i.test(name) ? name : undefined;
-  return `Logs from your ${productLabel(step.productId)} sent to Splunk${addon ? `, plus the ${addon}` : ''}`;
+/** Every add-on is named, whatever its vendor; one made for other equipment says so (D-043, updates D-032). */
+export function youNeed(step: PlanStep, det?: UseCaseDetail, choice?: SearchChoice): string {
+  const addons = addonsFor(step.productId, choice, det).map(
+    (a) => `the ${addonLabel(a)}${a.otherEquipment ? ' (made for other equipment)' : ''}`,
+  );
+  return `Logs from your ${productLabel(step.productId)} sent to Splunk${addons.length ? `, plus ${addons.join(' and ')}` : ''}`;
 }

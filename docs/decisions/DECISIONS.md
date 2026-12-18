@@ -295,6 +295,39 @@ Don't rewrite old entries. Add a new one that supersedes them.
 - **Single developer** (Fredrik: "There will be no other developers or reviewers. This is a single developer project. Make it simple."): Fredrik reviews in chat, and pull requests need no approvals. The gate is CI, not a second person.
 - **One optional setting:** require the status check `check` on `main` (HANDOVER section 10b). It needs GitHub Pro on a private repo; without it, `check` still runs on every PR but doesn't block the merge.
 
+### D-043 · Trust the catalog's tags, no vendor preference, show the draft search for the chosen product
+- **Date:** 2026-12-18 · **By:** Claude (mapping, iteration 09) and Fredrik (removing the safeguard) · **Status:** Accepted. Supersedes D-014's FOCUS safeguard (HANDOVER §6.2 rule 2) and D-016 (`vendorFocus`).
+- **Every `cisco_*` model tag in the live catalog maps to a product.** A contract test fails when one doesn't, so FOCUS can't silently fall behind again. Tags with no use cases are not mapped.
+- **`sourcetypePrefixes` copy the sourcetype globs** that the open catalog's registry declares as evidence for each model (`tools/build/enrichment.py`, `EQUIPMENT` → `cisco` → `models[].evidence`), with the `*` removed. FOCUS no longer guesses prefixes. Two guesses (`duo:`, `cisco:umbrella`) had never matched real data.
+- **Where one product sells another, they share a product rather than adding a tile with one or two use cases:**
+  - Identity Intelligence goes under Duo;
+  - Malware Analytics goes under Secure Endpoint;
+  - Email Threat Defense goes under Secure Email;
+  - Unity Connection and IM and Presence go under Unified CM.
+  The sublabels say so.
+- **`cisco_umbrella` feeds Umbrella and Secure Access.** Upstream defines it to cover both (`cisco:cloud_security:*`).
+- **A product never takes a broad tag it only shares.** Catalyst wireless with `cisco_ios` would list all 178 IOS use cases as wireless. It stays on `cisco_wlc` until upstream tags the C9800 searches (DATA-FIXES #6, BACKLOG 31).
+- **The sourcetype safeguard is removed** (Fredrik, 2026-12-18: "remove it entirely and trust the upstream tags"). A tagged, eligible use case is a candidate. The "N tagged use cases skipped" line goes with it. Upstream's tag audit runs in CI, which is the condition §6.2 set. Measurements: `data/SAFEGUARD-REVIEW.md`.
+- **Principle (Fredrik, 2026-12-18):** "No vendors are more preferred than others. Don't hide useful stuff. Every use case is a potential first-class citizen."
+  - **No vendor-based exclusion or penalty anywhere.** `vendorFocus` (D-016, −40 for a fixed list of other vendors' sourcetypes) is removed. Use cases rank on their merits, whatever data their search reads. A selection-relative exclusion rule was built and dropped the same day for this reason.
+- **Show the draft search for the chosen product** (`qv`, BACKLOG 30a; look approved by Fredrik after a mockup):
+  - The first variant, in catalog order, whose `model` is one of the product's models wins (`core/catalog/variant.ts`).
+  - The plan card says "First draft: written for your …, a specialist hasn't checked it yet" (amber, outside "For your Splunk team", no catalog terms). Upstream marks every variant `draft` with `requiresSmeReview`.
+  - The add-on is the variant's Splunkbase app, named from the catalog's `splunkbase-index.json` (loaded once, only when a draft needs it).
+- **Add-ons (updates D-032's trust rule, "add-on names in the customer view only when Cisco, Meraki or Splunk"):** the principle settles it, so "You need", "For your Splunk team" and Details list every add-on the step's searches need, whatever its vendor: the draft's, then the catalog's (`ta_link`).
+  - An add-on is labelled "for other equipment" when its name names a vendor other than the step's product's (`vendorOfName`, `taxonomy/vendors.ts`), or when it comes with a "Not written yet" search. It is never hidden.
+  - Generic add-ons (no vendor in the name) are listed without a label. The catalog's add-on errors (DATA-FIXES #1) now show up labelled instead of disappearing.
+  - On 9.0.0, 45 plan steps across all products, goals and maturities show an add-on labelled this way; the labelling guard checks every one.
+  - **The catalog's default search is never hidden.** It is shown in full beside the draft, labelled "written for other equipment". The accelerated search goes with the draft when it names no sourcetype (a data model search).
+  - The map's feed and add-on, and the CSV (`you_need`, new `search_note`), use the draft.
+  - **No matching draft:** when the search reads vendor data and none of it is the step's product's vendor's, the step stays in the plan with a dashed amber "Not written yet". Whose data a sourcetype is comes from the product's own prefixes, then `taxonomy/vendors.ts` (each product carries a `vendor`). Generic data (syslog, data models) gets no label. On 9.0.0 one plan step is in that state: UC-18.3.5 for Nexus (an Arista-only search).
+  - The vendor list and the `vendor` field only label. Nothing is excluded or ranked by them.
+- **Tests:** guards that encoded vendor preference (no `pan:`/`fgt` in SPL, no "Palo Alto" in the customer view) are replaced:
+  - **Labelling guard** (`tests/contract/plan-search.contract.test.ts`, run before e2e by `npm run test:e2e`): for every product, goal and maturity, every tagged use case is a candidate; a step with a draft for its product shows that draft; a step whose search reads none of its vendor's data and has no draft carries "Not written yet". It reads the live SPL, not the sourcetype index (DATA-FIXES #7).
+  - An e2e scenario checks the labels in the page, including UC-18.3.5 staying in the Nexus plan.
+  - A unit test checks that vendor changes neither candidacy nor score.
+  - The jargon guard stays.
+
 ### D-044 · Project FOCUS is open source (MIT) and public
 - **Date:** 2026-12-18 · **By:** Fredrik (open source, MIT, public repo, clean history); wording by a Cursor agent · **Status:** Accepted. Supersedes the parts of D-001, D-004, D-011, D-019, D-021 and D-023 that assume Cisco ownership, a Cisco context or a private repo. The rest of those entries still holds.
 - **Why:** Fredrik has left Cisco and takes Project FOCUS with him as an open-source project. Its purpose: help anyone on their monitoring, security, observability and data journey with Splunk find where to start and how to progress, on any equipment or platform the open catalog covers.

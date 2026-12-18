@@ -32,7 +32,7 @@ export interface Phase {
 
 export interface Advice {
   phases: Phase[];
-  /** Candidates considered (after the Cisco safeguard). */
+  /** Candidates considered: eligible use cases tagged for the selected products. */
   candidateCount: number;
 }
 
