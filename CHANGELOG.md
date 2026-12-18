@@ -13,8 +13,16 @@ Versions are `0.<iteration>.<fix>` until the owners call something 1.0.
 - **Nightly:** a new **Nightly** workflow (job `live-catalog`) runs the contract tests and the e2e scenarios against the live catalog every day and on demand. A failure opens one issue, or comments on the open one; the next green run closes it.
 - Single developer: Fredrik reviews in chat, no PR approvals. One optional setting, requiring `check` on `main`, is in `docs/HANDOVER.md` section 10b.
 
+### Open source
+- **MIT licence** (`LICENSE`, copyright Fredrik Lima Sudmann), and `package.json` gains licence, author, homepage, repository and keywords (D-044).
+- **README for public users:** what FOCUS does, coverage today, how to run and check it, how to contribute.
+- **Removed:** `docs/drafts/` (early Cisco-internal drafts, superseded by HANDOVER.md), `design/mockup/` (held real catalog records) and `docs/references/COLLABORATOR-IDEAS.md` (notes on collaborators' prototypes). The no-copy guard no longer exempts `design/mockup/`.
+- **Plain copy:** the page description, the map's product column ("your product") and the product search label no longer say Cisco. No visual change.
+- **Rules:** AGENTS.md and the Cursor rule drop Cloud Control: no vendor's product branding and no embedded AI assistant.
+
 ### Decisions
 - **D-042:** a merge gate on pull requests and a nightly run against the live catalog.
+- **D-044:** Project FOCUS is open source (MIT) and public. Supersedes the Cisco-ownership and private-repo parts of D-001, D-004, D-011, D-019, D-021 and D-023.
 
 ---
 

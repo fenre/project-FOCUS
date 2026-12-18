@@ -56,7 +56,7 @@ Every gap is tagged:
 - **Why it matters:** "Shared add-on" bricks are only trustworthy if the same add-on has one identity.
 
 ### G-5 · Cisco product tags. **FIX**
-- Already specified in `docs/drafts/UPSTREAM-CATALOG-PROMPT.md`.
+- Specified in an early upstream prompt draft, removed with `docs/drafts/` (D-044). The current upstream prompt is `CURSOR-PROMPT-cisco-tag-fix.md`.
 - **Content without a model tag:** Duo (20 use cases, 0 tagged), Umbrella, Secure Endpoint, Secure Email, Nexus Dashboard, Secure Workload, AI Defense and AppDynamics.
 - **No content at all:** Secure Access, XDR, Hyperfabric, Industrial Ethernet, Secure Network Analytics and Hypershield.
 - **Questionable tag:** UC-5.2.3 "Threat Detection Events" is tagged `cisco_firepower`, but its main sourcetype is `pan:threat` (Palo Alto). `cisco:firepower:alert` is used by only 1 use case. Multi-vendor use cases need a clear "which vendor is this SPL for" signal.

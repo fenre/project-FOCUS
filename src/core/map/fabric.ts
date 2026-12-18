@@ -82,13 +82,13 @@ export function threadsThatFit(heightPx: number, depth: Depth): number {
 
 const COLUMNS: Record<Depth, { id: ColumnId; title: string; sub: string }[]> = {
   simple: [
-    { id: 'product', title: 'You run', sub: 'the Cisco product' },
+    { id: 'product', title: 'You run', sub: 'your product' },
     { id: 'st', title: 'It sends', sub: 'the data feed' },
     { id: 'uc', title: 'Use case', sub: 'what you build' },
     { id: 'outcome', title: 'You get', sub: 'the outcome' },
   ],
   detailed: [
-    { id: 'product', title: 'Source', sub: 'Cisco product' },
+    { id: 'product', title: 'Source', sub: 'product' },
     { id: 'addon', title: 'Add-on', sub: 'how it reaches Splunk' },
     { id: 'st', title: 'Sourcetype', sub: 'what it lands as' },
     { id: 'cim', title: 'Data model', sub: 'CIM, what searches read' },

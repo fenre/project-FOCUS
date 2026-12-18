@@ -66,8 +66,8 @@ export function Panel({
         <span class="eyebrow">How to read this</span>
         <h3 class="mpanel__title">Your use cases, end to end</h3>
         <p>
-          Each line is one recommended use case, ranked (#1 is the best place to start): the Cisco product you
-          run, the data it sends to Splunk, what you build on it, and what you get.
+          Each line is one recommended use case, ranked (#1 is the best place to start): the product you run,
+          the data it sends to Splunk, what you build on it, and what you get.
         </p>
         <p>Select any brick to trace it. Bricks with a cyan outline serve more than one of your use cases.</p>
         <p class="mpanel__note">
