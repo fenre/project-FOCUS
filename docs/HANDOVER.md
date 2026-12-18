@@ -2,7 +2,7 @@
 
 **Read this first.** It's the single source of truth for building Project FOCUS. Decisions and their reasons are in `decisions/DECISIONS.md`. When you change a decision, update both in the same commit.
 **Supersedes:** `drafts/HANDOVER.md` (kept for history).
-**Owners:** Fredrik Lima Sudmann and Simon Ric-Hansen. **Code is written by AI** (Claude Opus 5.5 in Cursor), and the owners review.
+**Owners:** Fredrik Lima Sudmann and Simon Ric-Hansen. **Code is written by AI** (Claude Opus 5.5 in Cursor). Single developer: Fredrik reviews in chat, and pull requests need no approvals (D-042).
 
 ---
 
@@ -223,18 +223,14 @@ CI (D-042):
 
 | Workflow | Job (check name) | When | What | Required |
 |---|---|---|---|---|
-| `ci.yml` (CI) | `check` | every pull request to `main` | `npm run check` (guard, lint, typecheck, unit), `npm run build`, `npm run size` | **yes** |
+| `ci.yml` (CI) | `check` | every pull request to `main` | `npm run check` (guard, lint, typecheck, unit), `npm run build`, `npm run size` | optional (see below) |
 | `e2e.yml` (E2E) | `e2e` | every pull request, `main` | build, size, e2e scenarios against the live catalog | no (catalog outage must not block merges) |
 | `nightly.yml` (Nightly) | `live-catalog` | daily 04:00 UTC, by hand, PRs that change it | `test:contract` and e2e against the live catalog; opens or updates the issue "Nightly live-catalog check failed", closes it when green | no |
 | `pages.yml` (Pages) | `build`, `deploy` | push to `main` | `npm run check` again, build, size, deploy | — |
 
-**Branch protection for `main`** (recommended; Fredrik applies it in Settings → Branches → Add classic branch protection rule, pattern `main`):
-- Require a pull request before merging: **on**, required approvals: **1**, dismiss stale approvals when new commits are pushed: **on**.
-- Require status checks to pass before merging: **on**, require branches to be up to date: **on**, required check: **`check`** (GitHub Actions). Not `e2e` or `live-catalog`.
-- Do not allow bypassing the above settings: **on**. All PRs are opened as `fenre`, the admin, so a bypass would skip the gate for every PR.
-- Allow force pushes: **off**. Allow deletions: **off**.
-- Before turning on approvals, give Simon Write access: an author can't approve their own PR. If one approval is too slow, set approvals to 0, keep `check` required, and record in a new decision that review happens in chat.
-- The repo is private on a personal account: branch protection there needs GitHub Pro (or an organization on Team).
+**Review:** single developer. Fredrik reviews in chat; pull requests need no approvals (D-042).
+
+**Optional setting** (Fredrik, Settings → Branches → rule for `main`): require the status check **`check`** before merging. Nothing else. It needs GitHub Pro on a private repo; without it, `check` still runs on every PR, it just doesn't block the merge button.
 
 ## 11. Iterations
 
