@@ -285,3 +285,12 @@ Don't rewrite old entries. Add a new one that supersedes them.
   - Trust signals (status, review, generated vs. written; G-6) become more important as the catalog grows, so FOCUS can prefer reviewed content.
   - FOCUS must not depend on loading the whole catalog in the browser. At 100,000 use cases `uc-thin.json` would be about six times today's size (BACKLOG 29).
 - **For UCL this means** the build must scale with the number of use cases. GitHub Pages documents a 1 GB limit per published site and a 10-minute deploy timeout; the local `dist/` for 16,717 use cases is already 1.6 GB, and one build takes about 161 s. That is tracked as Todoist tasks in UCL, not here.
+
+### D-042 · A merge gate on pull requests, and a nightly run against the live catalog
+- **Date:** 2026-12-18 · **By:** Cursor agent, from the project review (section 3, item 2) · **Status:** Accepted
+- **Why:** nothing stopped a bad merge. `npm run check` ran only in Pages, after the merge, and broke `main` three times on 3 November (LEARNINGS 9). Contract tests never ran in CI.
+- **The gate:** a new `CI` workflow (`.github/workflows/ci.yml`) runs on every pull request to `main`. Its one job, named **`check`**, runs `npm run check` (guard, lint, typecheck, unit tests), `npm run build` and `npm run size`. It does not touch the live catalog, so a catalog outage never blocks a merge. The job name is stable so it can be required: rename it only together with that setting.
+- **The nightly run:** `.github/workflows/nightly.yml`, job **`live-catalog`**, runs `test:contract` and the e2e scenarios against the live catalog every day at 04:00 UTC, and by hand (`workflow_dispatch`). On failure it opens one issue, "Nightly live-catalog check failed", or comments on it while it is open; the next green run closes it. It also runs on pull requests that change the workflow file, without touching issues.
+- **E2E stays as it is** (every PR and `main`, not required): it uses the live catalog, and an outage should not block merges (D-037's reasoning for Pages).
+- **Single developer** (Fredrik: "There will be no other developers or reviewers. This is a single developer project. Make it simple."): Fredrik reviews in chat, and pull requests need no approvals. The gate is CI, not a second person.
+- **One optional setting:** require the status check `check` on `main` (HANDOVER section 10b). It needs GitHub Pro on a private repo; without it, `check` still runs on every PR but doesn't block the merge.

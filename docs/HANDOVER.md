@@ -2,7 +2,7 @@
 
 **Read this first.** It's the single source of truth for building Project FOCUS. Decisions and their reasons are in `decisions/DECISIONS.md`. When you change a decision, update both in the same commit.
 **Supersedes:** `drafts/HANDOVER.md` (kept for history).
-**Owners:** Fredrik Lima Sudmann and Simon Ric-Hansen. **Code is written by AI** (Claude Opus 5.5 in Cursor), and the owners review.
+**Owners:** Fredrik Lima Sudmann and Simon Ric-Hansen. **Code is written by AI** (Claude Opus 5.5 in Cursor). Single developer: Fredrik reviews in chat, and pull requests need no approvals (D-042).
 
 ---
 
@@ -215,9 +215,22 @@ tests/  unit/  e2e/  contract/
 scripts/check-no-catalog-copy.mjs
 ```
 
-## 10b. Hosting
+## 10b. Hosting and CI
 
 Public GitHub Pages: https://fenre.github.io/project-FOCUS/ (D-023). Workflow: `.github/workflows/pages.yml`. Releases: `.github/workflows/release.yml`.
+
+CI (D-042):
+
+| Workflow | Job (check name) | When | What | Required |
+|---|---|---|---|---|
+| `ci.yml` (CI) | `check` | every pull request to `main` | `npm run check` (guard, lint, typecheck, unit), `npm run build`, `npm run size` | optional (see below) |
+| `e2e.yml` (E2E) | `e2e` | every pull request, `main` | build, size, e2e scenarios against the live catalog | no (catalog outage must not block merges) |
+| `nightly.yml` (Nightly) | `live-catalog` | daily 04:00 UTC, by hand, PRs that change it | `test:contract` and e2e against the live catalog; opens or updates the issue "Nightly live-catalog check failed", closes it when green | no |
+| `pages.yml` (Pages) | `build`, `deploy` | push to `main` | `npm run check` again, build, size, deploy | — |
+
+**Review:** single developer. Fredrik reviews in chat; pull requests need no approvals (D-042).
+
+**Optional setting** (Fredrik, Settings → Branches → rule for `main`): require the status check **`check`** before merging. Nothing else. It needs GitHub Pro on a private repo; without it, `check` still runs on every PR, it just doesn't block the merge button.
 
 ## 11. Iterations
 
