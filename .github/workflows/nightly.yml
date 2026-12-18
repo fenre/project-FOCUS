@@ -1,0 +1,81 @@
+# Nightly run against the LIVE catalog (D-042): contract tests and the e2e scenarios.
+# Catches catalog changes that break FOCUS even when nobody pushes.
+# On failure it opens one issue titled "Nightly live-catalog check failed", or comments on it while it
+# is open, so failures don't pile up. A later green run comments and closes it.
+# It also runs on pull requests that change this file, without touching issues.
+name: Nightly
+
+on:
+  schedule:
+    - cron: '0 4 * * *' # 04:00 UTC
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/nightly.yml]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  live-catalog:
+    name: live-catalog
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ISSUE_TITLE: Nightly live-catalog check failed
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - id: install
+        run: npm ci && npx playwright install --with-deps chromium
+      # Contract and e2e both run even when the other fails, so the issue names everything that broke.
+      - id: contract
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test:contract
+      - id: e2e
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build && npm run test:e2e
+
+      - name: Open or update the failure issue
+        if: ${{ failure() && github.event_name != 'pull_request' }}
+        env:
+          INSTALL: ${{ steps.install.outcome }}
+          CONTRACT: ${{ steps.contract.outcome }}
+          E2E: ${{ steps.e2e.outcome }}
+        run: |
+          BODY=$(printf '%s\n' \
+            "The nightly run against the live catalog failed on \`${GITHUB_REF_NAME}\` (${GITHUB_SHA::7})." \
+            "" \
+            "- install: ${INSTALL}" \
+            "- contract tests (\`npm run test:contract\`): ${CONTRACT}" \
+            "- e2e scenarios (\`npm run test:e2e\`): ${E2E}" \
+            "" \
+            "Run: ${RUN_URL}" \
+            "" \
+            "If the catalog changed, log it in \`docs/data/DATA-FIXES.md\` (D-020).")
+          N=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title \
+            --jq "map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty")
+          if [ -n "$N" ]; then
+            gh issue comment "$N" --body "$BODY"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body "$BODY"
+          fi
+
+      - name: Close the failure issue after a green run
+        if: ${{ success() && github.event_name != 'pull_request' }}
+        run: |
+          N=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title \
+            --jq "map(select(.title == env.ISSUE_TITLE)) | .[0].number // empty")
+          if [ -n "$N" ]; then
+            gh issue close "$N" --comment "Green again: ${RUN_URL}"
+          fi

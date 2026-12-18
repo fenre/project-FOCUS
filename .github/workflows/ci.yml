@@ -1,0 +1,34 @@
+# The merge gate (D-042). Runs on every pull request to main.
+# The job name `check` is the status check that can be required on main (docs/HANDOVER.md,
+# section 10b): rename it only together with that setting.
+# No live catalog here, so a catalog outage never blocks a merge; E2E and the nightly run cover that.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # guard, lint, typecheck, unit tests
+      - run: npm run check
+      - run: npm run build
+      - run: npm run size
