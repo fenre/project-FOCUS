@@ -1,11 +1,11 @@
 // The search a step shows for the customer's product (D-043), shared by the plan cards, Details, the map and the CSV.
 
 import type { UseCaseDetail } from '../../core/catalog/detail';
-import { chooseSearch, type SearchChoice } from '../../core/catalog/variant';
+import { addonsNeeded, chooseSearch, type NeededAddon, type SearchChoice } from '../../core/catalog/variant';
 import { PRODUCT_BY_ID } from '../../core/taxonomy/products';
 import { appNames, productLabel } from '../../state/store';
 
-export type { SearchChoice };
+export type { NeededAddon, SearchChoice };
 
 export function searchFor(productId: string, det?: UseCaseDetail): SearchChoice | undefined {
   const product = PRODUCT_BY_ID.get(productId);
@@ -22,6 +22,20 @@ export function addonFor(
   if (!id) return undefined;
   return { id, name: appNames.value[id], url: `https://splunkbase.splunk.com/app/${id}` };
 }
+
+/** Every add-on the step needs, labelled when it is for other equipment (D-043, updates D-032). */
+export function addonsFor(
+  productId: string,
+  choice: SearchChoice | undefined,
+  det?: UseCaseDetail,
+): NeededAddon[] {
+  const product = PRODUCT_BY_ID.get(productId);
+  if (!det || !product || !choice) return [];
+  return addonsNeeded(det, product, choice, (id) => appNames.value[id]);
+}
+
+/** An add-on's name, or its Splunkbase number while the name is unknown. */
+export const addonLabel = (a: NeededAddon): string => a.name ?? `Splunkbase app ${a.id}`;
 
 /** Customer words for the search's state; empty when the catalog's own search is shown. */
 export function searchNote(choice: SearchChoice | undefined, productId: string): string {

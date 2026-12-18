@@ -6,7 +6,28 @@ import type { UseCaseDetail } from '../../core/catalog/detail';
 import { ENDPOINTS } from '../../core/catalog/config';
 import { productLabel } from '../../state/store';
 import { Icon } from '../../ui/Icon';
-import { addonFor, type SearchChoice } from './search';
+import { addonLabel, addonsFor, type NeededAddon, type SearchChoice } from './search';
+
+/** Every add-on the step needs; one made for other equipment carries a label, never hidden (D-043). */
+export function AddonList({ addons, withId = false }: { addons: NeededAddon[]; withId?: boolean }) {
+  return (
+    <>
+      {addons.map((a) => (
+        <span class="addon" key={a.id ?? a.name} data-other={a.otherEquipment ? 'true' : undefined}>
+          {a.url ? (
+            <a href={a.url} target="_blank" rel="noopener noreferrer">
+              {addonLabel(a)}
+              {withId && a.name && a.id ? ` (Splunkbase ${a.id})` : ''}
+            </a>
+          ) : (
+            addonLabel(a)
+          )}
+          {a.otherEquipment && <span class="readiness addon__other">For other equipment</span>}
+        </span>
+      ))}
+    </>
+  );
+}
 
 function Spl({ spl, label, kind }: { spl: string; label: string; kind: string }) {
   return (
@@ -27,8 +48,7 @@ export function ForTeam({
 }) {
   const product = productLabel(step.productId);
   const variant = choice?.kind === 'variant' ? choice.variant : undefined;
-  const addon = addonFor(choice, det);
-  const addonText = addon?.name ?? (variant && addon?.id ? `Splunkbase app ${addon.id}` : undefined);
+  const addons = addonsFor(step.productId, choice, det);
   const sources = variant ? variant.sourcetypes : step.feed ? [step.feed.sourcetype] : [];
 
   return (
@@ -45,17 +65,11 @@ export function ForTeam({
             </dd>
           </>
         )}
-        {addonText && (
+        {addons.length > 0 && (
           <>
-            <dt>Add-on</dt>
+            <dt>{addons.length > 1 ? 'Add-ons' : 'Add-on'}</dt>
             <dd>
-              {addon?.url ? (
-                <a href={addon.url} target="_blank" rel="noopener noreferrer">
-                  {addonText}
-                </a>
-              ) : (
-                addonText
-              )}
+              <AddonList addons={addons} />
             </dd>
           </>
         )}

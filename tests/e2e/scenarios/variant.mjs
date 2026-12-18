@@ -22,6 +22,9 @@ async function planSteps(page, url) {
         variantSpl: pre('variant')?.textContent ?? null,
         defaultSpl: pre('default')?.textContent ?? null,
         defaultOpen: pre('default')?.closest('details') === s.querySelector('.forteam'),
+        need: [...s.querySelectorAll('.step__facts dt')].find((dt) => dt.textContent === 'You need')
+          ?.nextElementSibling?.textContent,
+        otherAddons: [...s.querySelectorAll('.forteam .addon[data-other] a')].map((a) => a.textContent),
       };
     }),
   );
@@ -61,6 +64,12 @@ export default async function variant({ browser, appUrl, assert, openPage }) {
         /pan:config/.test(s?.defaultSpl ?? '') && !!s?.defaultOpen,
         "UC-5.2.2 shows the catalog's default search too",
       );
+      assert(
+        /Splunk Add-on for Cisco ASA/.test(s?.need ?? '') &&
+          /Palo Alto Networks Add-on for Splunk \(made for other equipment\)/.test(s?.need ?? '') &&
+          s?.otherAddons.includes('Palo Alto Networks Add-on for Splunk'),
+        'UC-5.2.2 "You need" lists both add-ons; the Palo Alto one is labelled for other equipment, not hidden',
+      );
       const text = await page.evaluate(() => {
         const root = document.querySelector('.advice').cloneNode(true);
         root.querySelectorAll('.forteam, .step__title').forEach((e) => e.remove());
@@ -99,6 +108,10 @@ export default async function variant({ browser, appUrl, assert, openPage }) {
   assert(
     arista?.kind === 'none' && mislabelled([arista]).length === 0,
     'UC-18.3.5 (Arista-only search) stays in the Nexus plan, labelled "Not written yet", with its search shown',
+  );
+  assert(
+    /\(made for other equipment\)/.test(arista?.need ?? '') && (arista?.otherAddons.length ?? 0) > 0,
+    "UC-18.3.5's add-on is listed and labelled for other equipment",
   );
   assert(errors.length === 0, `no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await ctx.close();

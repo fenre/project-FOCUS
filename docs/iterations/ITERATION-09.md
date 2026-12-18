@@ -13,6 +13,7 @@
 - After the review, Fredrik decided to remove the safeguard entirely and trust the upstream tags (D-043).
 - He then set the principle "No vendors are more preferred than others. Don't hide useful stuff. Every use case is a potential first-class citizen." The `vendorFocus` penalty (D-016) went, and a selection-relative exclusion rule was built and dropped the same day.
 - He approved a mockup of the draft search (`qv`) for the chosen product, with changes: the catalog's default search is shown in full, and "Not written yet" steps stay in the plan. It was built in this iteration (BACKLOG 30a). The vendor list and `vendor` field stay, for labels only; the plan-search contract became a labelling guard.
+- The same principle replaced D-032's Cisco-or-Meraki add-on filter: every add-on is listed, and one made for other equipment is labelled (D-043).
 
 **Out:**
 - using `gf` (BACKLOG 30c; needs a before and after for the owners);
@@ -24,7 +25,7 @@
 - [x] Sourcetype prefixes follow upstream's evidence lists, so Duo (`cisco:duo`, not `duo:`) and Umbrella (`cisco:cloud_security:`, not `cisco:umbrella`) match real data.
 - [x] Safeguard reviewed with measurements (`../data/SAFEGUARD-REVIEW.md`), then removed with its "skipped" line, as Fredrik decided.
 - [x] Demo re-run: top three 5.8.15, 17.2.3, 5.4.8, the same with and without the safeguard (HANDOVER §6.3). Contract test pinned to 9.0.0.
-- [x] `npm run check` (guard, lint, types, 42 unit tests), 9 contract tests and 88 e2e checks green against 9.0.0.
+- [x] `npm run check` (guard, lint, types, 44 unit tests), 9 contract tests and 90 e2e checks green against 9.0.0.
 - [x] No vendor-based exclusion or penalty; the draft search for the chosen product shown as mocked, with the default search beside it (D-043). Screens: `variant-spl-built-*` in the project store, not committed.
 - [x] `CISCO-TAG-AUDIT.md` status, a "Fixed upstream" column in `DATA-FIXES.md`, BACKLOG 9, 10 (closed), 30 and 31, and HANDOVER §4–6 updated.
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mapDetail } from '../../src/core/catalog/detail';
-import { chooseSearch, splSourcetypes } from '../../src/core/catalog/variant';
+import { addonsNeeded, chooseSearch, splSourcetypes } from '../../src/core/catalog/variant';
+import { vendorOfName } from '../../src/core/taxonomy/vendors';
 import { FW, NAC, PAN } from './fixtures';
 
 describe('mapDetail (abbreviated keys → named fields)', () => {
@@ -105,5 +106,35 @@ describe('draft variants and labels (qv, D-043)', () => {
       'cisco:asa',
       'fgt_traffic',
     ]);
+  });
+
+  it('lists every add-on and labels the ones for other equipment (updates D-032)', () => {
+    const withTa = { ...det, primaryAddon: { id: 2, name: 'Synthetic Palo Alto add-on', url: 'u' } };
+    const names = (id: number) => (id === 1 ? 'Synthetic Cisco ASA add-on' : undefined);
+    expect(addonsNeeded(withTa, FW, chooseSearch(withTa, FW), names)).toEqual([
+      {
+        id: 1,
+        name: 'Synthetic Cisco ASA add-on',
+        url: 'https://splunkbase.splunk.com/app/1',
+        otherEquipment: false,
+      },
+      { id: 2, name: 'Synthetic Palo Alto add-on', url: 'u', otherEquipment: true },
+    ]);
+    expect(addonsNeeded(withTa, PAN, chooseSearch(withTa, PAN))).toEqual([
+      { id: 2, name: 'Synthetic Palo Alto add-on', url: 'u', otherEquipment: false },
+    ]);
+    const generic = { ...plain('sourcetype=fgt_traffic'), primaryAddon: { name: 'Synthetic lookup add-on' } };
+    expect(addonsNeeded(generic, FW, chooseSearch(generic, FW))).toEqual([
+      { name: 'Synthetic lookup add-on', otherEquipment: true },
+    ]);
+    const neutral = { ...plain('sourcetype=syslog'), primaryAddon: { name: 'Synthetic lookup add-on' } };
+    expect(addonsNeeded(neutral, FW, chooseSearch(neutral, FW))[0]?.otherEquipment).toBe(false);
+  });
+
+  it('names vendors in add-on titles, and none in generic ones', () => {
+    expect(vendorOfName('Splunk Add-on for Cisco ASA')).toBe('Cisco');
+    expect(vendorOfName('Splunk Add-on for Palo Alto')).toBe('Palo Alto Networks');
+    expect(vendorOfName('Fortinet FortiGate Add-On for Splunk')).toBe('Fortinet');
+    expect(vendorOfName('TA-user-agents')).toBeUndefined();
   });
 });

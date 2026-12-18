@@ -1812,6 +1812,14 @@ details.mpanel__keys[open] summary {
   font-size: var(--fs-12);
   font-weight: 600;
 }
+/* Add-ons: every one listed; one made for other equipment is labelled, not hidden (D-043) */
+.addon {
+  display: block;
+}
+.addon__other {
+  margin-left: var(--s-1);
+  white-space: nowrap;
+}
 .readiness--gap {
   border-style: dashed;
 }

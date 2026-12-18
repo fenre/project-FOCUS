@@ -146,6 +146,7 @@ A use case is a candidate for a selected product when `equipmentModels ∩ produ
 - **Draft:** the first `qv` variant whose `model` is one of the product's models. Labelled "First draft", with its sourcetypes and its Splunkbase add-on (named from `splunkbase-index.json`). The catalog's default search is shown in full beside it.
 - **Not written yet:** no draft for the product, and the search reads vendor data of which none is the product's `vendor`'s (`readsOnlyOtherVendors`; ownership from the product's prefixes, then `taxonomy/vendors.ts`). Generic data gets no label. The step stays, with a dashed amber marker. On 9.0.0: UC-18.3.5 for Nexus.
 - **Default:** otherwise, the catalog's search as before.
+- **Add-ons (updates D-032):** "You need", "For your Splunk team" and Details list every add-on the step needs (the draft's, then `ta_link`), whatever its vendor. One whose name names another vendor than the product's, or that comes with a "Not written yet" search, is labelled "for other equipment" (`addonsNeeded`, `core/catalog/variant.ts`).
 
 *History:* until iteration 09 a second rule (the tag safeguard, D-014) also required a sourcetype matching `product.sourcetypePrefixes`, and the plan said "N tagged use cases skipped". Fredrik removed it on 2026-12-18 (D-043). The measurements are in `data/SAFEGUARD-REVIEW.md`. `sourcetypePrefixes` still pick the feed shown for a use case.
 

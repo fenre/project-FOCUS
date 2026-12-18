@@ -8,7 +8,8 @@ import type { Recommendation } from '../../core/recommend/engine';
 import { productLabel } from '../../state/store';
 import { Icon } from '../../ui/Icon';
 import { Button, Pill } from '../../ui/primitives';
-import { addonFor, type SearchChoice } from '../advice/search';
+import { addonsFor, type SearchChoice } from '../advice/search';
+import { AddonList } from '../advice/ForTeam';
 import { Markdown } from './Markdown';
 
 interface Tab {
@@ -76,11 +77,10 @@ export function DataYouNeed({
   choice?: SearchChoice;
 }) {
   const variant = choice?.kind === 'variant' ? choice.variant : undefined;
-  const addon = addonFor(choice, d);
-  const addonText = addon?.name ?? (addon?.id ? `Splunkbase app ${addon.id}` : undefined);
+  const addons = addonsFor(rec.productId, choice, d);
   const sourcetypes = variant ? variant.sourcetypes : rec.feed ? [rec.feed.sourcetype] : [];
   const fields = variant ? undefined : d.requiredFields;
-  if (!addonText && !sourcetypes.length && !fields) return null;
+  if (!addons.length && !sourcetypes.length && !fields) return null;
   return (
     <div class="datatable">
       <div class="datatable__head">
@@ -88,18 +88,11 @@ export function DataYouNeed({
         <Pill kind="tag">{productLabel(rec.productId)}</Pill>
       </div>
       <dl>
-        {addonText && (
+        {addons.length > 0 && (
           <>
             <dt>Collect with</dt>
             <dd>
-              {addon?.url ? (
-                <a href={addon.url} target="_blank" rel="noopener noreferrer">
-                  {addonText}
-                  {addon.name && addon.id ? ` (Splunkbase ${addon.id})` : ''}
-                </a>
-              ) : (
-                addonText
-              )}
+              <AddonList addons={addons} withId />
             </dd>
           </>
         )}

@@ -45,6 +45,7 @@ The plan matches the open catalog again. Duo and Umbrella said "no checks writte
   - the plan card says "First draft: written for your …, a specialist hasn't checked it yet";
   - "For your Splunk team" and Details show the draft first, with its sourcetype and add-on (named from the catalog's Splunkbase index), and the catalog's default search in full below it;
   - the map's feed and add-on, and the CSV (`you_need` and a new `search_note` column), follow the draft;
+  - **Every add-on is listed** in "You need", "For your Splunk team" and Details, whatever its vendor. One made for other equipment is labelled, not hidden (updates D-032's Cisco-or-Meraki filter);
   - "Not written yet" when there is no draft and the search reads only other vendors' data (UC-18.3.5 for Nexus); the step stays in the plan.
   - On 9.0.0 this covers 10 use cases in plans: 5.2.2, 5.2.3, 5.2.10, 5.2.13, 5.2.14, 5.2.15, 5.2.17, 5.20.83 and 10.1.1 for Secure Firewall, and 14.9.1 for Cyber Vision.
 
@@ -55,8 +56,9 @@ The plan matches the open catalog again. Duo and Umbrella said "no checks writte
 - Contract: fails when the catalog has a Cisco tag that no product maps. The demo top three is pinned to 9.0.0 (5.8.15, 17.2.3, 5.4.8).
 - Contract labelling guard (`plan-search.contract`, still run before e2e): for every product, goal and maturity, every tagged use case is a candidate, a step with a draft for its product shows it, and a step whose search reads only other vendors' data otherwise says "Not written yet".
 - E2E `variant` scenario: draft and "Not written yet" labels match the search shown on every Secure Firewall plan; UC-5.2.2 shows its draft and the default search; UC-18.3.5 stays in the Nexus plan as "Not written yet"; Details names the add-on. Guards that encoded vendor preference (no `pan:`/`fgt` SPL, no "Palo Alto" text) are replaced. The jargon guard stays.
+- Add-ons: the labelling guard fails when a plan step hides the catalog's add-on or leaves another vendor's unlabelled; e2e checks UC-5.2.2 (Cisco ASA and Palo Alto add-ons) and UC-18.3.5; unit tests cover `addonsNeeded` and `vendorOfName`.
 - Unit: vendor changes neither candidacy nor score; variant mapping and choice, including "Not written yet".
-- E2E (88 checks) and contract tests (9) are green against 9.0.0.
+- E2E (90 checks), contract tests (9) and 44 unit tests are green against 9.0.0.
 
 #### Docs
 - `docs/iterations/ITERATION-09.md`, `docs/data/SAFEGUARD-REVIEW.md`.
